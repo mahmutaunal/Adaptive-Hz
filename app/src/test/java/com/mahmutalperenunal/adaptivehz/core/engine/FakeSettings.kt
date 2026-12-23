@@ -19,6 +19,19 @@ class FakeSecureSettings {
         @Synchronized
         fun value(key: String): String? = values[key]
 
+        private val unreadable = mutableSetOf<String>()
+
+        /** Mimics Android refusing to expose a private key to apps. */
+        @Synchronized
+        fun makeUnreadable(key: String) {
+            unreadable += key
+        }
+
+        private fun read(key: String): String? {
+            if (key in unreadable) throw SecurityException("Settings key: <$key> is not readable.")
+            return value(key)
+        }
+
         @Synchronized
         fun clearWrites() = recorded.clear()
 
@@ -52,23 +65,23 @@ class FakeSecureSettings {
 
         @JvmStatic
         @Implementation
-        fun getString(resolver: ContentResolver?, name: String): String? = value(name)
+        fun getString(resolver: ContentResolver?, name: String): String? = read(name)
 
         /** Serves the framework's own reads, which use the per-user variant. */
         @JvmStatic
         @Implementation
         fun getStringForUser(resolver: ContentResolver?, name: String, userId: Int): String? =
-            value(name)
+            read(name)
 
         @JvmStatic
         @Implementation
         fun getInt(resolver: ContentResolver?, name: String): Int =
-            value(name)?.toIntOrNull() ?: throw Settings.SettingNotFoundException(name)
+            read(name)?.toIntOrNull() ?: throw Settings.SettingNotFoundException(name)
 
         @JvmStatic
         @Implementation
         fun getInt(resolver: ContentResolver?, name: String, def: Int): Int =
-            value(name)?.toIntOrNull() ?: def
+            read(name)?.toIntOrNull() ?: def
 
         @JvmStatic
         @Resetter
@@ -76,6 +89,7 @@ class FakeSecureSettings {
         fun reset() {
             values.clear()
             recorded.clear()
+            unreadable.clear()
         }
     }
 }

@@ -8,7 +8,6 @@ import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowSystemProperties
@@ -194,7 +193,6 @@ class LegacyEngineContractTest : EngineTestHarness() {
         assertWrites(SAMSUNG_KEY, 0, 2, 0)
     }
 
-    @Ignore(SELF_RECOVERY)
     @Test
     fun `persistent modes recover when the system changes the value`() {
         startSamsung(AdaptiveHzMode.FORCE_MAX)
@@ -267,9 +265,4 @@ class LegacyEngineContractTest : EngineTestHarness() {
     }
 
     // endregion
-
-    private companion object {
-        // Known 2.4.0 differences from 2.3.0. Remove each marker together with its fix.
-        const val SELF_RECOVERY = "2.4.0: does not notice values changed by the system"
-    }
 }

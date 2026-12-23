@@ -623,7 +623,7 @@ class AdaptiveHzEngine(
         val w = strategy.desiredForceMinimum(appContext)
         val customRate = resolveCustomMinimumRate(activePackageName)
         val target = appliedState(RefreshTarget.FORCE_MINIMUM, customRate)
-        if (!appliedStateTracker.shouldApply(target, force)) return
+        if (!force && isStillInEffect(target, w)) return
         val ok = applyCustomOrLegacy(target, customRate) { writeLowRefreshSetting(w) }
 
         AdaptiveHzPrefs.updateDebugLastWrite(
@@ -663,7 +663,7 @@ class AdaptiveHzEngine(
         val w = strategy.desiredForceMaximum(appContext)
         val customRate = resolveCustomMaximumRate(activePackageName)
         val target = appliedState(RefreshTarget.FORCE_MAXIMUM, customRate)
-        if (!appliedStateTracker.shouldApply(target, force)) return
+        if (!force && isStillInEffect(target, w)) return
         val ok = applyCustomOrLegacy(target, customRate) { writeHighRefreshSetting(w) }
 
         AdaptiveHzPrefs.updateDebugLastWrite(
@@ -685,6 +685,23 @@ class AdaptiveHzEngine(
         } else {
             Log.w(tag, "FORCE_MAX (${w.label}) failed")
         }
+    }
+
+    /**
+     * True when repeating [write] for an already confirmed [target] would change nothing.
+     *
+     * 2.3.0 repeated persistent writes on every event, which also undid changes made by the
+     * system. Comparing the stored value keeps that recovery without the redundant writes. An
+     * unreadable value counts as changed, so such devices keep the 2.3.0 behavior.
+     */
+    private fun isStillInEffect(target: AppliedRefreshState, write: SettingWrite): Boolean {
+        if (!appliedStateTracker.isApplied(target)) return false
+        if (target.customRateHz != null) return true
+        return RefreshRateController.readInt(
+            context = appContext,
+            namespace = write.namespace,
+            key = write.key
+        ) == write.intValue
     }
 
     /** Resets the idle timer that drops the device back to LOW. */

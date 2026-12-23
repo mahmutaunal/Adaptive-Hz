@@ -1,5 +1,6 @@
 package com.mahmutalperenunal.adaptivehz.core.engine
 
+import com.mahmutalperenunal.adaptivehz.core.engine.model.AdaptiveHzMode
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AppRefreshProfileMode
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import org.junit.Assert.assertEquals
@@ -71,5 +72,24 @@ class EngineBehaviorTest : EngineTestHarness() {
         assertTrue("2" in writesTo(SAMSUNG_KEY))
         send(WINDOW_CHANGED, "com.example.other")
         assertEquals("0", FakeSecureSettings.value(SAMSUNG_KEY))
+    }
+
+    @Test
+    fun `persistent modes do not repeat a value that is still in effect`() {
+        startSamsung(AdaptiveHzMode.FORCE_MAX)
+        useAppFor(APP)
+        FakeSecureSettings.clearWrites()
+        repeat(10) { send(SCROLLED, APP) }
+        assertWrites(SAMSUNG_KEY)
+    }
+
+    @Test
+    fun `persistent modes keep writing when the setting cannot be read`() {
+        startSamsung(AdaptiveHzMode.FORCE_MAX)
+        useAppFor(APP)
+        FakeSecureSettings.clearWrites()
+        FakeSecureSettings.makeUnreadable(SAMSUNG_KEY)
+        repeat(3) { send(SCROLLED, APP) }
+        assertWrites(SAMSUNG_KEY, 2, 2, 2)
     }
 }
