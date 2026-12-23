@@ -39,6 +39,8 @@ object CustomRefreshRateController {
     /** Unknown after a process start, so the first release always reaches the transport. */
     private var mayHoldCustomRate = true
 
+    private val hyperOsFailures = CustomRateFailureMemory()
+
     @Synchronized
     fun resolveCapabilities(context: Context): RefreshRateCapabilities {
         val appContext = context.applicationContext
@@ -185,12 +187,35 @@ object CustomRefreshRateController {
 
         return when (DeviceVendorDetector.detect()) {
             DeviceVendor.SAMSUNG -> applySamsungFixedRate(refreshRateHz)
-            DeviceVendor.XIAOMI -> applyHyperOsFixedRate(
+            DeviceVendor.XIAOMI -> applyHyperOsFixedRateUnlessRejected(
                 context = appContext,
                 refreshRateHz = refreshRateHz,
                 supportedRates = capabilities.supportedRates
             )
             DeviceVendor.OTHER -> CustomRefreshRateResult.Unsupported
+        }
+    }
+
+    /**
+     * Gives previously rejected rates another chance after an explicit user choice. Called from
+     * the UI thread, so it must not wait for a verification that holds this object's lock.
+     */
+    fun forgetRejectedRates() = hyperOsFailures.clear()
+
+    private fun applyHyperOsFixedRateUnlessRejected(
+        context: Context,
+        refreshRateHz: Int,
+        supportedRates: List<Int>
+    ): CustomRefreshRateResult {
+        if (hyperOsFailures.isRejected(refreshRateHz)) return CustomRefreshRateResult.Unsupported
+
+        return applyHyperOsFixedRate(context, refreshRateHz, supportedRates).also { result ->
+            when {
+                result.isSuccess -> hyperOsFailures.recordSuccess(refreshRateHz)
+                // Without Shizuku nothing was tried, which says nothing about the rate itself.
+                ShizukuRefreshRateBridge.isAvailable() ->
+                    hyperOsFailures.recordFailure(refreshRateHz)
+            }
         }
     }
 

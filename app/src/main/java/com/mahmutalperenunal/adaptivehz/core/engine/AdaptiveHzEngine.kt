@@ -64,6 +64,9 @@ class AdaptiveHzEngine(
     private var isTouchInteracting: Boolean = false
     private var activePackageName: String? = null
 
+    // False while a selected custom rate is unavailable and the vendor strategy stands in for it.
+    private var customRateInEffect = false
+
     // Set while a custom rate could not be released, so that the next event retries it.
     private var customReleasePending = false
 
@@ -698,7 +701,7 @@ class AdaptiveHzEngine(
     private fun isStillInEffect(target: AppliedRefreshState, write: SettingWrite): Boolean {
         if (!appliedStateTracker.isApplied(target)) return false
         if (customReleasePending) return false
-        if (target.customRateHz != null) return true
+        if (customRateInEffect) return true
         return RefreshRateController.readInt(
             context = appContext,
             namespace = write.namespace,
@@ -799,6 +802,7 @@ class AdaptiveHzEngine(
 
     /** Releases the optional custom layer. A failure must never block the vendor write. */
     private fun releaseCustomRate() {
+        customRateInEffect = false
         customReleasePending = !CustomRefreshRateController.restoreOriginal(appContext)
         if (customReleasePending) {
             Log.w(tag, "Custom refresh rate could not be released; continuing with ${strategy.name}")
@@ -822,6 +826,7 @@ class AdaptiveHzEngine(
 
             val result = CustomRefreshRateController.applyFixedRate(appContext, customRate)
             if (result.isSuccess) {
+                customRateInEffect = true
                 customReleasePending = false
                 logTransitionLatency("custom-${customRate}Hz", startedAt)
                 return@run true

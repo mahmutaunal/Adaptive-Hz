@@ -165,6 +165,7 @@ object AdaptiveHzActionHandler {
     ) {
         val appContext = context.applicationContext
         val requestedAt = SystemClock.elapsedRealtime()
+        CustomRefreshRateController.forgetRejectedRates()
         AdaptiveHzPrefs.syncLegacyStateFromMode(
             appContext,
             mode

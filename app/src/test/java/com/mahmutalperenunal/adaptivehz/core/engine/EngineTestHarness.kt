@@ -102,13 +102,14 @@ abstract class EngineTestHarness {
             .apply { isAccessible = true }
             .get(this) as Handler
 
+    /** The first rate becomes the active mode; Robolectric's display uses mode id 0. */
     protected fun useDisplay(vararg rates: Float) {
         // The mode constructor is hidden API; Robolectric runs against the full framework.
         val constructor = Display.Mode::class.java.getDeclaredConstructor(
             Int::class.java, Int::class.java, Int::class.java, Float::class.java
         ).apply { isAccessible = true }
         val modes = rates.mapIndexed { index, rate ->
-            constructor.newInstance(index + 1, 1080, 2400, rate)
+            constructor.newInstance(index, 1080, 2400, rate)
         }
         ShadowDisplayManager.setSupportedModes(Display.DEFAULT_DISPLAY, *modes.toTypedArray())
     }
