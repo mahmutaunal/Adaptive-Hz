@@ -193,9 +193,7 @@ class InputMonitorUserService : IInputMonitorService.Stub() {
         if (!isAllowedHyperOsRefreshRateKey(key)) return null
         val result = executeDirectCommand("/system/bin/settings", "get", "secure", key)
         if (!result.success) return null
-        val raw = result.output.trim().takeUnless { it == "null" }
-        if (raw != null && raw.toIntOrNull()?.takeIf { it > 0 } == null) return null
-        return HyperOsRefreshRateSettingLease.SettingState(raw)
+        return HyperOsRefreshRateSettingLease.parseStoredValue(result.output)
     }
 
     private fun writeHyperOsRefreshRateSetting(key: String, value: String?): Boolean {
@@ -203,16 +201,8 @@ class InputMonitorUserService : IInputMonitorService.Stub() {
         val result = if (value == null) {
             executeDirectCommand("/system/bin/settings", "delete", "secure", key)
         } else {
-            val safeValue = value.toIntOrNull()
-                ?.takeIf { it in MIN_PHYSICAL_REFRESH_RATE..MAX_PHYSICAL_REFRESH_RATE }
-                ?: return false
-            executeDirectCommand(
-                "/system/bin/settings",
-                "put",
-                "secure",
-                key,
-                safeValue.toString()
-            )
+            if (!HyperOsRefreshRateSettingLease.isRestorable(value)) return false
+            executeDirectCommand("/system/bin/settings", "put", "secure", key, value)
         }
         return result.success
     }

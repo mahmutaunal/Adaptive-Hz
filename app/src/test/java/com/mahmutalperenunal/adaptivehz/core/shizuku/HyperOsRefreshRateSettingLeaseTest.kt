@@ -84,6 +84,36 @@ class HyperOsRefreshRateSettingLeaseTest {
         assertEquals("60", values["miui_refresh_rate"])
     }
 
+    @Test
+    fun `accepts and restores the system-controlled value written by off mode`() {
+        val values = mutableMapOf("miui_refresh_rate" to "0")
+        val lease = HyperOsRefreshRateSettingLease(
+            managedKeys = listOf("miui_refresh_rate"),
+            read = { key ->
+                HyperOsRefreshRateSettingLease.parseStoredValue("${values[key] ?: "null"}\n")
+            },
+            write = { key, value ->
+                (value == null || HyperOsRefreshRateSettingLease.isRestorable(value)).also { ok ->
+                    if (ok) { if (value == null) values.remove(key) else values[key] = value }
+                }
+            }
+        )
+
+        assertTrue(lease.apply("miui_refresh_rate", 90))
+        assertTrue(lease.restoreOriginal())
+        assertEquals("0", values["miui_refresh_rate"])
+    }
+
+    @Test
+    fun `parses only values that can be written back`() {
+        assertEquals("120", HyperOsRefreshRateSettingLease.parseStoredValue("120\n")?.value)
+        assertEquals("1", HyperOsRefreshRateSettingLease.parseStoredValue("1")?.value)
+        assertEquals(null, HyperOsRefreshRateSettingLease.parseStoredValue("null")!!.value)
+        assertEquals(null, HyperOsRefreshRateSettingLease.parseStoredValue("-1"))
+        assertEquals(null, HyperOsRefreshRateSettingLease.parseStoredValue("Error: denied"))
+        assertEquals(null, HyperOsRefreshRateSettingLease.parseStoredValue(""))
+    }
+
     private fun lease(values: MutableMap<String, String>) =
         HyperOsRefreshRateSettingLease(
             managedKeys = listOf("user_refresh_rate", "miui_refresh_rate"),

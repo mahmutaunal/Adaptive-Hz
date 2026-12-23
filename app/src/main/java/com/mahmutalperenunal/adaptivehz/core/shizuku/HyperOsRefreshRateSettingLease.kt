@@ -62,7 +62,22 @@ internal class HyperOsRefreshRateSettingLease(
         return false
     }
 
-    private companion object {
-        const val RESTORE_ATTEMPTS = 3
+    companion object {
+        private const val RESTORE_ATTEMPTS = 3
+        private const val MAX_STORED_VALUE = 1_000
+
+        /**
+         * Parses `settings get` output. HyperOS stores special values next to physical rates: 0
+         * hands control to the system and is also what Adaptive Hz writes in Off mode. Returns
+         * null for content that could not be written back later.
+         */
+        fun parseStoredValue(output: String): SettingState? {
+            val raw = output.trim()
+            if (raw == "null") return SettingState(null)
+            return SettingState(raw).takeIf { isRestorable(raw) }
+        }
+
+        fun isRestorable(value: String): Boolean =
+            value.toIntOrNull()?.let { it in 0..MAX_STORED_VALUE } ?: false
     }
 }
