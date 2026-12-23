@@ -30,6 +30,13 @@ class SemanticVersionTest {
     }
 
     @Test
+    fun `beta and release candidate users are offered the stable release`() {
+        assertTrue(version("2.4.1") > version("2.4.0"))
+        assertTrue(version("2.4.1") > version("2.4.1-rc.1"))
+        assertTrue(version("2.4.1-rc.1") > version("2.4.0"))
+    }
+
+    @Test
     fun `rejects non semantic release tags`() {
         assertEquals(null, SemanticVersion.parse("latest"))
         assertEquals(null, SemanticVersion.parse("2.0.0-"))
