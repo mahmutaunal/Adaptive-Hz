@@ -43,7 +43,7 @@
     <string name="maximum">Maksimum</string>
 
     <string name="per_app_title">Uygulama Bazlı Yenileme Hızı</string>
-    <string name="per_app_desc">Her uygulama için Adaptive, Minimum, Maximum veya Respect davranışını ayarlayın.</string>
+    <string name="per_app_desc">Her uygulama için Varsayılan, Sistem Kontrolünde, Minimum veya Maksimum seçin.</string>
     <string name="per_app_desc2">Bu özellik yüklü uygulamaların listelenmesini ve uygulama bazlı ayar saklanmasını gerektirir.</string>
 
     <string name="footer_title">AlpWare Studio tarafından geliştirildi</string>
@@ -435,7 +435,7 @@
     <string name="profile_mode_adaptive">Adaptive</string>
     <string name="profile_mode_minimum">Minimum</string>
     <string name="profile_mode_maximum">Maksimum</string>
-    <string name="profile_mode_respect">Saygı göster</string>
+    <string name="profile_mode_respect">Sistem</string>
     <string name="profile_mode_disabled">Devre dışı</string>
 
     <string name="accessibility_health_notification_channel_name">Adaptive Hz sağlık durumu</string>

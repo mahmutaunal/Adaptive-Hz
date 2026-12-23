@@ -43,7 +43,7 @@
     <string name="maximum">Maximum</string>
 
     <string name="per_app_title">Per-app refresh rate</string>
-    <string name="per_app_desc">Set the behavior to Adaptive, Minimum, Maximum, or Respect for each application.</string>
+    <string name="per_app_desc">Choose Default, System Controlled, Minimum or Maximum for each app.</string>
     <string name="per_app_desc2">This requires listing installed apps and storing per-app preferences.</string>
 
     <string name="footer_title">Developed by AlpWare Studio</string>
@@ -431,7 +431,7 @@
     <string name="profile_mode_adaptive">Adaptive</string>
     <string name="profile_mode_minimum">Minimum</string>
     <string name="profile_mode_maximum">Maximum</string>
-    <string name="profile_mode_respect">Respect</string>
+    <string name="profile_mode_respect">System</string>
     <string name="profile_mode_disabled">Disabled</string>
 
     <string name="accessibility_health_notification_channel_name">Adaptive Hz health</string>

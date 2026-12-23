@@ -43,7 +43,7 @@
     <string name="maximum">Máximo</string>
 
     <string name="per_app_title">Tasa de refresco por aplicación</string>
-    <string name="per_app_desc">Configura el comportamiento adaptativo, mínimo, máximo o respetar para cada aplicación.</string>
+    <string name="per_app_desc">Elige Predeterminado, Controlado por el sistema, Mínimo o Máximo para cada aplicación.</string>
     <string name="per_app_desc2">Esto requiere listar las aplicaciones instaladas y guardar preferencias por aplicación.</string>
 
     <string name="footer_title">Desarrollado por AlpWare Studio</string>
@@ -435,7 +435,7 @@
     <string name="profile_mode_adaptive">Adaptativo</string>
     <string name="profile_mode_minimum">Mínimo</string>
     <string name="profile_mode_maximum">Máximo</string>
-    <string name="profile_mode_respect">Respetar</string>
+    <string name="profile_mode_respect">Sistema</string>
     <string name="profile_mode_disabled">Deshabilitado</string>
 
     <string name="accessibility_health_notification_channel_name">Estado de Adaptive Hz</string>

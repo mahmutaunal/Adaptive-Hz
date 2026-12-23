@@ -43,7 +43,7 @@
     <string name="maximum">Máximo</string>
 
     <string name="per_app_title">Taxa de atualização por app</string>
-    <string name="per_app_desc">Defina o comportamento como Adaptativo, Mínimo, Máximo ou Respeitar para cada aplicativo.</string>
+    <string name="per_app_desc">Escolha Padrão, Controlado pelo sistema, Mínimo ou Máximo para cada app.</string>
     <string name="per_app_desc2">Isso exige listar os apps instalados e armazenar preferências individuais por app.</string>
 
     <string name="footer_title">Desenvolvido pela AlpWare Studio</string>
@@ -430,7 +430,7 @@
     <string name="profile_mode_adaptive">Adaptativo</string>
     <string name="profile_mode_minimum">Mínimo</string>
     <string name="profile_mode_maximum">Máximo</string>
-    <string name="profile_mode_respect">Respeitar</string>
+    <string name="profile_mode_respect">Sistema</string>
     <string name="profile_mode_disabled">Desativado</string>
 
     <string name="accessibility_health_notification_channel_name">Integridade do Adaptive Hz</string>
