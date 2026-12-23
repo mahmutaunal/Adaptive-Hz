@@ -199,7 +199,8 @@ class AdaptiveHzEngine(
             handler.removeCallbacks(safetyRunnable)
 
             when (resolveEffectivePolicy(activePackageName)) {
-                EffectiveRefreshPolicy.SYSTEM_CONTROLLED -> applySystemControlled(force = true)
+                // Handing control back once is enough; afterwards the value belongs to the user.
+                EffectiveRefreshPolicy.SYSTEM_CONTROLLED -> applySystemControlled(force = false)
                 EffectiveRefreshPolicy.ADAPTIVE -> {
                     applyLow(force = true)
                     scheduleSafety()
@@ -382,7 +383,7 @@ class AdaptiveHzEngine(
         val appMode = getAppProfileMode(pkg)
 
         if (globalMode == AdaptiveHzMode.OFF) {
-            applySystemControlled(force = true)
+            applySystemControlled(force = false)
             return false
         }
 

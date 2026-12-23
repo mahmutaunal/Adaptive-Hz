@@ -111,6 +111,32 @@ class EngineBehaviorTest : EngineTestHarness() {
         assertEquals("1", FakeSecureSettings.value(SAMSUNG_KEY))
     }
 
+    @Test
+    fun `off mode leaves a value chosen by the user alone`() {
+        startSamsung(AdaptiveHzMode.OFF)
+        FakeSecureSettings.changeFromOutside(SAMSUNG_KEY, 2)
+        FakeSecureSettings.clearWrites()
+
+        useAppFor(APP)
+        engine!!.onRawTouchDown()
+        engine!!.onRawTouchMove()
+        engine!!.onRawTouchUp()
+        engine!!.reapplyCurrentMode("Shizuku ready")
+        idle()
+
+        assertWrites(SAMSUNG_KEY)
+        assertEquals("2", FakeSecureSettings.value(SAMSUNG_KEY))
+    }
+
+    @Test
+    fun `switching off while running hands control back once`() {
+        startSamsung()
+        send(CLICKED, APP)
+        mode = AdaptiveHzMode.OFF
+        repeat(3) { send(CLICKED, APP) }
+        assertWrites(SAMSUNG_KEY, 0, 2, 1)
+    }
+
     /** Persists a snapshot whose keys the custom layer refuses to restore. */
     private fun leaveUnreleasableCustomRate() {
         assertTrue(
