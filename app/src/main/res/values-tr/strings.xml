@@ -464,4 +464,8 @@
     <string name="custom_refresh_rate_hz">%1$d Hz</string>
     <string name="custom_adaptive_target_label">Dokunma yenileme hızı</string>
     <string name="custom_refresh_rate_unsupported">Bu cihaz özel yenileme hızı seçimini desteklemiyor.</string>
+    <string name="custom_refresh_rate_experimental">Xiaomi HyperOS 3\'te deneyseldir: bazı telefonlar seçilen hızı uygulamayabilir.</string>
+    <string name="custom_refresh_rate_inactive_not_running">%1$d Hz etkin değil, çünkü Shizuku çalışmıyor. Shizuku\'yu başlatana kadar normal mod kullanılır.</string>
+    <string name="custom_refresh_rate_inactive_permission">%1$d Hz etkin değil, çünkü Shizuku izni verilmemiş. İzin verene kadar normal mod kullanılır.</string>
+    <string name="custom_refresh_rate_inactive_rejected">Bu telefon %1$d Hz değerini kabul etmedi, bu yüzden normal mod kullanılıyor. Yeniden denemek için hızı tekrar seçin.</string>
 </resources>

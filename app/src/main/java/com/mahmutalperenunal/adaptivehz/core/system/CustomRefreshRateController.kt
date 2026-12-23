@@ -13,10 +13,16 @@ import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuRefreshRateBridge
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 data class RefreshRateCapabilities(
     val supportedRates: List<Int>,
-    val customRateSelectionSupported: Boolean
+    val customRateSelectionSupported: Boolean,
+    /** Supported in principle, but not confirmed on every device of this vendor. */
+    val customRateExperimental: Boolean = false
 )
 
 sealed interface CustomRefreshRateResult {
@@ -40,6 +46,11 @@ object CustomRefreshRateController {
     private var mayHoldCustomRate = true
 
     private val hyperOsFailures = CustomRateFailureMemory()
+
+    private val _unavailableRates = MutableStateFlow<Set<Int>>(emptySet())
+
+    /** Rates that failed although Shizuku was connected, for display in the UI. */
+    val unavailableRates: StateFlow<Set<Int>> = _unavailableRates.asStateFlow()
 
     @Synchronized
     fun resolveCapabilities(context: Context): RefreshRateCapabilities {
@@ -100,7 +111,8 @@ object CustomRefreshRateController {
                 vendor = vendor,
                 hyperOsMajor = hyperOsMajor,
                 supportedRateCount = rates.size
-            )
+            ),
+            customRateExperimental = vendor == DeviceVendor.XIAOMI
         )
     }
 
@@ -170,7 +182,16 @@ object CustomRefreshRateController {
 
     @Synchronized
     fun applyFixedRate(context: Context, refreshRateHz: Int): CustomRefreshRateResult {
-        val appContext = context.applicationContext
+        return tryFixedRate(context.applicationContext, refreshRateHz).also { result ->
+            if (result.isSuccess) {
+                _unavailableRates.update { it - refreshRateHz }
+            } else if (ShizukuRefreshRateBridge.isAvailable()) {
+                _unavailableRates.update { it + refreshRateHz }
+            }
+        }
+    }
+
+    private fun tryFixedRate(appContext: Context, refreshRateHz: Int): CustomRefreshRateResult {
         val capabilities = resolveCapabilities(appContext)
         if (!capabilities.customRateSelectionSupported) {
             return CustomRefreshRateResult.Unsupported
@@ -200,7 +221,10 @@ object CustomRefreshRateController {
      * Gives previously rejected rates another chance after an explicit user choice. Called from
      * the UI thread, so it must not wait for a verification that holds this object's lock.
      */
-    fun forgetRejectedRates() = hyperOsFailures.clear()
+    fun forgetRejectedRates() {
+        hyperOsFailures.clear()
+        _unavailableRates.value = emptySet()
+    }
 
     private fun applyHyperOsFixedRateUnlessRejected(
         context: Context,

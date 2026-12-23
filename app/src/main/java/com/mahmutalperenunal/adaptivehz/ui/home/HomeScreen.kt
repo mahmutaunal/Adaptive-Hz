@@ -656,6 +656,8 @@ fun HomeScreen(
                     supportedRefreshRates = refreshRateCapabilities.supportedRates,
                     customRateSelectionSupported =
                         refreshRateCapabilities.customRateSelectionSupported,
+                    customRateExperimental = refreshRateCapabilities.customRateExperimental,
+                    shizukuAccessState = shizukuAccessState,
                     customMinimumRate = customMinimumRate,
                     customMaximumRate = customMaximumRate,
                     adaptiveTargetRate = adaptiveTargetRate,

@@ -86,6 +86,7 @@ import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
 import com.mahmutalperenunal.adaptivehz.core.system.RefreshRateCapabilities
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccess
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccessState
+import com.mahmutalperenunal.adaptivehz.ui.components.CustomRateHints
 import com.mahmutalperenunal.adaptivehz.ui.components.ShizukuRecommendationDialog
 import com.mahmutalperenunal.adaptivehz.ui.components.rememberShizukuAccessState
 
@@ -558,6 +559,7 @@ fun ProfileModePickerDialog(
     var showShizukuRecommendation by remember(app.packageName) { mutableStateOf(false) }
 
     fun applyProfile() {
+        CustomRefreshRateController.forgetRejectedRates()
         when (selectedMode) {
             AppRefreshProfileMode.FORCE_MIN ->
                 AdaptiveHzPrefs.setAppCustomMinimumRate(
@@ -624,6 +626,20 @@ fun ProfileModePickerDialog(
                         stringResource(R.string.custom_refresh_rate_unsupported),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                if (capabilities.customRateSelectionSupported &&
+                    (selectedMode == AppRefreshProfileMode.FORCE_MIN ||
+                        selectedMode == AppRefreshProfileMode.FORCE_MAX)) {
+                    CustomRateHints(
+                        selectedRate = if (selectedMode == AppRefreshProfileMode.FORCE_MIN) {
+                            customMinimum
+                        } else {
+                            customMaximum
+                        },
+                        experimental = capabilities.customRateExperimental,
+                        shizukuAccessState = shizukuAccessState
                     )
                 }
 

@@ -54,6 +54,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccessState
+import com.mahmutalperenunal.adaptivehz.ui.components.CustomRateHints
 import com.mahmutalperenunal.adaptivehz.R
 import com.mahmutalperenunal.adaptivehz.core.apps.InstalledAppInfo
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AppRefreshProfileMode
@@ -86,6 +88,8 @@ fun DashboardComponent(
     onMaximumClick: () -> Unit,
     supportedRefreshRates: List<Int>,
     customRateSelectionSupported: Boolean,
+    customRateExperimental: Boolean,
+    shizukuAccessState: ShizukuAccessState,
     customMinimumRate: Int?,
     customMaximumRate: Int?,
     adaptiveTargetRate: Int?,
@@ -249,6 +253,8 @@ fun DashboardComponent(
             controlsEnabled = appEnabled && currentMode != AdaptiveHzMode.OFF,
             supportedRates = supportedRefreshRates,
             supported = customRateSelectionSupported,
+            experimental = customRateExperimental,
+            shizukuAccessState = shizukuAccessState,
             customMinimumRate = customMinimumRate,
             customMaximumRate = customMaximumRate,
             adaptiveTargetRate = adaptiveTargetRate,
@@ -377,6 +383,8 @@ private fun GlobalRefreshRateControls(
     controlsEnabled: Boolean,
     supportedRates: List<Int>,
     supported: Boolean,
+    experimental: Boolean,
+    shizukuAccessState: ShizukuAccessState,
     customMinimumRate: Int?,
     customMaximumRate: Int?,
     adaptiveTargetRate: Int?,
@@ -446,6 +454,19 @@ private fun GlobalRefreshRateControls(
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )
                 }
+            }
+
+            if (supported) {
+                CustomRateHints(
+                    selectedRate = when (currentMode) {
+                        AdaptiveHzMode.FORCE_MIN -> customMinimumRate
+                        AdaptiveHzMode.FORCE_MAX -> customMaximumRate
+                        AdaptiveHzMode.ADAPTIVE -> adaptiveTargetRate
+                        AdaptiveHzMode.OFF -> null
+                    },
+                    experimental = experimental,
+                    shizukuAccessState = shizukuAccessState
+                )
             }
 
             when (currentMode) {

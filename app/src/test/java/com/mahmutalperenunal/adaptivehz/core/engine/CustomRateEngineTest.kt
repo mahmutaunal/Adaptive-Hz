@@ -58,6 +58,7 @@ class CustomRateEngineTest : EngineTestHarness() {
             assertEquals("60", FakeSecureSettings.value(MIUI_KEY))
         }
         assertEquals(attempts, ignoring.requestedRates.size)
+        assertEquals(setOf(90), CustomRefreshRateController.unavailableRates.value)
 
         CustomRefreshRateController.forgetRejectedRates()
         touchAndWait()
@@ -68,6 +69,7 @@ class CustomRateEngineTest : EngineTestHarness() {
     fun `a missing shizuku is not held against the rate`() {
         startHyperOs3(adaptiveTarget = 90)
         repeat(5) { touchAndWait() }
+        assertEquals(emptySet<Int>(), CustomRefreshRateController.unavailableRates.value)
 
         connect(FakeInputMonitorService(onRate = ::showRate))
         assertTrue(CustomRefreshRateController.applyFixedRate(context, 90).isSuccess)

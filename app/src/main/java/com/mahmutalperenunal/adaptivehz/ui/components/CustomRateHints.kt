@@ -1,0 +1,55 @@
+package com.mahmutalperenunal.adaptivehz.ui.components
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.mahmutalperenunal.adaptivehz.R
+import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccessState
+import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
+
+/** Shows whether custom rates are experimental here and why the selected one is not in effect. */
+@Composable
+fun CustomRateHints(
+    selectedRate: Int?,
+    experimental: Boolean,
+    shizukuAccessState: ShizukuAccessState
+) {
+    if (experimental) {
+        Text(
+            text = stringResource(R.string.custom_refresh_rate_experimental),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+
+    val unavailableRates by CustomRefreshRateController.unavailableRates.collectAsState()
+    val reason = when {
+        selectedRate == null -> null
+        shizukuAccessState == ShizukuAccessState.NOT_RUNNING ->
+            R.string.custom_refresh_rate_inactive_not_running
+        shizukuAccessState == ShizukuAccessState.PERMISSION_REQUIRED ->
+            R.string.custom_refresh_rate_inactive_permission
+        selectedRate in unavailableRates -> R.string.custom_refresh_rate_inactive_rejected
+        else -> null
+    }
+    if (reason != null && selectedRate != null) {
+        Surface(
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
+        ) {
+            Text(
+                text = stringResource(reason, selectedRate),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onErrorContainer
+            )
+        }
+    }
+}
