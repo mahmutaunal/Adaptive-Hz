@@ -108,6 +108,9 @@ class StabilityForegroundService : Service() {
             }
         }
 
+        // The loop ends while the app is off, and this instance may be reused when it is turned on.
+        if (intent?.action != ACTION_TOGGLE_OFF) startHealthMonitor()
+
         val nm = getSystemService(NotificationManager::class.java)
         nm.notify(NOTIF_ID, buildNotification())
 
