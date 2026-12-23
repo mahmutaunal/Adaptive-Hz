@@ -1,5 +1,6 @@
 package com.mahmutalperenunal.adaptivehz.core.engine
 
+import android.os.PowerManager
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AdaptiveHzMode
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AppRefreshProfileMode
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
@@ -8,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.Shadows.shadowOf
 
 /** Behavior introduced after 2.3.0, or intentionally better than it, on the vendor path. */
 class EngineBehaviorTest : EngineTestHarness() {
@@ -135,6 +137,24 @@ class EngineBehaviorTest : EngineTestHarness() {
         mode = AdaptiveHzMode.OFF
         repeat(3) { send(CLICKED, APP) }
         assertWrites(SAMSUNG_KEY, 0, 2, 1)
+    }
+
+    @Test
+    fun `battery saver holds low without repeated writes and recovers from changes`() {
+        shadowOf(context.getSystemService(PowerManager::class.java)).setIsPowerSaveMode(true)
+        for (current in listOf(AdaptiveHzMode.ADAPTIVE, AdaptiveHzMode.FORCE_MAX)) {
+            startSamsung(current)
+            useAppFor(APP)
+            FakeSecureSettings.clearWrites()
+
+            repeat(10) { send(SCROLLED, APP) }
+            assertWrites(SAMSUNG_KEY)
+
+            FakeSecureSettings.changeFromOutside(SAMSUNG_KEY, 2)
+            repeat(3) { send(SCROLLED, APP) }
+            assertWrites(SAMSUNG_KEY, 0)
+            engine!!.stop()
+        }
     }
 
     /** Persists a snapshot whose keys the custom layer refuses to restore. */

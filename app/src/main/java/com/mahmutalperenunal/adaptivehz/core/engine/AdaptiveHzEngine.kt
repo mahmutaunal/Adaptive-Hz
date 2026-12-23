@@ -585,7 +585,7 @@ class AdaptiveHzEngine(
     private fun boostNow() {
         if (shouldRespectBatterySaverRefreshLimit()) {
             Log.d(tag, "Battery saver active and override disabled, forcing LOW")
-            applyLow(force = true)
+            holdLowDuringBatterySaver()
             return
         }
 
@@ -657,7 +657,7 @@ class AdaptiveHzEngine(
     private fun applyForceMaximum(force: Boolean) {
         if (shouldRespectBatterySaverRefreshLimit()) {
             Log.d(tag, "Battery saver active and override disabled, forcing LOW")
-            applyLow(force = true)
+            holdLowDuringBatterySaver()
             return
         }
 
@@ -735,6 +735,16 @@ class AdaptiveHzEngine(
         } else {
             Log.w(tag, "LOW (${w.label}) failed")
         }
+    }
+
+    /** Keeps LOW while Battery Saver is respected, writing only when the value is not in place. */
+    private fun holdLowDuringBatterySaver() {
+        val target = appliedState(
+            RefreshTarget.ADAPTIVE_LOW,
+            resolveCustomLowRate(activePackageName)
+        )
+        if (isStillInEffect(target, strategy.desiredLow(appContext))) return
+        applyLow(force = true)
     }
 
     private fun writeHighRefreshSetting(
