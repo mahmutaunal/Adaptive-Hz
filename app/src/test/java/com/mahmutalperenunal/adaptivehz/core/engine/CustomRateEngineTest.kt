@@ -1,12 +1,14 @@
 package com.mahmutalperenunal.adaptivehz.core.engine
 
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AdaptiveHzMode
+import com.mahmutalperenunal.adaptivehz.core.engine.model.AppRefreshProfileMode
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuRefreshRateBridge
 import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
 import com.mahmutalperenunal.adaptivehz.core.system.isSuccess
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -77,6 +79,7 @@ class CustomRateEngineTest : EngineTestHarness() {
 
     @Test
     fun `without shizuku a custom maximum falls back and still recovers from changes`() {
+        showRate(60)
         AdaptiveHzPrefs.setGlobalCustomMaximumRate(context, 90)
         startSamsung(AdaptiveHzMode.FORCE_MAX)
         useAppFor(APP)
@@ -85,6 +88,39 @@ class CustomRateEngineTest : EngineTestHarness() {
         FakeSecureSettings.changeFromOutside(SAMSUNG_KEY, 1)
         useAppFor(APP)
         assertEquals("2", FakeSecureSettings.value(SAMSUNG_KEY))
+    }
+
+    @Test
+    fun `a phone with two rates ignores saved custom rates and stays on the vendor path`() {
+        val shizuku = connect(FakeInputMonitorService())
+        AdaptiveHzPrefs.setGlobalAdaptiveTargetRate(context, 60)
+        AdaptiveHzPrefs.setAppCustomMaximumRate(context, PINNED_APP, 60)
+        profiles[PINNED_APP] = AppRefreshProfileMode.FORCE_MAX
+        startSamsung()
+        repeat(2) { touchAndWait() }
+        assertWrites(SAMSUNG_KEY, 0, 2, 0, 2, 0)
+
+        useAppFor(PINNED_APP)
+        assertEquals("2", FakeSecureSettings.value(SAMSUNG_KEY))
+        assertEquals(emptyList<Any>(), shizuku.requestedRates)
+        assertEquals(emptySet<Int>(), CustomRefreshRateController.unavailableRates.value)
+        assertEquals(60, AdaptiveHzPrefs.getGlobalAdaptiveTargetRate(context))
+    }
+
+    @Test
+    fun `a saved rate is used once the display reports all of its rates`() {
+        AdaptiveHzPrefs.setGlobalAdaptiveTargetRate(context, 90)
+        startSamsung()
+        assertFalse(CustomRefreshRateController.isSelectionAvailable(context))
+
+        showRate(60)
+        CustomRefreshRateController.resolveCapabilities(context)
+        assertTrue(CustomRefreshRateController.isSelectionAvailable(context))
+
+        useDisplay(80f)
+        val pinned = CustomRefreshRateController.resolveCapabilities(context)
+        assertEquals(listOf(60, 80, 90, 120), pinned.supportedRates)
+        assertTrue(pinned.customRateSelectionSupported)
     }
 
     private fun touchAndWait() {
@@ -104,6 +140,10 @@ class CustomRateEngineTest : EngineTestHarness() {
         service = fake
         ShizukuRefreshRateBridge.attach(fake)
         return fake
+    }
+
+    private companion object {
+        const val PINNED_APP = "com.example.pinned"
     }
 
     /** The first mode is the active one, so the requested rate is listed first. */

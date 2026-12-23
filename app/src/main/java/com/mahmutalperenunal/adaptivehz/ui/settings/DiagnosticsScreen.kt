@@ -401,9 +401,10 @@ private fun readEnvironment(context: Context): DiagnosticsEnvironment {
     val capabilities = CustomRefreshRateController.resolveCapabilities(context)
     val unavailable = CustomRefreshRateController.unavailableRates.value
 
-    fun describe(name: String, rate: Int?) = when (rate) {
-        null -> "$name -"
-        in unavailable -> "$name $rate (not applied)"
+    fun describe(name: String, rate: Int?) = when {
+        rate == null -> "$name -"
+        !capabilities.customRateSelectionSupported -> "$name $rate (not used on this phone)"
+        rate in unavailable -> "$name $rate (not applied)"
         else -> "$name $rate"
     }
 

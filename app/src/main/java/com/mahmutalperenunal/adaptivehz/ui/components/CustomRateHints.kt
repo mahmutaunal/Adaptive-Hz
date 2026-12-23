@@ -12,7 +12,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mahmutalperenunal.adaptivehz.R
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccessState
+import com.mahmutalperenunal.adaptivehz.core.system.CustomRateAvailability
 import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
+import com.mahmutalperenunal.adaptivehz.core.system.RefreshRateCapabilities
+
+/** Explains why no rate can be selected, or returns null while rates are selectable or unknown. */
+@Composable
+fun customRateUnavailableReason(capabilities: RefreshRateCapabilities): String? =
+    when (capabilities.availability) {
+        CustomRateAvailability.CHECKING, CustomRateAvailability.AVAILABLE -> null
+        CustomRateAvailability.ONLY_STANDARD_RATES -> stringResource(
+            R.string.custom_refresh_rate_only_standard,
+            capabilities.supportedRates.joinToString(" / ")
+        )
+        CustomRateAvailability.UNSUPPORTED ->
+            stringResource(R.string.custom_refresh_rate_unsupported)
+    }
 
 /** Shows whether custom rates are experimental here and why the selected one is not in effect. */
 @Composable

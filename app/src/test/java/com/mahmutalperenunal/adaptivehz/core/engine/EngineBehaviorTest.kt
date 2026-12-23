@@ -9,11 +9,15 @@ import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 
 /** Behavior introduced after 2.3.0, or intentionally better than it, on the vendor path. */
 class EngineBehaviorTest : EngineTestHarness() {
+
+    @Before
+    fun forgetEarlierTests() = CustomRefreshRateController.forgetRejectedRates()
 
     @Test
     fun `keyboard does not raise an app that is pinned to minimum`() {
@@ -70,6 +74,7 @@ class EngineBehaviorTest : EngineTestHarness() {
     @Test
     fun `leaving an app pinned to a custom rate releases it at once`() {
         profiles[APP] = AppRefreshProfileMode.FORCE_MAX
+        useDisplay(60f, 90f, 120f)
         AdaptiveHzPrefs.setAppCustomMaximumRate(context, APP, 90)
         startSamsung()
         useAppFor(APP)

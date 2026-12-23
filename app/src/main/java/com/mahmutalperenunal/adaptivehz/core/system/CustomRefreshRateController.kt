@@ -18,12 +18,27 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+enum class CustomRateAvailability {
+    /** The display has not been read yet. */
+    CHECKING,
+    AVAILABLE,
+
+    /** The panel has no rate besides the ones Minimum, Adaptive and Maximum already use. */
+    ONLY_STANDARD_RATES,
+
+    /** There is no way to apply a custom rate on this vendor or system version. */
+    UNSUPPORTED
+}
+
 data class RefreshRateCapabilities(
-    val supportedRates: List<Int>,
-    val customRateSelectionSupported: Boolean,
+    val supportedRates: List<Int> = emptyList(),
+    val availability: CustomRateAvailability = CustomRateAvailability.CHECKING,
     /** Supported in principle, but not confirmed on every device of this vendor. */
     val customRateExperimental: Boolean = false
-)
+) {
+    val customRateSelectionSupported: Boolean
+        get() = availability == CustomRateAvailability.AVAILABLE
+}
 
 sealed interface CustomRefreshRateResult {
     data object Applied : CustomRefreshRateResult
@@ -42,8 +57,18 @@ object CustomRefreshRateController {
     private const val TAG = "CustomRefreshRate"
     private const val FLOAT_TOLERANCE = 0.01f
 
+    /** Two rates are the ones the normal modes switch between, which leaves nothing to choose. */
+    private const val STANDARD_RATE_COUNT = 2
+    private const val AVAILABILITY_RECHECK_MS = 30_000L
+
     /** Unknown after a process start, so the first release always reaches the transport. */
     private var mayHoldCustomRate = true
+
+    @Volatile
+    private var selectionAvailable: Boolean? = null
+
+    @Volatile
+    private var selectionCheckedAt = 0L
 
     private val hyperOsFailures = CustomRateFailureMemory()
 
@@ -66,7 +91,7 @@ object CustomRefreshRateController {
                             it.physicalWidth == display.mode.physicalWidth &&
                                 it.physicalHeight == display.mode.physicalHeight
                         }
-                        .map { it.refreshRate }
+                        .flatMap { listOf(it.refreshRate) + it.alternativeRefreshRates.toList() }
                 )
             )
         }.onFailure {
@@ -74,17 +99,14 @@ object CustomRefreshRateController {
         }.getOrNull()
 
         if (observation == null) {
-            return RefreshRateCapabilities(
-                supportedRates = emptyList(),
-                customRateSelectionSupported = false
-            )
+            return RefreshRateCapabilities(availability = CustomRateAvailability.UNSUPPORTED)
         }
 
         val cachedRates = AdaptiveHzPrefs.getCachedRefreshRateCapabilities(
             appContext,
             observation.identity
         )?.supportedRates.orEmpty()
-        val rates = selectStableSupportedRates(observation.liveRates, cachedRates)
+        val rates = mergeReportedRates(observation.liveRates, cachedRates)
 
         if (rates.size > 1 && rates != cachedRates) {
             AdaptiveHzPrefs.saveCachedRefreshRateCapabilities(
@@ -105,15 +127,32 @@ object CustomRefreshRateController {
         } else {
             null
         }
+        val availability = resolveAvailability(
+            vendor = vendor,
+            hyperOsMajor = hyperOsMajor,
+            supportedRateCount = rates.size
+        )
+        selectionAvailable = availability == CustomRateAvailability.AVAILABLE
+        selectionCheckedAt = SystemClock.elapsedRealtime()
         return RefreshRateCapabilities(
             supportedRates = rates,
-            customRateSelectionSupported = isCustomSelectionSupported(
-                vendor = vendor,
-                hyperOsMajor = hyperOsMajor,
-                supportedRateCount = rates.size
-            ),
+            availability = availability,
             customRateExperimental = vendor == DeviceVendor.XIAOMI
         )
+    }
+
+    /**
+     * Whether a saved custom rate may be used at all. Cheap enough for every event. A negative
+     * answer is checked again later, because the display may report only a part of its rates.
+     */
+    fun isSelectionAvailable(context: Context): Boolean {
+        val known = selectionAvailable
+        if (known == true) return true
+        if (known == false &&
+            SystemClock.elapsedRealtime() - selectionCheckedAt < AVAILABILITY_RECHECK_MS) {
+            return false
+        }
+        return resolveCapabilities(context).customRateSelectionSupported
     }
 
     private data class CapabilityObservation(
@@ -154,30 +193,30 @@ object CustomRefreshRateController {
     }
 
     /**
-     * Samsung may temporarily expose only the modes allowed by the active refresh policy.
-     * A same-display cached superset remains the physical capability list; a live list that
-     * introduces a new rate is treated as a genuine capability change and replaces it.
+     * Samsung may temporarily expose only the modes allowed by the active refresh policy, and a
+     * different part of them under another policy. Every rate the same display has reported on
+     * the same firmware is a physical rate, so the lists add up.
      */
-    internal fun selectStableSupportedRates(
+    internal fun mergeReportedRates(
         liveRates: List<Int>,
         cachedRates: List<Int>
     ): List<Int> {
-        val live = liveRates.filter { it > 0 }.distinct().sorted()
-        val cached = cachedRates.filter { it > 0 }.distinct().sorted()
-        if (cached.size <= 1) return live
-
-        val liveIsTemporarySubset = live.all { it in cached } && live.size < cached.size
-        return if (liveIsTemporarySubset) cached else live
+        return (liveRates + cachedRates).filter { it > 0 }.distinct().sorted()
     }
 
-    internal fun isCustomSelectionSupported(
+    internal fun resolveAvailability(
         vendor: DeviceVendor,
         hyperOsMajor: Int?,
         supportedRateCount: Int
-    ): Boolean {
-        if (supportedRateCount <= 1) return false
-        return vendor == DeviceVendor.SAMSUNG ||
+    ): CustomRateAvailability {
+        val vendorSupported = vendor == DeviceVendor.SAMSUNG ||
             (vendor == DeviceVendor.XIAOMI && hyperOsMajor == 3)
+        return when {
+            !vendorSupported -> CustomRateAvailability.UNSUPPORTED
+            supportedRateCount <= STANDARD_RATE_COUNT ->
+                CustomRateAvailability.ONLY_STANDARD_RATES
+            else -> CustomRateAvailability.AVAILABLE
+        }
     }
 
     @Synchronized
@@ -224,6 +263,7 @@ object CustomRefreshRateController {
     fun forgetRejectedRates() {
         hyperOsFailures.clear()
         _unavailableRates.value = emptySet()
+        selectionAvailable = null
     }
 
     private fun applyHyperOsFixedRateUnlessRejected(

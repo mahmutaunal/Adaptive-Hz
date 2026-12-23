@@ -4,6 +4,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,7 +57,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccessState
+import com.mahmutalperenunal.adaptivehz.core.system.RefreshRateCapabilities
 import com.mahmutalperenunal.adaptivehz.ui.components.CustomRateHints
+import com.mahmutalperenunal.adaptivehz.ui.components.customRateUnavailableReason
 import com.mahmutalperenunal.adaptivehz.R
 import com.mahmutalperenunal.adaptivehz.core.apps.InstalledAppInfo
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AppRefreshProfileMode
@@ -86,9 +90,7 @@ fun DashboardComponent(
     onAdaptiveClick: () -> Unit,
     onMinimumClick: () -> Unit,
     onMaximumClick: () -> Unit,
-    supportedRefreshRates: List<Int>,
-    customRateSelectionSupported: Boolean,
-    customRateExperimental: Boolean,
+    refreshRateCapabilities: RefreshRateCapabilities,
     shizukuAccessState: ShizukuAccessState,
     customMinimumRate: Int?,
     customMaximumRate: Int?,
@@ -251,9 +253,7 @@ fun DashboardComponent(
         GlobalRefreshRateControls(
             currentMode = currentMode,
             controlsEnabled = appEnabled && currentMode != AdaptiveHzMode.OFF,
-            supportedRates = supportedRefreshRates,
-            supported = customRateSelectionSupported,
-            experimental = customRateExperimental,
+            capabilities = refreshRateCapabilities,
             shizukuAccessState = shizukuAccessState,
             customMinimumRate = customMinimumRate,
             customMaximumRate = customMaximumRate,
@@ -381,9 +381,7 @@ fun DashboardComponent(
 private fun GlobalRefreshRateControls(
     currentMode: AdaptiveHzMode,
     controlsEnabled: Boolean,
-    supportedRates: List<Int>,
-    supported: Boolean,
-    experimental: Boolean,
+    capabilities: RefreshRateCapabilities,
     shizukuAccessState: ShizukuAccessState,
     customMinimumRate: Int?,
     customMaximumRate: Int?,
@@ -392,13 +390,18 @@ private fun GlobalRefreshRateControls(
     onCustomMaximumRateSelected: (Int?) -> Unit,
     onAdaptiveTargetRateSelected: (Int?) -> Unit
 ) {
+    val supported = capabilities.customRateSelectionSupported
+    val supportedRates = capabilities.supportedRates
+    val unavailableReason = customRateUnavailableReason(capabilities)
+    val cardEnabled = controlsEnabled && unavailableReason == null
+
     Spacer(modifier = Modifier.height(12.dp))
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .alpha(if (controlsEnabled) 1f else 0.6f),
         shape = MaterialTheme.shapes.extraLarge,
-        color = if (controlsEnabled) {
+        color = if (cardEnabled) {
             MaterialTheme.colorScheme.surfaceContainerLow
         } else {
             MaterialTheme.colorScheme.surfaceVariant
@@ -415,14 +418,22 @@ private fun GlobalRefreshRateControls(
                 Surface(
                     modifier = Modifier.size(48.dp),
                     shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer
+                    color = if (cardEnabled) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
+                    }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Outlined.Tune,
                             contentDescription = null,
                             modifier = Modifier.size(28.dp),
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer
+                            tint = if (cardEnabled) {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
                         )
                     }
                 }
@@ -436,25 +447,15 @@ private fun GlobalRefreshRateControls(
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = stringResource(R.string.custom_refresh_rate_description),
+                        text = unavailableReason
+                            ?: stringResource(R.string.custom_refresh_rate_description),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-            if (!supported) {
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
-                ) {
-                    Text(
-                        text = stringResource(R.string.custom_refresh_rate_unsupported),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                }
-            }
+            // Without anything to select, the card only explains why.
+            if (unavailableReason != null) return@Column
 
             if (supported) {
                 CustomRateHints(
@@ -464,7 +465,7 @@ private fun GlobalRefreshRateControls(
                         AdaptiveHzMode.ADAPTIVE -> adaptiveTargetRate
                         AdaptiveHzMode.OFF -> null
                     },
-                    experimental = experimental,
+                    experimental = capabilities.customRateExperimental,
                     shizukuAccessState = shizukuAccessState
                 )
             }
@@ -556,7 +557,10 @@ private fun RefreshRatePickerRow(
             icon = { Icon(Icons.Outlined.Speed, contentDescription = null) },
             title = { Text(label) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     (listOf<Int?>(null) + rates).forEach { rate ->
                         val selected = value == rate
                         Surface(

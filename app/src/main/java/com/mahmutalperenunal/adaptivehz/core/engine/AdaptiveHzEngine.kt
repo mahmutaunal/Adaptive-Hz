@@ -864,7 +864,7 @@ class AdaptiveHzEngine(
     }
 
     private fun selectionState(packageName: String?): CustomRateSelectionState {
-        return CustomRateSelectionState(
+        val saved = CustomRateSelectionState(
             globalMode = getGlobalMode(),
             appMode = getAppProfileMode(packageName),
             globalMinimum = AdaptiveHzPrefs.getGlobalCustomMinimumRate(appContext),
@@ -873,6 +873,13 @@ class AdaptiveHzEngine(
             appMinimum = AdaptiveHzPrefs.getAppCustomMinimumRate(appContext, packageName),
             appMaximum = AdaptiveHzPrefs.getAppCustomMaximumRate(appContext, packageName)
         )
+        // A rate saved on a phone without extra rates must not disturb the vendor path.
+        return if (saved.hasCustomRate &&
+            !CustomRefreshRateController.isSelectionAvailable(appContext)) {
+            saved.withoutCustomRates()
+        } else {
+            saved
+        }
     }
 
     private fun appliedState(target: RefreshTarget, customRateHz: Int?): AppliedRefreshState {

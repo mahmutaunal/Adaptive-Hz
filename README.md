@@ -260,7 +260,7 @@ This requires Android's **Usage Access** permission and is optional. If Usage Ac
 
 ### Custom refresh-rate values
 
-Custom values are an optional extension of the existing vendor modes. They are shown only when the display reports more than one physical refresh-rate mode.
+Custom values are an optional extension of the existing vendor modes. They can be selected only when the display reports more than two refresh rates. On a phone with just two, such as 60 and 120 Hz, Minimum, Adaptive and Maximum already use both, so the app shows why there is nothing to select.
 
 - **Adaptive** has one custom target. The normal vendor low state remains unchanged; interaction raises the display to the selected target.
 - **Minimum** and **Maximum** each have one independent custom value.
@@ -656,7 +656,7 @@ Adaptive Hz uses vendor- and ROM-aware refresh-rate handling. Compatibility can 
 | Samsung One UI | Galaxy A52 / One UI 6 | `refresh_rate_mode` | ✅ Stable | Adaptive, Minimum, Maximum and Off. |
 | Samsung One UI | Other supported Galaxy devices | `refresh_rate_mode` | ✅ Supported | Adaptive, Minimum, Maximum and Off. |
 | Samsung One UI | Galaxy S24 | Session-scoped DisplayManager tokens for custom values | ✅ Device-tested | Global and per-app custom values verified on the device. Reports from other models are welcome. |
-| Samsung One UI | Other compatible Galaxy devices | Session-scoped DisplayManager tokens for custom values | 🧪 Testing | Requires a compatible One UI build and Shizuku. Only rates that the display reports are offered, so some models show just 60 and 120 Hz. |
+| Samsung One UI | Other compatible Galaxy devices | Session-scoped DisplayManager tokens for custom values | 🧪 Testing | Requires a compatible One UI build and Shizuku. Every rate that the display reports is offered. Models with only two rates use the normal modes. |
 | Xiaomi / HyperOS 1 | Poco F3 / HyperOS 1 | `user_refresh_rate` | ✅ Community tested | Adaptive mode uses the physical minimum and maximum Hz values. Persistent Maximum mode uses `user_refresh_rate = 1`. |
 | Xiaomi / HyperOS 2 | HyperOS 2 devices | `miui_refresh_rate` | ⚠️ Experimental | Some HyperOS 2 builds may override refresh-rate values or apply separate launcher and System UI policies. More device reports are needed. |
 | Xiaomi / HyperOS 3 | Redmi Note 14 Pro 5G, Poco X8 Pro Max | `miui_refresh_rate` | ✅ Community tested | Adaptive, Minimum, Maximum and Off. |

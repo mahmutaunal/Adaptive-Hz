@@ -464,6 +464,7 @@
     <string name="custom_refresh_rate_hz">%1$d Hz</string>
     <string name="custom_adaptive_target_label">Touch refresh rate</string>
     <string name="custom_refresh_rate_unsupported">This device does not support custom refresh-rate selection.</string>
+    <string name="custom_refresh_rate_only_standard">This phone reports only %1$s Hz. The Minimum, Adaptive and Maximum modes already use these rates, so there is nothing else to select.</string>
     <string name="custom_refresh_rate_experimental">Experimental on Xiaomi HyperOS 3: some phones may not apply the selected rate.</string>
     <string name="custom_refresh_rate_inactive_not_running">%1$d Hz is not active because Shizuku is not running. The normal mode is used until you start it.</string>
     <string name="custom_refresh_rate_inactive_permission">%1$d Hz is not active because Shizuku permission is missing. The normal mode is used until you grant it.</string>

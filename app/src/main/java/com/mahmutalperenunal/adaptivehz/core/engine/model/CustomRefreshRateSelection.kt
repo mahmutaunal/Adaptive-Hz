@@ -8,7 +8,14 @@ internal data class CustomRateSelectionState(
     val globalAdaptiveTarget: Int? = null,
     val appMinimum: Int? = null,
     val appMaximum: Int? = null
-)
+) {
+    val hasCustomRate: Boolean
+        get() = listOf(
+            globalMinimum, globalMaximum, globalAdaptiveTarget, appMinimum, appMaximum
+        ).any { it != null }
+
+    fun withoutCustomRates() = CustomRateSelectionState(globalMode, appMode)
+}
 
 internal object CustomRateSelectionResolver {
     fun low(state: CustomRateSelectionState): Int? = when {

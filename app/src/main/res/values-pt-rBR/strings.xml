@@ -463,6 +463,7 @@
     <string name="custom_refresh_rate_hz">%1$d Hz</string>
     <string name="custom_adaptive_target_label">Taxa ao tocar</string>
     <string name="custom_refresh_rate_unsupported">Este dispositivo não oferece seleção de taxa de atualização personalizada.</string>
+    <string name="custom_refresh_rate_only_standard">Este celular informa apenas %1$s Hz. Os modos Mínimo, Adaptativo e Máximo já usam essas taxas, então não há mais nada para escolher.</string>
     <string name="custom_refresh_rate_experimental">Experimental no Xiaomi HyperOS 3: alguns celulares podem não aplicar a taxa escolhida.</string>
     <string name="custom_refresh_rate_inactive_not_running">%1$d Hz não está ativo porque o Shizuku não está em execução. O modo normal é usado até você iniciá-lo.</string>
     <string name="custom_refresh_rate_inactive_permission">%1$d Hz não está ativo porque falta a permissão do Shizuku. O modo normal é usado até você concedê-la.</string>

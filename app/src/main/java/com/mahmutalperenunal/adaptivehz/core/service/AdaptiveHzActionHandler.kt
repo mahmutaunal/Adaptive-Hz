@@ -88,7 +88,7 @@ object AdaptiveHzActionHandler {
             AdaptiveHzMode.FORCE_MIN -> AdaptiveHzPrefs.getGlobalCustomMinimumRate(appContext)
             AdaptiveHzMode.FORCE_MAX -> AdaptiveHzPrefs.getGlobalCustomMaximumRate(appContext)
             AdaptiveHzMode.OFF -> null
-        }
+        }?.takeIf { CustomRefreshRateController.isSelectionAvailable(appContext) }
         var customFallbackRequired = false
 
         if (customRate != null) {

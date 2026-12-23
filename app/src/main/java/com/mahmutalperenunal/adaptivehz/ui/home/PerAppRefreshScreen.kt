@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -83,10 +84,11 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.res.stringResource
 import com.mahmutalperenunal.adaptivehz.R
 import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
-import com.mahmutalperenunal.adaptivehz.core.system.RefreshRateCapabilities
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccess
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccessState
 import com.mahmutalperenunal.adaptivehz.ui.components.CustomRateHints
+import com.mahmutalperenunal.adaptivehz.ui.components.customRateUnavailableReason
+import com.mahmutalperenunal.adaptivehz.ui.components.rememberRefreshRateCapabilities
 import com.mahmutalperenunal.adaptivehz.ui.components.ShizukuRecommendationDialog
 import com.mahmutalperenunal.adaptivehz.ui.components.rememberShizukuAccessState
 
@@ -467,14 +469,8 @@ fun ProfileModePickerDialog(
     onModeSelected: (AppRefreshProfileMode) -> Unit
 ) {
     val context = LocalContext.current.applicationContext
-    val capabilities by produceState(
-        initialValue = RefreshRateCapabilities(emptyList(), false),
-        key1 = app.packageName
-    ) {
-        value = withContext(Dispatchers.IO) {
-            CustomRefreshRateController.resolveCapabilities(context)
-        }
-    }
+    val capabilities = rememberRefreshRateCapabilities()
+    val rateUnavailableReason = customRateUnavailableReason(capabilities)
     var selectedMode by remember(app.packageName) { mutableStateOf(app.profileMode) }
     var customMinimum by remember(app.packageName) {
         mutableStateOf(AdaptiveHzPrefs.getAppCustomMinimumRate(context, app.packageName))
@@ -546,11 +542,11 @@ fun ProfileModePickerDialog(
                     )
                 }
 
-                if (!capabilities.customRateSelectionSupported &&
+                if (rateUnavailableReason != null &&
                     (selectedMode == AppRefreshProfileMode.FORCE_MIN ||
                         selectedMode == AppRefreshProfileMode.FORCE_MAX)) {
                     Text(
-                        stringResource(R.string.custom_refresh_rate_unsupported),
+                        rateUnavailableReason,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -608,7 +604,7 @@ fun ProfileModePickerDialog(
                         AppRefreshProfileMode.FORCE_MIN -> customMinimum
                         AppRefreshProfileMode.FORCE_MAX -> customMaximum
                         else -> null
-                    }
+                    }?.takeIf { capabilities.customRateSelectionSupported }
                     // Only custom rates need Shizuku; plain profiles work without it.
                     if (selectedRate == null || shizukuAccessState == ShizukuAccessState.READY) {
                         applyProfile()
@@ -725,10 +721,8 @@ private fun InlineRefreshRateSelector(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             FilterChip(

@@ -1,9 +1,10 @@
 package com.mahmutalperenunal.adaptivehz.core.system
 
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendor
+import com.mahmutalperenunal.adaptivehz.core.system.CustomRateAvailability.AVAILABLE
+import com.mahmutalperenunal.adaptivehz.core.system.CustomRateAvailability.ONLY_STANDARD_RATES
+import com.mahmutalperenunal.adaptivehz.core.system.CustomRateAvailability.UNSUPPORTED
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HyperOsCustomRefreshRateContractTest {
@@ -36,10 +37,19 @@ class HyperOsCustomRefreshRateContractTest {
 
     @Test
     fun `custom selection is isolated to Samsung and HyperOS 3`() {
-        assertTrue(CustomRefreshRateController.isCustomSelectionSupported(DeviceVendor.SAMSUNG, null, 2))
-        assertTrue(CustomRefreshRateController.isCustomSelectionSupported(DeviceVendor.XIAOMI, 3, 4))
-        assertFalse(CustomRefreshRateController.isCustomSelectionSupported(DeviceVendor.XIAOMI, 2, 4))
-        assertFalse(CustomRefreshRateController.isCustomSelectionSupported(DeviceVendor.OTHER, null, 4))
-        assertFalse(CustomRefreshRateController.isCustomSelectionSupported(DeviceVendor.XIAOMI, 3, 1))
+        assertEquals(AVAILABLE, availability(DeviceVendor.SAMSUNG, null, 3))
+        assertEquals(AVAILABLE, availability(DeviceVendor.XIAOMI, 3, 4))
+        assertEquals(UNSUPPORTED, availability(DeviceVendor.XIAOMI, 2, 4))
+        assertEquals(UNSUPPORTED, availability(DeviceVendor.OTHER, null, 4))
     }
+
+    @Test
+    fun `a panel with only the standard rates has nothing to select`() {
+        assertEquals(ONLY_STANDARD_RATES, availability(DeviceVendor.SAMSUNG, null, 1))
+        assertEquals(ONLY_STANDARD_RATES, availability(DeviceVendor.SAMSUNG, null, 2))
+        assertEquals(ONLY_STANDARD_RATES, availability(DeviceVendor.XIAOMI, 3, 2))
+    }
+
+    private fun availability(vendor: DeviceVendor, hyperOsMajor: Int?, rateCount: Int) =
+        CustomRefreshRateController.resolveAvailability(vendor, hyperOsMajor, rateCount)
 }

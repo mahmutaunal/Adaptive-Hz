@@ -16,7 +16,7 @@ class RefreshRateCapabilitySelectionTest {
 
     @Test
     fun `keeps cached physical modes when live modes become a policy subset`() {
-        val rates = CustomRefreshRateController.selectStableSupportedRates(
+        val rates = CustomRefreshRateController.mergeReportedRates(
             liveRates = listOf(80),
             cachedRates = listOf(10, 24, 30, 48, 60, 80, 120)
         )
@@ -26,7 +26,7 @@ class RefreshRateCapabilitySelectionTest {
 
     @Test
     fun `keeps cached physical modes when live discovery is temporarily empty`() {
-        val rates = CustomRefreshRateController.selectStableSupportedRates(
+        val rates = CustomRefreshRateController.mergeReportedRates(
             liveRates = emptyList(),
             cachedRates = listOf(60, 120)
         )
@@ -35,8 +35,19 @@ class RefreshRateCapabilitySelectionTest {
     }
 
     @Test
+    fun `lists reported under different policies add up`() {
+        val atMinimum = listOf(10, 24, 30, 48, 60)
+        val atMaximum = CustomRefreshRateController.mergeReportedRates(
+            liveRates = listOf(60, 80, 120),
+            cachedRates = atMinimum
+        )
+
+        assertEquals(listOf(10, 24, 30, 48, 60, 80, 120), atMaximum)
+    }
+
+    @Test
     fun `accepts a live capability list that introduces a new rate`() {
-        val rates = CustomRefreshRateController.selectStableSupportedRates(
+        val rates = CustomRefreshRateController.mergeReportedRates(
             liveRates = listOf(60, 90, 120),
             cachedRates = listOf(60, 120)
         )

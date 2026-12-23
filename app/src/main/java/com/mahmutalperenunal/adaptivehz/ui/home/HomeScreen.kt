@@ -70,8 +70,6 @@ import com.mahmutalperenunal.adaptivehz.core.apps.InstalledAppsRepository
 import com.mahmutalperenunal.adaptivehz.core.apps.RecentAppsProvider
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendor
 import com.mahmutalperenunal.adaptivehz.core.system.RootManager
-import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
-import com.mahmutalperenunal.adaptivehz.core.system.RefreshRateCapabilities
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccess
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccessState
 import com.mahmutalperenunal.adaptivehz.core.quickaccess.QuickAccessManager
@@ -83,6 +81,7 @@ import com.mahmutalperenunal.adaptivehz.ui.home.components.SetupComponent
 import com.mahmutalperenunal.adaptivehz.ui.settings.components.QuickAccessDiscoverySheet
 import com.mahmutalperenunal.adaptivehz.ui.settings.components.ProjectSupportCard
 import com.mahmutalperenunal.adaptivehz.ui.components.UpdateAvailableDialog
+import com.mahmutalperenunal.adaptivehz.ui.components.rememberRefreshRateCapabilities
 import com.mahmutalperenunal.adaptivehz.ui.components.UpdateCheckConsentDialog
 import com.mahmutalperenunal.adaptivehz.ui.components.ShizukuRecommendationDialog
 import com.mahmutalperenunal.adaptivehz.ui.components.rememberShizukuAccessState
@@ -96,7 +95,6 @@ private data class HomeRuntimeSnapshot(
     val accessibilityState: AdaptiveHzRuntimeState.AccessibilityState,
     val usagePermissionGranted: Boolean,
     val dashboardApps: List<InstalledAppInfo>,
-    val refreshRateCapabilities: RefreshRateCapabilities,
     val rootAvailable: Boolean
 )
 
@@ -178,9 +176,7 @@ fun HomeScreen(
     // UI state restored from persisted app preferences.
     var adbGranted by remember { mutableStateOf(prefs.isAdbGranted(appContext)) }
     val currentMode = remember { mutableStateOf(prefs.getCurrentMode(appContext)) }
-    var refreshRateCapabilities by remember {
-        mutableStateOf(RefreshRateCapabilities(emptyList(), false))
-    }
+    val refreshRateCapabilities = rememberRefreshRateCapabilities()
     var customMinimumRate by remember { mutableStateOf(prefs.getGlobalCustomMinimumRate(appContext)) }
     var customMaximumRate by remember { mutableStateOf(prefs.getGlobalCustomMaximumRate(appContext)) }
     var adaptiveTargetRate by remember {
@@ -276,8 +272,6 @@ fun HomeScreen(
                     accessibilityState = getAccessibilityState(appContext),
                     usagePermissionGranted = recentAppsProvider.hasPermission(),
                     dashboardApps = installedAppsRepository.getDashboardApps(limit = 5),
-                    refreshRateCapabilities =
-                        CustomRefreshRateController.resolveCapabilities(appContext),
                     rootAvailable = RootManager.getRootState() is RootManager.RootState.Available
                 )
             }
@@ -293,7 +287,6 @@ fun HomeScreen(
             }
             usagePermissionGranted = snapshot.usagePermissionGranted
             dashboardApps = snapshot.dashboardApps
-            refreshRateCapabilities = snapshot.refreshRateCapabilities
             rootAvailable = snapshot.rootAvailable
 
             if (unconfirmedBroken) {
@@ -680,10 +673,7 @@ fun HomeScreen(
                             }
                         }
                     },
-                    supportedRefreshRates = refreshRateCapabilities.supportedRates,
-                    customRateSelectionSupported =
-                        refreshRateCapabilities.customRateSelectionSupported,
-                    customRateExperimental = refreshRateCapabilities.customRateExperimental,
+                    refreshRateCapabilities = refreshRateCapabilities,
                     shizukuAccessState = shizukuAccessState,
                     customMinimumRate = customMinimumRate,
                     customMaximumRate = customMaximumRate,
