@@ -102,6 +102,16 @@ class AdaptiveHzService : AccessibilityService() {
         startHeartbeat()
         registerBatterySaverReceiver()
 
+        // Some OEM builds can deliver onServiceConnected more than once for the same
+        // AccessibilityService instance. The engine owns a HandlerThread, so replacing an
+        // already-running instance would orphan that thread and its scheduled callbacks.
+        // Keep the existing engine and only refresh the optional privileged connection.
+        if (started && ::engine.isInitialized) {
+            Log.d(TAG, "Service already initialized; reusing the active engine")
+            shizukuInputManager.checkStatus()
+            return
+        }
+
         // Selects vendor-specific refresh rate behavior.
         val strategy = VendorStrategyProvider.provide()
 
@@ -119,11 +129,9 @@ class AdaptiveHzService : AccessibilityService() {
             tag = "AdaptiveHzEngine"
         )
 
-        if (!started) {
-            engine.start()
-            shizukuInputManager.checkStatus()
-            started = true
-        }
+        engine.start()
+        shizukuInputManager.checkStatus()
+        started = true
     }
 
     /**

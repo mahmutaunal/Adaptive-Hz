@@ -146,9 +146,17 @@ class AdaptiveHzEngine(
 
     /** Stops the engine and cancels all scheduled work. */
     fun stop(restoreSystemControlled: Boolean = false) {
-        if (!started) return
+        val wasStarted = started
         started = false
         handler.removeCallbacksAndMessages(null)
+
+        // The worker starts with the engine instance, before start() is called. Always close it,
+        // including when initialization was interrupted or stop() is invoked more than once.
+        if (!wasStarted) {
+            workerThread.quitSafely()
+            return
+        }
+
         handler.post {
             isTouchInteracting = false
             if (restoreSystemControlled) applySystemControlled(force = true)

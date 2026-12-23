@@ -15,6 +15,7 @@ import kotlin.system.exitProcess
 class InputMonitorUserService : IInputMonitorService.Stub() {
 
     private val monitoring = AtomicBoolean(false)
+    private val shutdownStarted = AtomicBoolean(false)
     private val refreshRateTokenController = SamsungRefreshRateTokenController()
     private val refreshRateSessionLock = Any()
     private val samsungModeLease = SamsungRefreshRateModeLease(
@@ -41,8 +42,7 @@ class InputMonitorUserService : IInputMonitorService.Stub() {
 
     private val clientDeathRecipient = IBinder.DeathRecipient {
         Log.w(TAG, "Client process died; releasing custom display session")
-        stopMonitoring()
-        releasePrivilegedDisplaySessions()
+        shutdownProcess("client process died")
     }
 
     override fun listInputDevices(): String {
@@ -325,8 +325,30 @@ class InputMonitorUserService : IInputMonitorService.Stub() {
 
     override fun destroy() {
         Log.d(TAG, "destroy")
-        stopMonitoring()
-        if (releasePrivilegedDisplaySessions()) {
+        shutdownProcess("Shizuku removed UserService")
+    }
+
+    /**
+     * Performs one authoritative shutdown for every exit path.
+     *
+     * HyperOS overrides also have an application-process persistent snapshot, recovered during
+     * normal mode restoration, boot, and package replacement. Keeping this process alive after
+     * Shizuku has removed it does not make a failed restore recoverable; it only creates an
+     * unreachable shell process. Always terminate after the best-effort verified cleanup so the
+     * persistent recovery path can take over if the platform rejected the immediate restore.
+     */
+    private fun shutdownProcess(reason: String) {
+        if (!shutdownStarted.compareAndSet(false, true)) return
+
+        Log.i(TAG, "Shutting down UserService: $reason")
+        try {
+            stopMonitoring()
+            if (!releasePrivilegedDisplaySessions()) {
+                Log.e(TAG, "Display-session cleanup incomplete; persistent recovery will retry")
+            }
+        } catch (t: Throwable) {
+            Log.e(TAG, "UserService cleanup failed; terminating to avoid an orphan process", t)
+        } finally {
             exitProcess(0)
         }
     }
@@ -365,8 +387,7 @@ class InputMonitorUserService : IInputMonitorService.Stub() {
         try {
             block()
         } catch (_: RemoteException) {
-            stopMonitoring()
-            releasePrivilegedDisplaySessions()
+            shutdownProcess("input callback binder died")
         } catch (t: Throwable) {
             Log.e(TAG, "Callback failed", t)
         }

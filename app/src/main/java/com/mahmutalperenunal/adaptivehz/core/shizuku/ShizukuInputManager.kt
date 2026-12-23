@@ -76,9 +76,9 @@ class ShizukuInputManager(
             .daemon(false)
             .processNameSuffix(PROCESS_NAME_SUFFIX)
             .debuggable(BuildConfig.DEBUG)
-            // The protocol revision also changes whenever AIDL does, preventing same-version
-            // development builds from reconnecting to an incompatible remote implementation.
-            .version(BuildConfig.VERSION_CODE * 100 + USER_SERVICE_API_REVISION)
+            // UserService versioning is a protocol boundary, not an APK release counter.
+            // Changing it for every app update needlessly recreates the privileged process.
+            .version(USER_SERVICE_PROTOCOL_VERSION)
     }
 
     private val inputEventCallback =
@@ -129,19 +129,23 @@ class ShizukuInputManager(
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
             Log.d(TAG, "UserService connected name=$name")
 
-            synchronized(lock) {
-                if (destroyed) {
-                    Log.w(TAG, "Service connected after destroy, unbinding immediately")
-                    executeControl {
-                        runCatching { Shizuku.unbindUserService(userServiceArgs, this, true) }
-                    }
-                    return
-                }
+            val connectedAfterDestroy = synchronized(lock) {
+                if (destroyed) return@synchronized true
 
                 service = IInputMonitorService.Stub.asInterface(binder)
                 service?.let(ShizukuRefreshRateBridge::attach)
                 bound = true
                 bindingInProgress = false
+                false
+            }
+
+            if (connectedAfterDestroy) {
+                // The normal cleanup executor may already be shut down. A direct removal here is
+                // the last-resort path for a connection callback that raced with destruction.
+                Log.w(TAG, "Service connected after destroy, unbinding immediately")
+                runCatching { Shizuku.unbindUserService(userServiceArgs, this, true) }
+                    .onFailure { Log.e(TAG, "Late UserService unbind failed", it) }
+                return
             }
 
             executeControl {
@@ -385,44 +389,42 @@ class ShizukuInputManager(
     fun destroy() {
         Log.d(TAG, "destroy")
 
-        destroyed = true
+        synchronized(lock) {
+            if (destroyed) return
+            destroyed = true
+        }
+
         executeControl {
-            unregisterPermissionListener()
+            try {
+                unregisterPermissionListener()
 
-            val remote = synchronized(lock) {
-                val current = service
-                if (current?.asBinder()?.isBinderAlive == true) {
-                    val hyperOsRestored = runCatching {
-                        current.releaseHyperOsRefreshRateSetting()
-                    }.onFailure {
-                        Log.w(TAG, "HyperOS cleanup failed before unbind", it)
-                    }.getOrDefault(false)
-                    if (!hyperOsRestored) {
-                        Log.w(TAG, "HyperOS cleanup was rejected before unbind")
-                    }
-                    val released = runCatching { current.releaseSamsungRefreshRateTokenLimits() }
-                        .onFailure { Log.w(TAG, "Token cleanup failed before unbind", it) }
-                        .getOrDefault(false)
-                    if (!released) Log.w(TAG, "Token cleanup was rejected before unbind")
+                val remote = synchronized(lock) {
+                    val current = service
+                    ShizukuRefreshRateBridge.detach(current)
+                    service = null
+                    inputMonitoringActive = false
+                    touchActive = false
+                    bindingInProgress = false
+                    statusCheckScheduled = false
+                    bound = false
+                    current
                 }
-                ShizukuRefreshRateBridge.detach(current)
-                service = null
-                inputMonitoringActive = false
-                touchActive = false
-                bindingInProgress = false
-                statusCheckScheduled = false
-                bound = false
-                current
-            }
 
-            runCatching { remote?.stopMonitoring() }
-                .onFailure { Log.e(TAG, "stopMonitoring failed during destroy", it) }
+                // Stop the high-volume input stream first. UserService.destroy(), invoked by
+                // remove=true below, owns the authoritative display-session restoration.
+                runCatching { remote?.stopMonitoring() }
+                    .onFailure { Log.e(TAG, "stopMonitoring failed during destroy", it) }
 
-            runCatching {
-                Shizuku.unbindUserService(userServiceArgs, connection, true)
-                Log.d(TAG, "unbindUserService called")
-            }.onFailure {
-                Log.e(TAG, "unbindUserService failed", it)
+                runCatching {
+                    Shizuku.unbindUserService(userServiceArgs, connection, true)
+                    Log.d(TAG, "unbindUserService called")
+                }.onFailure {
+                    Log.e(TAG, "unbindUserService failed", it)
+                }
+            } finally {
+                // A destroyed manager must not retain an idle executor thread for the remainder
+                // of the app process lifetime.
+                controlExecutor.shutdown()
             }
         }
     }
@@ -449,7 +451,10 @@ class ShizukuInputManager(
 
         private const val USER_SERVICE_TAG = "adaptive_hz_input_monitor"
         private const val PROCESS_NAME_SUFFIX = "input_monitor"
-        private const val USER_SERVICE_API_REVISION = 2
+        // Increment only when the UserService/AIDL protocol or its lifecycle contract changes.
+        // Version 5 supersedes the historical fixed version 4 and the short-lived APK-derived
+        // versions without forcing another process replacement on every future app update.
+        private const val USER_SERVICE_PROTOCOL_VERSION = 5
 
         private const val STATUS_CHECK_THROTTLE_MS = 2_000L
         private const val BIND_RETRY_COOLDOWN_MS = 10_000L
