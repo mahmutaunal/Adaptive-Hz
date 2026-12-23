@@ -80,6 +80,15 @@ abstract class EngineTestHarness {
         idle()
     }
 
+    /** Sent when a window or pane goes away, often after the next app is already in front. */
+    protected fun closeWindowOf(packageName: String) {
+        engine!!.onEvent(AccessibilityEvent(WINDOW_CHANGED).apply {
+            this.packageName = packageName
+            contentChangeTypes = AccessibilityEvent.CONTENT_CHANGE_TYPE_PANE_DISAPPEARED
+        })
+        idle()
+    }
+
     protected fun useAppFor(packageName: String) {
         send(WINDOW_CHANGED, packageName)
         send(CLICKED, packageName)

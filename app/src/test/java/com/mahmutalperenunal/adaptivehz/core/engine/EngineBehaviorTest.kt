@@ -79,6 +79,39 @@ class EngineBehaviorTest : EngineTestHarness() {
     }
 
     @Test
+    fun `the closing window of a maximum app does not keep the next app at the high rate`() {
+        profiles[APP] = AppRefreshProfileMode.FORCE_MAX
+        startSamsung()
+        useAppFor(APP)
+        send(WINDOW_CHANGED, "com.example.other")
+        closeWindowOf(APP)
+        advance(3_000)
+        assertWrites(SAMSUNG_KEY, 0, 2, 0)
+    }
+
+    @Test
+    fun `the closing window of a minimum app does not end a boost in the next app`() {
+        profiles[APP] = AppRefreshProfileMode.FORCE_MIN
+        startSamsung()
+        useAppFor(APP)
+        useAppFor("com.example.other")
+        closeWindowOf(APP)
+        assertEquals("2", FakeSecureSettings.value(SAMSUNG_KEY))
+        advance(3_000)
+        assertEquals("0", FakeSecureSettings.value(SAMSUNG_KEY))
+    }
+
+    @Test
+    fun `closing a pane inside a pinned app keeps its profile`() {
+        profiles[APP] = AppRefreshProfileMode.FORCE_MAX
+        startSamsung()
+        useAppFor(APP)
+        closeWindowOf(APP)
+        advance(5_000)
+        assertWrites(SAMSUNG_KEY, 0, 2)
+    }
+
+    @Test
     fun `using the phone does not save anything to preferences`() {
         val preferences = context.getSharedPreferences("adaptive_hz_prefs", Context.MODE_PRIVATE)
         startSamsung()

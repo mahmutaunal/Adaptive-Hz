@@ -259,8 +259,11 @@ class AdaptiveHzEngine(
         if (shouldIgnorePackage(pkg)) return
         if (!canProcessForegroundInteraction(pkg)) return
         // Keyboards, notifications and toasts appear on top of the foreground app without
-        // replacing it, so they are handled under that app's policy.
-        val packageChanged = !isOverlayEvent(event) && activePackageName != pkg
+        // replacing it, and an app that was just left may still report its closing window.
+        // Both are handled under the foreground app's policy.
+        val packageChanged = activePackageName != pkg &&
+            !isOverlayEvent(event) &&
+            !isClosingWindowEvent(event)
         if (packageChanged) activePackageName = pkg
         if (!handleModeDecisionBeforeEvent(activePackageName, packageChanged)) return
 
@@ -330,6 +333,11 @@ class AdaptiveHzEngine(
         return isCurrentKeyboard(event.packageName) &&
             getAppProfileMode(event.packageName) == AppRefreshProfileMode.DEFAULT
     }
+
+    /** True when an event only reports that a window went away; it never brings an app forward. */
+    private fun isClosingWindowEvent(event: EngineAccessibilityEvent): Boolean =
+        event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            event.contentChangeTypes == AccessibilityEvent.CONTENT_CHANGE_TYPE_PANE_DISAPPEARED
 
     private fun isCurrentKeyboard(packageName: String?): Boolean {
         if (packageName == null) return false
