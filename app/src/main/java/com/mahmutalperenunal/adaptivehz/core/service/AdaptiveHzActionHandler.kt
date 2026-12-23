@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import com.mahmutalperenunal.adaptivehz.core.debug.EngineDebugState
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AdaptiveHzMode
 import com.mahmutalperenunal.adaptivehz.core.engine.model.RefreshRateApplyResult
 import com.mahmutalperenunal.adaptivehz.core.engine.model.isOperationalSuccess
@@ -93,8 +94,7 @@ object AdaptiveHzActionHandler {
         if (customRate != null) {
             val customResult = CustomRefreshRateController.applyFixedRate(appContext, customRate)
             if (customResult.isSuccess) {
-                AdaptiveHzPrefs.updateDebugLastWrite(
-                    context = appContext,
+                EngineDebugState.recordWrite(
                     label = "${mode.name}: custom ${customRate}Hz / ${customResult::class.simpleName}",
                     success = true
                 )
@@ -125,8 +125,7 @@ object AdaptiveHzActionHandler {
             write = write
         )
 
-        AdaptiveHzPrefs.updateDebugLastWrite(
-            context = appContext,
+        EngineDebugState.recordWrite(
             label = "${mode.name}: ${write.label} / ${result::class.simpleName}",
             success = result.isOperationalSuccess
         )

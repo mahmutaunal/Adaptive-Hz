@@ -74,11 +74,6 @@ object AdaptiveHzPrefs {
         "hyperos_custom_snapshot_companion_value_present"
     private const val KEY_HYPEROS_CUSTOM_ROUTE_IDENTITY = "hyperos_custom_route_identity"
     private const val KEY_HYPEROS_CUSTOM_ROUTE_KEY = "hyperos_custom_route_key"
-    const val KEY_DEBUG_FOREGROUND_PACKAGE = "debug_foreground_package"
-    const val KEY_DEBUG_LAST_EVENT = "debug_last_event"
-    const val KEY_DEBUG_LAST_WRITE = "debug_last_write"
-    const val KEY_DEBUG_LAST_WRITE_SUCCESS = "debug_last_write_success"
-    const val KEY_DEBUG_LAST_UPDATED_AT = "debug_last_updated_at"
     const val KEY_THEME_MODE = "theme_mode"
     const val KEY_APP_LANGUAGE = "app_language"
     const val KEY_INTERACTION_DROP_DELAY_MS = "interaction_drop_delay_ms"
@@ -390,6 +385,7 @@ object AdaptiveHzPrefs {
     }
 
     fun setAccessibilityLastHealthState(context: Context, state: String) {
+        if (getAccessibilityLastHealthState(context) == state) return
         prefs(context).edit {
             putString(KEY_ACCESSIBILITY_LAST_HEALTH_STATE, state)
         }
@@ -755,52 +751,6 @@ object AdaptiveHzPrefs {
         prefs(context).edit {
             putLong(KEY_INTERACTION_DROP_DELAY_MS, normalized)
         }
-    }
-
-    fun updateDebugForegroundPackage(context: Context, packageName: String?) {
-        prefs(context).edit {
-            putString(KEY_DEBUG_FOREGROUND_PACKAGE, packageName.orEmpty())
-            putLong(KEY_DEBUG_LAST_UPDATED_AT, System.currentTimeMillis())
-        }
-    }
-
-    fun updateDebugLastEvent(context: Context, eventName: String, packageName: String?) {
-        prefs(context).edit {
-            putString(KEY_DEBUG_LAST_EVENT, "$eventName / ${packageName.orEmpty()}")
-            putLong(KEY_DEBUG_LAST_UPDATED_AT, System.currentTimeMillis())
-        }
-    }
-
-    fun updateDebugLastWrite(
-        context: Context,
-        label: String,
-        success: Boolean
-    ) {
-        prefs(context).edit {
-            putString(KEY_DEBUG_LAST_WRITE, label)
-            putBoolean(KEY_DEBUG_LAST_WRITE_SUCCESS, success)
-            putLong(KEY_DEBUG_LAST_UPDATED_AT, System.currentTimeMillis())
-        }
-    }
-
-    fun getDebugForegroundPackage(context: Context): String {
-        return prefs(context).getString(KEY_DEBUG_FOREGROUND_PACKAGE, "") ?: ""
-    }
-
-    fun getDebugLastEvent(context: Context): String {
-        return prefs(context).getString(KEY_DEBUG_LAST_EVENT, "") ?: ""
-    }
-
-    fun getDebugLastWrite(context: Context): String {
-        return prefs(context).getString(KEY_DEBUG_LAST_WRITE, "") ?: ""
-    }
-
-    fun wasDebugLastWriteSuccess(context: Context): Boolean {
-        return prefs(context).getBoolean(KEY_DEBUG_LAST_WRITE_SUCCESS, false)
-    }
-
-    fun getDebugLastUpdatedAt(context: Context): Long {
-        return prefs(context).getLong(KEY_DEBUG_LAST_UPDATED_AT, 0L)
     }
 
     fun getThemeMode(context: Context): AppThemeMode {

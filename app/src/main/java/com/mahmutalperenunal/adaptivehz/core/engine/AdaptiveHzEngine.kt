@@ -13,6 +13,7 @@ import com.mahmutalperenunal.adaptivehz.BuildConfig
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import com.mahmutalperenunal.adaptivehz.core.debug.DebugAccessibilityEvent
 import com.mahmutalperenunal.adaptivehz.core.debug.DebugEventStore
+import com.mahmutalperenunal.adaptivehz.core.debug.EngineDebugState
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AdaptiveHzMode
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AppliedRefreshState
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AppliedRefreshStateTracker
@@ -250,9 +251,7 @@ class AdaptiveHzEngine(
             )
         )
 
-        AdaptiveHzPrefs.updateDebugForegroundPackage(appContext, pkg)
-        AdaptiveHzPrefs.updateDebugLastEvent(
-            context = appContext,
+        EngineDebugState.recordEvent(
             eventName = eventTypeName(event.eventType),
             packageName = pkg
         )
@@ -445,8 +444,7 @@ class AdaptiveHzEngine(
 
         if (w == null) {
             isHigh = false
-            AdaptiveHzPrefs.updateDebugLastWrite(
-                context = appContext,
+            EngineDebugState.recordWrite(
                 label = "SYSTEM_CONTROLLED no-op",
                 success = true
             )
@@ -458,8 +456,7 @@ class AdaptiveHzEngine(
         val result = applyWrite(w)
         val ok = result.isOperationalSuccess
 
-        AdaptiveHzPrefs.updateDebugLastWrite(
-            context = appContext,
+        EngineDebugState.recordWrite(
             label = "SYSTEM ${w.label} / ${result::class.simpleName}",
             success = ok
         )
@@ -597,8 +594,7 @@ class AdaptiveHzEngine(
         val target = appliedState(RefreshTarget.ADAPTIVE_HIGH, customRate)
         val ok = applyCustomOrLegacy(target, customRate) { writeHighRefreshSetting(w) }
 
-        AdaptiveHzPrefs.updateDebugLastWrite(
-            context = appContext,
+        EngineDebugState.recordWrite(
             label = customRate?.let { "HIGH custom ${it}Hz" } ?: "HIGH ${w.label}",
             success = ok
         )
@@ -630,8 +626,7 @@ class AdaptiveHzEngine(
         if (!force && isStillInEffect(target, w)) return
         val ok = applyCustomOrLegacy(target, customRate) { writeLowRefreshSetting(w) }
 
-        AdaptiveHzPrefs.updateDebugLastWrite(
-            context = appContext,
+        EngineDebugState.recordWrite(
             label = customRate?.let { "FORCE_MIN custom ${it}Hz" } ?: "FORCE_MIN ${w.label}",
             success = ok
         )
@@ -670,8 +665,7 @@ class AdaptiveHzEngine(
         if (!force && isStillInEffect(target, w)) return
         val ok = applyCustomOrLegacy(target, customRate) { writeHighRefreshSetting(w) }
 
-        AdaptiveHzPrefs.updateDebugLastWrite(
-            context = appContext,
+        EngineDebugState.recordWrite(
             label = customRate?.let { "FORCE_MAX custom ${it}Hz" } ?: "FORCE_MAX ${w.label}",
             success = ok
         )
@@ -725,8 +719,7 @@ class AdaptiveHzEngine(
         if (!appliedStateTracker.shouldApply(target, force)) return
         val ok = applyCustomOrLegacy(target, customRate) { writeLowRefreshSetting(w) }
 
-        AdaptiveHzPrefs.updateDebugLastWrite(
-            context = appContext,
+        EngineDebugState.recordWrite(
             label = customRate?.let { "LOW custom ${it}Hz" } ?: "LOW ${w.label}",
             success = ok
         )

@@ -1,5 +1,6 @@
 package com.mahmutalperenunal.adaptivehz.core.engine
 
+import android.content.Context
 import android.os.PowerManager
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AdaptiveHzMode
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AppRefreshProfileMode
@@ -75,6 +76,18 @@ class EngineBehaviorTest : EngineTestHarness() {
         assertTrue("2" in writesTo(SAMSUNG_KEY))
         send(WINDOW_CHANGED, "com.example.other")
         assertEquals("0", FakeSecureSettings.value(SAMSUNG_KEY))
+    }
+
+    @Test
+    fun `using the phone does not save anything to preferences`() {
+        val preferences = context.getSharedPreferences("adaptive_hz_prefs", Context.MODE_PRIVATE)
+        startSamsung()
+        val before = preferences.all.toMap()
+        useAppFor(APP)
+        repeat(5) { send(SCROLLED, APP) }
+        advance(3_000)
+        assertEquals("2", writesTo(SAMSUNG_KEY)[1])
+        assertEquals(before, preferences.all)
     }
 
     @Test

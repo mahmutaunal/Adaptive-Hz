@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.mahmutalperenunal.adaptivehz.BuildConfig
 import com.mahmutalperenunal.adaptivehz.core.health.AccessibilityHeartbeat
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
+import com.mahmutalperenunal.adaptivehz.core.debug.EngineDebugState
 import com.mahmutalperenunal.adaptivehz.core.engine.AdaptiveHzRuntimeState
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendor
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendorDetector
@@ -121,7 +122,7 @@ fun DiagnosticsScreen(
     }
 
     val lastHeartbeat = AccessibilityHeartbeat.lastBeatAt
-    val debugUpdatedAt = AdaptiveHzPrefs.getDebugLastUpdatedAt(appContext)
+    val engineDebug = remember(refreshTick) { EngineDebugState.snapshot }
 
     Scaffold(
         topBar = {
@@ -206,7 +207,7 @@ fun DiagnosticsScreen(
                                     accessibilityState = accessibilityState.name,
                                     powerSaveMode = powerSaveMode,
                                     lastHeartbeat = lastHeartbeat,
-                                    debugUpdatedAt = debugUpdatedAt
+                                    engineDebug = engineDebug
                                 )
 
                                 val clipboard = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -361,24 +362,24 @@ fun DiagnosticsScreen(
 
                     DebugRow(
                         stringResource(id = R.string.diagnostics_foreground_package),
-                        AdaptiveHzPrefs.getDebugForegroundPackage(appContext).ifBlank {
+                        engineDebug.foregroundPackage.ifBlank {
                             stringResource(id = R.string.empty_value_dash)
                         }
                     )
                     DebugRow(
                         stringResource(id = R.string.diagnostics_last_event),
-                        AdaptiveHzPrefs.getDebugLastEvent(appContext).ifBlank {
+                        engineDebug.lastEvent.ifBlank {
                             stringResource(id = R.string.empty_value_dash)
                         }
                     )
                     DebugRow(
                         stringResource(id = R.string.diagnostics_last_write),
-                        AdaptiveHzPrefs.getDebugLastWrite(appContext).ifBlank {
+                        engineDebug.lastWrite.ifBlank {
                             stringResource(id = R.string.empty_value_dash)
                         }
                     )
-                    DebugRow(stringResource(id = R.string.diagnostics_last_write_success), AdaptiveHzPrefs.wasDebugLastWriteSuccess(appContext).toString())
-                    DebugRow(stringResource(id = R.string.diagnostics_updated_at), formatTime(appContext, debugUpdatedAt))
+                    DebugRow(stringResource(id = R.string.diagnostics_last_write_success), engineDebug.lastWriteSuccess.toString())
+                    DebugRow(stringResource(id = R.string.diagnostics_updated_at), formatTime(appContext, engineDebug.updatedAt))
                 }
             }
         }
@@ -485,7 +486,7 @@ private fun buildDiagnosticsReport(
     accessibilityState: String,
     powerSaveMode: Boolean,
     lastHeartbeat: Long,
-    debugUpdatedAt: Long
+    engineDebug: EngineDebugState.Snapshot
 ): String {
     val appContext = context.applicationContext
     return buildString {
@@ -529,7 +530,7 @@ private fun buildDiagnosticsReport(
         appendLine(
             appContext.getString(
                 R.string.diagnostics_report_foreground_package,
-                AdaptiveHzPrefs.getDebugForegroundPackage(appContext).ifBlank {
+                engineDebug.foregroundPackage.ifBlank {
                     appContext.getString(R.string.empty_value_dash)
                 }
             )
@@ -537,7 +538,7 @@ private fun buildDiagnosticsReport(
         appendLine(
             appContext.getString(
                 R.string.diagnostics_report_last_event,
-                AdaptiveHzPrefs.getDebugLastEvent(appContext).ifBlank {
+                engineDebug.lastEvent.ifBlank {
                     appContext.getString(R.string.empty_value_dash)
                 }
             )
@@ -545,12 +546,12 @@ private fun buildDiagnosticsReport(
         appendLine(
             appContext.getString(
                 R.string.diagnostics_report_last_write,
-                AdaptiveHzPrefs.getDebugLastWrite(appContext).ifBlank {
+                engineDebug.lastWrite.ifBlank {
                     appContext.getString(R.string.empty_value_dash)
                 }
             )
         )
-        appendLine(appContext.getString(R.string.diagnostics_report_last_write_success, AdaptiveHzPrefs.wasDebugLastWriteSuccess(appContext).toString()))
-        appendLine(appContext.getString(R.string.diagnostics_report_debug_updated_at, formatTime(appContext, debugUpdatedAt)))
+        appendLine(appContext.getString(R.string.diagnostics_report_last_write_success, engineDebug.lastWriteSuccess.toString()))
+        appendLine(appContext.getString(R.string.diagnostics_report_debug_updated_at, formatTime(appContext, engineDebug.updatedAt)))
     }
 }
