@@ -334,7 +334,7 @@
     <string name="show_system_apps">Sistem uygulamalarını göster</string>
     <string name="show_system_apps_description">Launcher, tarayıcı, video oynatıcı ve üretici sistem uygulamalarını dahil et.</string>
     <string name="loading_apps">Uygulamalar yükleniyor…</string>
-    <string name="loading_more_apps">Daha fazla uygulama yükleniyor…</string>
+    <string name="no_matching_apps">Eşleşen uygulama yok</string>
     <string name="close">Kapat</string>
     <string name="apply_profile_to_all">Profili tümüne uygula</string>
     <string name="bulk_profile_dialog_message_including_system">Bu işlem sistem uygulamaları dahil %1$d uygulamayı güncelleyecek.</string>

@@ -334,7 +334,7 @@
     <string name="show_system_apps">Mostrar aplicaciones del sistema</string>
     <string name="show_system_apps_description">Incluye launcher, navegador, reproductor de video y aplicaciones del sistema del fabricante.</string>
     <string name="loading_apps">Cargando aplicaciones…</string>
-    <string name="loading_more_apps">Cargando más aplicaciones…</string>
+    <string name="no_matching_apps">No hay aplicaciones que coincidan</string>
     <string name="close">Cerrar</string>
     <string name="apply_profile_to_all">Aplicar perfil a todo</string>
     <string name="bulk_profile_dialog_message_including_system">Esto actualizará %1$d aplicaciones listadas, incluyendo aplicaciones del sistema.</string>

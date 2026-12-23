@@ -59,21 +59,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import com.mahmutalperenunal.adaptivehz.core.apps.InstalledAppInfo
 import com.mahmutalperenunal.adaptivehz.core.apps.InstalledAppsRepository
+import com.mahmutalperenunal.adaptivehz.core.apps.matching
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AppRefreshProfileMode
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.ImageBitmap
@@ -91,7 +91,7 @@ import com.mahmutalperenunal.adaptivehz.ui.components.ShizukuRecommendationDialo
 import com.mahmutalperenunal.adaptivehz.ui.components.rememberShizukuAccessState
 
 /**
- * Per-app profile screen with search, filtering and paginated app loading.
+ * Per-app profile screen with search, filtering and bulk changes.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -105,81 +105,35 @@ fun PerAppRefreshScreen(
 
     var query by remember { mutableStateOf("") }
     var includeSystemApps by remember { mutableStateOf(false) }
-    var apps by remember { mutableStateOf<List<InstalledAppInfo>>(emptyList()) }
-    var isInitialLoading by remember { mutableStateOf(false) }
-    var isPageLoading by remember { mutableStateOf(false) }
-    val hasMoreApps = remember { mutableStateOf(true) }
+    var installedApps by remember { mutableStateOf<List<InstalledAppInfo>>(emptyList()) }
+    var isLoading by remember { mutableStateOf(true) }
 
     val selectedApp = remember { mutableStateOf<InstalledAppInfo?>(null) }
     var selectedProfileFilter by remember { mutableStateOf<AppRefreshProfileMode?>(null) }
     val showBulkModeDialog = remember { mutableStateOf(false) }
 
-    /**
-     * Loads the first page or the next page without duplicating app rows.
-     */
-    suspend fun loadAppsPage(reset: Boolean) {
-        if (isInitialLoading || isPageLoading) return
-        if (!reset && !hasMoreApps.value) return
-
-        if (reset) {
-            isInitialLoading = true
-            hasMoreApps.value = true
-        } else {
-            isPageLoading = true
-        }
-
-        val offset = if (reset) 0 else apps.size
-        val currentQuery = query
-        val currentIncludeSystemApps = includeSystemApps
-        val currentProfileFilter = selectedProfileFilter
-
-        try {
-            val page = withContext(Dispatchers.IO) {
-                repository.getInstalledAppsPage(
-                    includeSystemApps = currentIncludeSystemApps,
-                    query = currentQuery,
-                    profileFilter = currentProfileFilter,
-                    offset = offset,
-                    limit = PAGE_SIZE
-                )
-            }
-
-            if (reset) {
-                apps = page
-                listState.scrollToItem(0)
-            } else {
-                val existingPackages = apps.map { it.packageName }.toSet()
-                apps = apps + page.filterNot { it.packageName in existingPackages }
-            }
-
-            hasMoreApps.value = page.size == PAGE_SIZE
-        } finally {
-            isInitialLoading = false
-            isPageLoading = false
-        }
+    val apps = remember(installedApps, query, selectedProfileFilter) {
+        installedApps.matching(query, selectedProfileFilter)
     }
 
-    // Reloads from the first page whenever filters change.
+    LaunchedEffect(includeSystemApps) {
+        isLoading = true
+        installedApps = withContext(Dispatchers.IO) {
+            repository.getInstalledApps(includeSystemApps = includeSystemApps)
+        }
+        isLoading = false
+    }
+
     LaunchedEffect(includeSystemApps, query, selectedProfileFilter) {
-        loadAppsPage(reset = true)
+        listState.scrollToItem(0)
     }
 
-    // Triggers pagination when the user approaches the end of the list.
-    LaunchedEffect(listState) {
-        snapshotFlow {
-            val lastVisibleIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-            val totalItemsCount = listState.layoutInfo.totalItemsCount
-            lastVisibleIndex to totalItemsCount
-        }.collectLatest { (lastVisibleIndex, totalItemsCount) ->
-            val shouldLoadMore = totalItemsCount > 0 && lastVisibleIndex >= totalItemsCount - 4
-
-            if (shouldLoadMore) {
-                loadAppsPage(reset = false)
-            }
+    fun setProfileMode(packageNames: Set<String>, mode: AppRefreshProfileMode) {
+        AdaptiveHzPrefs.setAppRefreshProfileModes(appContext, packageNames, mode)
+        installedApps = installedApps.map {
+            if (it.packageName in packageNames) it.copy(profileMode = mode) else it
         }
     }
-
-    val filteredApps = apps
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -272,36 +226,40 @@ fun PerAppRefreshScreen(
                 BulkProfileActionRow(
                     appCount = apps.size,
                     includeSystemApps = includeSystemApps,
+                    enabled = !isLoading && apps.isNotEmpty(),
                     onClick = { showBulkModeDialog.value = true },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
 
-            if (isInitialLoading) {
+            if (isLoading) {
                 item {
                     LoadingCard(
                         text = stringResource(id = R.string.loading_apps),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+            } else if (apps.isEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(id = R.string.no_matching_apps),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
             } else {
                 items(
-                    items = filteredApps,
+                    items = apps,
                     key = { it.packageName },
                     contentType = { "app" }
                 ) { app ->
                     AppProfileRow(
                         app = app,
                         onClick = { selectedApp.value = app },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-
-            if (isPageLoading) {
-                item {
-                    LoadingCard(
-                        text = stringResource(id = R.string.loading_more_apps),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -313,21 +271,7 @@ fun PerAppRefreshScreen(
         ProfileModePickerDialog(
             app = app,
             onDismiss = { selectedApp.value = null },
-            onModeSelected = { mode ->
-                AdaptiveHzPrefs.setAppRefreshProfileMode(
-                    context = appContext,
-                    packageName = app.packageName,
-                    mode = mode
-                )
-
-                apps = apps.map {
-                    if (it.packageName == app.packageName) {
-                        it.copy(profileMode = mode)
-                    } else {
-                        it
-                    }
-                }
-            }
+            onModeSelected = { mode -> setProfileMode(setOf(app.packageName), mode) }
         )
     }
 
@@ -337,24 +281,7 @@ fun PerAppRefreshScreen(
             includeSystemApps = includeSystemApps,
             onDismiss = { showBulkModeDialog.value = false },
             onModeSelected = { mode ->
-                val targetPackages = apps.map { it.packageName }.toSet()
-
-                apps.forEach { app ->
-                    AdaptiveHzPrefs.setAppRefreshProfileMode(
-                        context = appContext,
-                        packageName = app.packageName,
-                        mode = mode
-                    )
-                }
-
-                apps = apps.map {
-                    if (it.packageName in targetPackages) {
-                        it.copy(profileMode = mode)
-                    } else {
-                        it
-                    }
-                }
-
+                setProfileMode(apps.map { it.packageName }.toSet(), mode)
                 showBulkModeDialog.value = false
             }
         )
@@ -904,6 +831,7 @@ private fun BulkProfileModePickerDialog(
 private fun BulkProfileActionRow(
     appCount: Int,
     includeSystemApps: Boolean,
+    enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -935,6 +863,7 @@ private fun BulkProfileActionRow(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     BulkProfileButton(
+                        enabled = enabled,
                         onClick = onClick,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -954,7 +883,7 @@ private fun BulkProfileActionRow(
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
-                    BulkProfileButton(onClick = onClick)
+                    BulkProfileButton(enabled = enabled, onClick = onClick)
                 }
             }
         }
@@ -1015,11 +944,13 @@ private fun BulkProfileSummary(
 
 @Composable
 private fun BulkProfileButton(
+    enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     FilledTonalButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier
     ) {
         Text(

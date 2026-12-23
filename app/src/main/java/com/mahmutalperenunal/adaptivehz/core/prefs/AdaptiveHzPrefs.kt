@@ -494,17 +494,24 @@ object AdaptiveHzPrefs {
         context: Context,
         packageName: String,
         mode: AppRefreshProfileMode
-    ) {
-        if (packageName.isBlank()) return
+    ) = setAppRefreshProfileModes(context, listOf(packageName), mode)
 
+    /** Stores the same profile for every package in a single write. */
+    fun setAppRefreshProfileModes(
+        context: Context,
+        packageNames: Collection<String>,
+        mode: AppRefreshProfileMode
+    ) {
         prefs(context).edit {
-            remove(LEGACY_KEY_APP_CUSTOM_ADAPTIVE_PREFIX + packageName)
-            remove(LEGACY_KEY_APP_ADAPTIVE_LOW_RATE_PREFIX + packageName)
-            remove(LEGACY_KEY_APP_ADAPTIVE_HIGH_RATE_PREFIX + packageName)
-            if (mode == AppRefreshProfileMode.DEFAULT) {
-                remove(KEY_APP_PROFILE_PREFIX + packageName)
-            } else {
-                putString(KEY_APP_PROFILE_PREFIX + packageName, mode.name)
+            packageNames.filter { it.isNotBlank() }.forEach { packageName ->
+                remove(LEGACY_KEY_APP_CUSTOM_ADAPTIVE_PREFIX + packageName)
+                remove(LEGACY_KEY_APP_ADAPTIVE_LOW_RATE_PREFIX + packageName)
+                remove(LEGACY_KEY_APP_ADAPTIVE_HIGH_RATE_PREFIX + packageName)
+                if (mode == AppRefreshProfileMode.DEFAULT) {
+                    remove(KEY_APP_PROFILE_PREFIX + packageName)
+                } else {
+                    putString(KEY_APP_PROFILE_PREFIX + packageName, mode.name)
+                }
             }
         }
     }

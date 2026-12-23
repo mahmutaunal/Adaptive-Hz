@@ -331,7 +331,7 @@
     <string name="show_system_apps">Show system apps</string>
     <string name="show_system_apps_description">Include launcher, browser, video player and OEM system apps.</string>
     <string name="loading_apps">Loading apps…</string>
-    <string name="loading_more_apps">Loading more apps…</string>
+    <string name="no_matching_apps">No matching apps</string>
     <string name="close">Close</string>
     <string name="apply_profile_to_all">Apply profile to all</string>
     <string name="bulk_profile_dialog_message_including_system">This will update %1$d listed apps, including system apps.</string>
