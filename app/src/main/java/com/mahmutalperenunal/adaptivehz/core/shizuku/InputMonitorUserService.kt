@@ -5,6 +5,7 @@ import android.os.RemoteException
 import android.util.Log
 import java.io.BufferedReader
 import java.io.InputStreamReader
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.exitProcess
@@ -14,7 +15,6 @@ import kotlin.system.exitProcess
  */
 class InputMonitorUserService : IInputMonitorService.Stub() {
 
-    private val monitoring = AtomicBoolean(false)
     private val shutdownStarted = AtomicBoolean(false)
     private val refreshRateTokenController = SamsungRefreshRateTokenController()
     private val refreshRateSessionLock = Any()
@@ -28,11 +28,15 @@ class InputMonitorUserService : IInputMonitorService.Stub() {
         write = ::writeHyperOsRefreshRateSetting
     )
 
-    @Volatile
-    private var monitorProcess: Process? = null
+    /** One getevent process per touchscreen; the session ends as soon as any of them does. */
+    private class MonitorSession {
+        val active = AtomicBoolean(true)
+        val processes = CopyOnWriteArrayList<Process>()
+        val threads = CopyOnWriteArrayList<Thread>()
+    }
 
-    @Volatile
-    private var monitorThread: Thread? = null
+    private val monitorLock = Any()
+    private var monitorSession: MonitorSession? = null
 
     @Volatile
     private var lastMoveCallbackAt = 0L
@@ -216,78 +220,97 @@ class InputMonitorUserService : IInputMonitorService.Stub() {
     }
 
     /**
-     * Starts streaming raw input events from the selected touchscreen device node.
+     * Starts streaming raw input events from the selected touchscreen device nodes.
      */
     override fun startMonitoring(
-        devicePath: String?,
+        devicePaths: Array<out String>?,
         callback: IInputEventCallback?
     ) {
-        if (devicePath.isNullOrBlank() || callback == null) return
+        val paths = devicePaths.orEmpty().filter { it.isNotBlank() }
+        if (paths.isEmpty() || callback == null) return
 
         registerClientDeath(callback.asBinder())
 
-        if (!monitoring.compareAndSet(false, true)) {
-            Log.d(TAG, "startMonitoring skipped: already monitoring")
-            return
-        }
-
-        monitorThread = Thread {
-            var process: Process? = null
-
-            try {
-                Log.d(TAG, "Starting input monitor: $devicePath")
-
-                process = ProcessBuilder(
-                    "/system/bin/sh",
-                    "-c",
-                    "exec /system/bin/getevent -lt $devicePath"
-                )
-                    .redirectErrorStream(true)
-                    .start()
-
-                monitorProcess = process
-
-                BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
-                    while (monitoring.get()) {
-                        val line = reader.readLine() ?: break
-                        handleInputLine(line, callback)
-                    }
-                }
-            } catch (t: Throwable) {
-                Log.e(TAG, "Input monitor failed", t)
-            } finally {
-                monitoring.set(false)
-                monitorProcess = null
-
-                process?.destroySafely()
-
-                Log.d(TAG, "Input monitor stopped")
+        synchronized(monitorLock) {
+            if (monitorSession?.active?.get() == true) {
+                Log.d(TAG, "startMonitoring skipped: already monitoring")
+                return
             }
-        }.apply {
-            name = "AdaptiveHzInputMonitor"
-            isDaemon = false
-            start()
+
+            val session = MonitorSession()
+            monitorSession = session
+            paths.forEach { path ->
+                session.threads += Thread { monitorDevice(session, path, callback) }.apply {
+                    name = "AdaptiveHzInputMonitor"
+                    isDaemon = false
+                }
+            }
+            session.threads.forEach { it.start() }
+        }
+    }
+
+    private fun monitorDevice(
+        session: MonitorSession,
+        devicePath: String,
+        callback: IInputEventCallback
+    ) {
+        var process: Process? = null
+
+        try {
+            Log.d(TAG, "Starting input monitor: $devicePath")
+
+            process = ProcessBuilder(
+                "/system/bin/sh",
+                "-c",
+                "exec /system/bin/getevent -lt $devicePath"
+            )
+                .redirectErrorStream(true)
+                .start()
+
+            session.processes += process
+
+            BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
+                while (session.active.get()) {
+                    val line = reader.readLine() ?: break
+                    if (session.active.get()) handleInputLine(line, callback)
+                }
+            }
+        } catch (t: Throwable) {
+            // Destroying the process on a requested stop also ends the blocking read this way.
+            if (session.active.get()) Log.e(TAG, "Input monitor failed", t)
+        } finally {
+            val stoppedUnexpectedly = session.active.getAndSet(false)
+            process?.destroySafely()
+            Log.d(TAG, "Input monitor stopped: $devicePath unexpected=$stoppedUnexpectedly")
+
+            if (stoppedUnexpectedly) {
+                session.processes.forEach { it.destroySafely() }
+                // The client must not receive a touch from another panel after this message.
+                session.joinOtherThreads()
+                safeCallback { callback.onMonitoringStopped() }
+            }
         }
     }
 
     /**
-     * Stops the active getevent process and releases monitoring resources.
+     * Stops the active getevent processes and releases monitoring resources.
      */
     override fun stopMonitoring() {
         Log.d(TAG, "stopMonitoring")
 
-        monitoring.set(false)
         unregisterClientDeath()
 
-        val process = monitorProcess
-        monitorProcess = null
+        val session = synchronized(monitorLock) {
+            monitorSession.also { monitorSession = null }
+        } ?: return
 
-        process?.destroySafely()
+        session.active.set(false)
+        session.processes.forEach { it.destroySafely() }
+        session.joinOtherThreads()
+    }
 
-        val thread = monitorThread
-        monitorThread = null
-
-        if (thread != null && thread != Thread.currentThread()) {
+    private fun MonitorSession.joinOtherThreads() {
+        threads.filter { it != Thread.currentThread() }.forEach { thread ->
             runCatching {
                 thread.join(MONITOR_THREAD_JOIN_TIMEOUT_MS)
             }.onFailure {

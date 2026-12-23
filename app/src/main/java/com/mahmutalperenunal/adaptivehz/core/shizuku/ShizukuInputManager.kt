@@ -14,6 +14,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 class ShizukuInputManager(
+    private val monitorAllTouchscreens: Boolean = false,
     private val onPrivilegedServiceReady: (() -> Unit)? = null,
     private val onPrivilegedServiceUnavailable: (() -> Unit)? = null,
     private val onTouchDownSignal: (() -> Unit)? = null,
@@ -32,9 +33,6 @@ class ShizukuInputManager(
 
     @Volatile
     private var lastTouchUpAt = 0L
-
-    @Volatile
-    private var touchscreenDevicePath: String? = null
 
     @Volatile
     private var inputMonitoringActive = false
@@ -60,6 +58,7 @@ class ShizukuInputManager(
     @Volatile
     private var statusCheckScheduled = false
 
+    private val restartPolicy = MonitorRestartPolicy()
     private val lock = Any()
     private val controlExecutor: ExecutorService = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "AdaptiveHzShizukuControl").apply { isDaemon = true }
@@ -85,7 +84,6 @@ class ShizukuInputManager(
         object : IInputEventCallback.Stub() {
 
             override fun onTouchDown() {
-                inputMonitoringActive = true
                 touchActive = true
                 lastTouchDownAt = System.currentTimeMillis()
                 Log.d(TAG, "Raw touch DOWN")
@@ -93,16 +91,21 @@ class ShizukuInputManager(
             }
 
             override fun onTouchMove() {
-                inputMonitoringActive = true
                 lastTouchMoveAt = System.currentTimeMillis()
                 onTouchMoveSignal?.invoke()
             }
 
             override fun onTouchUp() {
-                inputMonitoringActive = true
                 touchActive = false
                 lastTouchUpAt = System.currentTimeMillis()
                 Log.d(TAG, "Raw touch UP")
+                onTouchUpSignal?.invoke()
+            }
+
+            override fun onMonitoringStopped() {
+                Log.w(TAG, "Input monitor stopped unexpectedly")
+                markMonitoringStopped()
+                // A touch in progress will never report its end; let the normal drop timer run.
                 onTouchUpSignal?.invoke()
             }
         }
@@ -185,6 +188,8 @@ class ShizukuInputManager(
             touchActive = false
             inputMonitoringActive = false
         }
+        // A touch in progress will never report its end once the service is gone.
+        onTouchUpSignal?.invoke()
         onPrivilegedServiceUnavailable?.invoke()
     }
 
@@ -246,7 +251,7 @@ class ShizukuInputManager(
             return
         }
 
-        bindUserService()
+        if (!restartStoppedMonitoring()) bindUserService()
     }
 
     private fun executeControl(block: () -> Unit) {
@@ -310,6 +315,21 @@ class ShizukuInputManager(
         }
     }
 
+    /**
+     * Restarts input monitoring when the service is still bound but its monitor has stopped.
+     * Returns false when there is no bound service to restart it on.
+     */
+    private fun restartStoppedMonitoring(): Boolean {
+        val stopped = synchronized(lock) { service != null && bound && !inputMonitoringActive }
+        if (!stopped) return false
+
+        if (restartPolicy.canStart(SystemClock.elapsedRealtime())) {
+            Log.i(TAG, "Restarting stopped input monitor")
+            detectTouchscreenDeviceAndStartMonitoring()
+        }
+        return true
+    }
+
     private fun detectTouchscreenDeviceAndStartMonitoring() {
         val remote = service
         if (remote == null) {
@@ -317,73 +337,30 @@ class ShizukuInputManager(
             return
         }
 
+        restartPolicy.onStarted(SystemClock.elapsedRealtime())
         runCatching {
-            val result = remote.listInputDevices()
-            val detectedPath = parseTouchscreenDevicePath(result)
-
-            touchscreenDevicePath = detectedPath
-
-            Log.d(TAG, "detectedTouchscreenDevice=$detectedPath")
-
-            if (detectedPath != null) {
-                startInputMonitoring(detectedPath)
-            } else {
-                Log.w(TAG, "No touchscreen input device detected")
-            }
-        }.onFailure {
-            Log.e(TAG, "Failed to detect touchscreen input device", it)
-            inputMonitoringActive = false
-        }
-    }
-
-    private fun startInputMonitoring(devicePath: String) {
-        Log.d(TAG, "startInputMonitoring called devicePath=$devicePath")
-
-        val remote = service
-        if (remote == null) {
-            Log.w(TAG, "startInputMonitoring skipped: service is null")
-            return
-        }
-
-        runCatching {
-            remote.startMonitoring(
-                devicePath,
-                inputEventCallback
+            val devicePaths = TouchscreenDeviceParser.parse(
+                geteventOutput = remote.listInputDevices(),
+                includeAll = monitorAllTouchscreens
             )
+            Log.d(TAG, "detectedTouchscreenDevices=$devicePaths")
+            check(devicePaths.isNotEmpty()) { "No touchscreen input device detected" }
 
+            // Set before the call: the monitor may report that it stopped before this returns.
             inputMonitoringActive = true
+            remote.startMonitoring(devicePaths.toTypedArray(), inputEventCallback)
             Log.d(TAG, "Input monitoring start requested")
         }.onFailure {
-            inputMonitoringActive = false
-            Log.e(TAG, "Failed to start monitoring", it)
+            Log.e(TAG, "Failed to start input monitoring", it)
+            markMonitoringStopped()
         }
     }
 
-    private fun parseTouchscreenDevicePath(geteventOutput: String): String? {
-        val blocks = geteventOutput
-            .split(Regex("(?=add device \\d+: /dev/input/event\\d+)"))
-            .map { it.trim() }
-            .filter { it.startsWith("add device") }
-
-        val directTouchscreen = blocks.firstOrNull { block ->
-            block.contains("INPUT_PROP_DIRECT") &&
-                    block.contains("BTN_TOUCH") &&
-                    block.contains("ABS_MT_POSITION_X") &&
-                    block.contains("ABS_MT_POSITION_Y")
-        }
-
-        val fallbackTouchscreen = blocks.firstOrNull { block ->
-            block.contains("touchscreen", ignoreCase = true) &&
-                    block.contains("BTN_TOUCH") &&
-                    block.contains("ABS_MT_POSITION_X") &&
-                    block.contains("ABS_MT_POSITION_Y")
-        }
-
-        val selectedBlock = directTouchscreen ?: fallbackTouchscreen ?: return null
-
-        return Regex("/dev/input/event\\d+")
-            .find(selectedBlock)
-            ?.value
+    /** Without a live monitor the engine falls back to accessibility events on its own. */
+    private fun markMonitoringStopped() {
+        inputMonitoringActive = false
+        touchActive = false
+        restartPolicy.onStopped(SystemClock.elapsedRealtime())
     }
 
     fun destroy() {
@@ -452,9 +429,9 @@ class ShizukuInputManager(
         private const val USER_SERVICE_TAG = "adaptive_hz_input_monitor"
         private const val PROCESS_NAME_SUFFIX = "input_monitor"
         // Increment only when the UserService/AIDL protocol or its lifecycle contract changes.
-        // Version 5 supersedes the historical fixed version 4 and the short-lived APK-derived
-        // versions without forcing another process replacement on every future app update.
-        private const val USER_SERVICE_PROTOCOL_VERSION = 5
+        // Fixed versions above 4 supersede the short-lived APK-derived versions without forcing
+        // another process replacement on every future app update.
+        private const val USER_SERVICE_PROTOCOL_VERSION = 6
 
         private const val STATUS_CHECK_THROTTLE_MS = 2_000L
         private const val BIND_RETRY_COOLDOWN_MS = 10_000L

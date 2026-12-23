@@ -16,7 +16,7 @@ interface IInputMonitorService {
     boolean applyHyperOsRefreshRateSetting(String key, int refreshRate);
     boolean releaseHyperOsRefreshRateSetting();
     void registerDisplaySessionClient(IBinder client);
-    void startMonitoring(String devicePath, IInputEventCallback callback);
+    void startMonitoring(in String[] devicePaths, IInputEventCallback callback);
     void stopMonitoring();
     void destroy();
 }

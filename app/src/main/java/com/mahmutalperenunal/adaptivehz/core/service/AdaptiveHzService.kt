@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -36,6 +37,9 @@ class AdaptiveHzService : AccessibilityService() {
 
     private val shizukuInputManager by lazy {
         ShizukuInputManager(
+            monitorAllTouchscreens = packageManager.hasSystemFeature(
+                PackageManager.FEATURE_SENSOR_HINGE_ANGLE
+            ),
             onPrivilegedServiceReady = {
                 if (::engine.isInitialized) {
                     engine.reapplyCurrentMode("Shizuku privileged settings service ready")

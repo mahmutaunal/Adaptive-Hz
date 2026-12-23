@@ -38,7 +38,7 @@ class FakeInputMonitorService(
     override fun writeRefreshRateSetting(key: String?, value: String?): Boolean = false
     override fun deleteRefreshRateSetting(key: String?): Boolean = false
     override fun registerDisplaySessionClient(client: IBinder?) = Unit
-    override fun startMonitoring(devicePath: String?, callback: IInputEventCallback?) = Unit
+    override fun startMonitoring(paths: Array<out String>?, callback: IInputEventCallback?) = Unit
     override fun stopMonitoring() = Unit
     override fun destroy() = Unit
 }
