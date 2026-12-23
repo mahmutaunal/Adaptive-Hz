@@ -677,7 +677,13 @@ fun ProfileModePickerDialog(
         confirmButton = {
             FilledTonalButton(
                 onClick = {
-                    if (shizukuAccessState == ShizukuAccessState.READY) {
+                    val selectedRate = when (selectedMode) {
+                        AppRefreshProfileMode.FORCE_MIN -> customMinimum
+                        AppRefreshProfileMode.FORCE_MAX -> customMaximum
+                        else -> null
+                    }
+                    // Only custom rates need Shizuku; plain profiles work without it.
+                    if (selectedRate == null || shizukuAccessState == ShizukuAccessState.READY) {
                         applyProfile()
                     } else {
                         showShizukuRecommendation = true
@@ -833,27 +839,6 @@ private fun BulkProfileModePickerDialog(
     onDismiss: () -> Unit,
     onModeSelected: (AppRefreshProfileMode) -> Unit
 ) {
-    val context = LocalContext.current.applicationContext
-    val shizukuAccessState = rememberShizukuAccessState()
-    var pendingMode by remember { mutableStateOf<AppRefreshProfileMode?>(null) }
-
-    fun selectMode(mode: AppRefreshProfileMode) {
-        if (shizukuAccessState == ShizukuAccessState.READY) {
-            onModeSelected(mode)
-        } else {
-            pendingMode = mode
-        }
-    }
-
-    LaunchedEffect(shizukuAccessState) {
-        if (shizukuAccessState == ShizukuAccessState.READY) {
-            pendingMode?.let { mode ->
-                pendingMode = null
-                onModeSelected(mode)
-            }
-        }
-    }
-
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -883,13 +868,13 @@ private fun BulkProfileModePickerDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { selectMode(mode) }
+                            .clickable { onModeSelected(mode) }
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
                             selected = false,
-                            onClick = { selectMode(mode) }
+                            onClick = { onModeSelected(mode) }
                         )
 
                         Column(modifier = Modifier.padding(start = 8.dp)) {
@@ -913,26 +898,6 @@ private fun BulkProfileModePickerDialog(
             }
         }
     )
-
-    pendingMode?.let { mode ->
-        ShizukuRecommendationDialog(
-            onDismiss = { pendingMode = null },
-            onContinueWithoutShizuku = {
-                pendingMode = null
-                onModeSelected(mode)
-            },
-            onRequestPermission = {
-                if (shizukuAccessState != ShizukuAccessState.PERMISSION_REQUIRED ||
-                    !ShizukuAccess.requestPermission()) {
-                    Toast.makeText(
-                        context,
-                        R.string.toast_shizuku_not_running,
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-        )
-    }
 }
 
 @Composable

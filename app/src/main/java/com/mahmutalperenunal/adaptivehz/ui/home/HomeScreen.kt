@@ -227,6 +227,16 @@ fun HomeScreen(
         }
     }
 
+    // Normal modes do not need Shizuku, so changing them suggests it only once.
+    fun runWithOneTimeShizukuRecommendation(action: () -> Unit) {
+        if (prefs.wasShizukuRecommendationShown(appContext)) {
+            action()
+        } else {
+            prefs.setShizukuRecommendationShown(appContext)
+            runWithShizukuRecommendation(action)
+        }
+    }
+
     fun requestShizukuPermission() {
         when (shizukuAccessState) {
             ShizukuAccessState.READY -> Unit
@@ -594,10 +604,10 @@ fun HomeScreen(
                                 ).show()
                             }
                         }
-                        if (enabled) runWithShizukuRecommendation(action) else action()
+                        if (enabled) runWithOneTimeShizukuRecommendation(action) else action()
                     },
                     onAdaptiveClick = {
-                        runWithShizukuRecommendation {
+                        runWithOneTimeShizukuRecommendation {
                             try {
                                 AdaptiveHzActionHandler.setAdaptiveAsync(
                                     context = appContext,
@@ -616,7 +626,7 @@ fun HomeScreen(
                         }
                     },
                     onMinimumClick = {
-                        runWithShizukuRecommendation {
+                        runWithOneTimeShizukuRecommendation {
                             try {
                                 AdaptiveHzActionHandler.setMinimumAsync(
                                     context = appContext,
@@ -635,7 +645,7 @@ fun HomeScreen(
                         }
                     },
                     onMaximumClick = {
-                        runWithShizukuRecommendation {
+                        runWithOneTimeShizukuRecommendation {
                             try {
                                 AdaptiveHzActionHandler.setMaximumAsync(
                                     context = appContext,

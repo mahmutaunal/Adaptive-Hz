@@ -87,6 +87,7 @@ object AdaptiveHzPrefs {
     const val KEY_INTERACTION_DROP_DELAY_MS = "interaction_drop_delay_ms"
     const val KEY_QUICK_SETTINGS_TILE_ADDED = "quick_settings_tile_added"
     const val KEY_QUICK_ACCESS_DISCOVERY_SHOWN = "quick_access_discovery_shown"
+    private const val KEY_SHIZUKU_RECOMMENDATION_SHOWN = "shizuku_recommendation_shown"
     const val KEY_UPDATE_CHECK_CHOICE_MADE = "update_check_choice_made"
     const val KEY_AUTOMATIC_UPDATE_CHECKS = "automatic_update_checks"
     const val KEY_LAST_UPDATE_CHECK_AT = "last_update_check_at"
@@ -239,6 +240,14 @@ object AdaptiveHzPrefs {
 
     fun hasMadeUpdateCheckChoice(context: Context): Boolean {
         return prefs(context).getBoolean(KEY_UPDATE_CHECK_CHOICE_MADE, false)
+    }
+
+    fun wasShizukuRecommendationShown(context: Context): Boolean {
+        return prefs(context).getBoolean(KEY_SHIZUKU_RECOMMENDATION_SHOWN, false)
+    }
+
+    fun setShizukuRecommendationShown(context: Context) {
+        prefs(context).edit { putBoolean(KEY_SHIZUKU_RECOMMENDATION_SHOWN, true) }
     }
 
     fun isAutomaticUpdateCheckEnabled(context: Context): Boolean {
