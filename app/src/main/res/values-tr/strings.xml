@@ -385,6 +385,10 @@
     <string name="refresh">Yenile</string>
     <string name="diagnostics_system_title">Sistem</string>
     <string name="diagnostics_vendor">Üretici</string>
+    <string name="diagnostics_device">Cihaz</string>
+    <string name="diagnostics_system_version">Sistem sürümü</string>
+    <string name="diagnostics_supported_rates">Desteklenen hızlar (Hz)</string>
+    <string name="diagnostics_custom_rates">Özel hızlar (Hz)</string>
     <string name="diagnostics_current_display">Mevcut ekran</string>
     <string name="diagnostics_setting_key">Ayar anahtarı</string>
     <string name="diagnostics_setting_value">Ayar değeri</string>

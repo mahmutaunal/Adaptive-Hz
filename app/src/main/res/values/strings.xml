@@ -380,6 +380,11 @@
 
     <string name="diagnostics_system_title">System</string>
     <string name="diagnostics_vendor">Vendor</string>
+    <string name="diagnostics_device">Device</string>
+    <string name="diagnostics_system_version">System version</string>
+    <string name="diagnostics_supported_rates">Supported rates (Hz)</string>
+    <string name="diagnostics_custom_rates">Custom rates (Hz)</string>
+    <string name="diagnostics_shizuku" translatable="false">Shizuku</string>
     <string name="diagnostics_current_display">Current display</string>
     <string name="diagnostics_setting_key">Setting key</string>
     <string name="diagnostics_setting_value">Setting value</string>

@@ -385,6 +385,10 @@
     <string name="refresh">Actualizar</string>
     <string name="diagnostics_system_title">Sistema</string>
     <string name="diagnostics_vendor">Fabricante</string>
+    <string name="diagnostics_device">Dispositivo</string>
+    <string name="diagnostics_system_version">Versión del sistema</string>
+    <string name="diagnostics_supported_rates">Frecuencias compatibles (Hz)</string>
+    <string name="diagnostics_custom_rates">Frecuencias personalizadas (Hz)</string>
     <string name="diagnostics_current_display">Pantalla actual</string>
     <string name="diagnostics_setting_key">Clave de configuración</string>
     <string name="diagnostics_setting_value">Valor de configuración</string>

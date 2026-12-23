@@ -487,8 +487,9 @@ object RefreshRateController {
         val vendor = DeviceVendorDetector.detect()
 
         val displayHz = runCatching {
-            appContext.display.refreshRate
-        }.getOrDefault(0f)
+            // The application context has no display of its own.
+            CustomRefreshRateController.resolveDefaultDisplay(appContext)?.refreshRate
+        }.getOrNull() ?: 0f
 
         return when (vendor) {
             DeviceVendor.XIAOMI -> {

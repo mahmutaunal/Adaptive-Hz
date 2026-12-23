@@ -138,7 +138,7 @@ object CustomRefreshRateController {
      * contexts are not. DisplayManager provides the same default display safely for every
      * entry point used by the refresh-rate engine.
      */
-    private fun resolveDefaultDisplay(context: Context): Display? {
+    internal fun resolveDefaultDisplay(context: Context): Display? {
         val displayManager = context.applicationContext
             .getSystemService(DisplayManager::class.java)
 

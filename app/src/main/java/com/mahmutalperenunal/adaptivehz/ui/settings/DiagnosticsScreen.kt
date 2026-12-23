@@ -3,6 +3,7 @@ package com.mahmutalperenunal.adaptivehz.ui.settings
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
 import android.os.PowerManager
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -48,11 +49,15 @@ import androidx.compose.ui.unit.dp
 import com.mahmutalperenunal.adaptivehz.BuildConfig
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import com.mahmutalperenunal.adaptivehz.core.engine.AdaptiveHzRuntimeState
+import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendor
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendorDetector
+import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccess
+import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
 import com.mahmutalperenunal.adaptivehz.core.system.RefreshRateController
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -105,6 +110,13 @@ fun DiagnosticsScreen(
                 pm?.isPowerSaveMode == true
             }.getOrDefault(false)
         }
+    }
+
+    val environment by produceState(
+        initialValue = DiagnosticsEnvironment(),
+        key1 = refreshTick
+    ) {
+        value = withContext(Dispatchers.IO) { readEnvironment(appContext) }
     }
 
     val lastHeartbeat = AdaptiveHzPrefs.getAccessibilityLastHeartbeat(appContext)
@@ -189,6 +201,7 @@ fun DiagnosticsScreen(
                                 val report = buildDiagnosticsReport(
                                     context = appContext,
                                     status = status,
+                                    environment = environment,
                                     accessibilityState = accessibilityState.name,
                                     powerSaveMode = powerSaveMode,
                                     lastHeartbeat = lastHeartbeat,
@@ -267,11 +280,16 @@ fun DiagnosticsScreen(
                         )
                     }
 
+                    DebugRow(stringResource(id = R.string.diagnostics_device), environment.device)
+                    DebugRow(stringResource(id = R.string.diagnostics_system_version), environment.systemVersion)
                     DebugRow(stringResource(id = R.string.diagnostics_vendor), status.vendor.toString())
                     DebugRow(
                         stringResource(id = R.string.diagnostics_current_display),
-                        stringResource(id = R.string.refresh_rate_hz, status.displayHz.toInt())
+                        stringResource(id = R.string.refresh_rate_hz, status.displayHz.roundToInt())
                     )
+                    DebugRow(stringResource(id = R.string.diagnostics_supported_rates), environment.supportedRates)
+                    DebugRow(stringResource(id = R.string.diagnostics_custom_rates), environment.customRates)
+                    DebugRow(stringResource(id = R.string.diagnostics_shizuku), environment.shizuku)
                     DebugRow(stringResource(id = R.string.diagnostics_setting_key), status.selectedWritePath)
                     DebugRow(stringResource(id = R.string.diagnostics_setting_value), status.selectedValue)
                     DebugRow(stringResource(id = R.string.diagnostics_battery_saver), powerSaveMode.toString())
@@ -366,6 +384,43 @@ fun DiagnosticsScreen(
     }
 }
 
+/** Facts about the phone and optional features that explain most refresh-rate reports. */
+private data class DiagnosticsEnvironment(
+    val device: String = "-",
+    val systemVersion: String = "-",
+    val supportedRates: String = "-",
+    val customRates: String = "-",
+    val shizuku: String = "-"
+)
+
+private fun readEnvironment(context: Context): DiagnosticsEnvironment {
+    val hyperOs = RefreshRateController.detectHyperOsVersion().rawValue
+        ?.takeIf { DeviceVendorDetector.detect() == DeviceVendor.XIAOMI }
+    val capabilities = CustomRefreshRateController.resolveCapabilities(context)
+    val unavailable = CustomRefreshRateController.unavailableRates.value
+
+    fun describe(name: String, rate: Int?) = when (rate) {
+        null -> "$name -"
+        in unavailable -> "$name $rate (not applied)"
+        else -> "$name $rate"
+    }
+
+    return DiagnosticsEnvironment(
+        device = "${Build.MANUFACTURER} ${Build.MODEL}",
+        systemVersion = listOfNotNull(
+            "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+            hyperOs
+        ).joinToString(" / "),
+        supportedRates = capabilities.supportedRates.joinToString(", ").ifEmpty { "-" },
+        customRates = listOf(
+            describe("min", AdaptiveHzPrefs.getGlobalCustomMinimumRate(context)),
+            describe("max", AdaptiveHzPrefs.getGlobalCustomMaximumRate(context)),
+            describe("touch", AdaptiveHzPrefs.getGlobalAdaptiveTargetRate(context))
+        ).joinToString(", "),
+        shizuku = ShizukuAccess.readState().name
+    )
+}
+
 /**
  * Compact key-value row used across diagnostics sections.
  */
@@ -425,6 +480,7 @@ private fun formatTime(context: Context, value: Long): String {
 private fun buildDiagnosticsReport(
     context: Context,
     status: RefreshRateController.Status,
+    environment: DiagnosticsEnvironment,
     accessibilityState: String,
     powerSaveMode: Boolean,
     lastHeartbeat: Long,
@@ -432,6 +488,8 @@ private fun buildDiagnosticsReport(
 ): String {
     val appContext = context.applicationContext
     return buildString {
+        fun appendRow(label: Int, value: String) = appendLine("${appContext.getString(label)}: $value")
+
         appendLine(appContext.getString(R.string.diagnostics_report_title))
         appendLine(appContext.getString(R.string.diagnostics_report_separator))
         appendLine(
@@ -441,15 +499,24 @@ private fun buildDiagnosticsReport(
                 BuildConfig.VERSION_CODE
             )
         )
+        appendRow(R.string.diagnostics_device, environment.device)
+        appendRow(R.string.diagnostics_system_version, environment.systemVersion)
         appendLine(appContext.getString(R.string.diagnostics_report_vendor, status.vendor.toString()))
         appendLine(
             appContext.getString(
                 R.string.diagnostics_report_current_display,
-                status.displayHz.toInt()
+                status.displayHz.roundToInt()
             )
         )
+        appendRow(R.string.diagnostics_supported_rates, environment.supportedRates)
+        appendRow(R.string.diagnostics_custom_rates, environment.customRates)
+        appendRow(R.string.diagnostics_shizuku, environment.shizuku)
         appendLine(appContext.getString(R.string.diagnostics_report_setting_key, status.selectedWritePath))
         appendLine(appContext.getString(R.string.diagnostics_report_setting_value, status.selectedValue))
+        // Xiaomi builds differ in which key they honour, so list every known one.
+        status.candidateSettings.forEach {
+            appendLine("  ${it.namespace.name.lowercase()}/${it.key} = ${it.value ?: "-"}")
+        }
         appendLine(appContext.getString(R.string.diagnostics_report_battery_saver, powerSaveMode.toString()))
         appendLine()
         appendLine(appContext.getString(R.string.diagnostics_report_current_mode, AdaptiveHzPrefs.getCurrentMode(appContext).name))
