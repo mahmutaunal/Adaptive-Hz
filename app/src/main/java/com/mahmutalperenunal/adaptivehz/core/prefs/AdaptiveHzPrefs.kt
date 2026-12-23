@@ -165,6 +165,12 @@ object AdaptiveHzPrefs {
                 .getOrDefault(AdaptiveHzMode.OFF)
         }
 
+        if (isFreshInstallWithoutMode(context)) {
+            // Persist the default so that a later app update does not reinterpret it.
+            syncLegacyStateFromMode(context, AdaptiveHzMode.ADAPTIVE)
+            return AdaptiveHzMode.ADAPTIVE
+        }
+
         // Backward compatibility for existing installs before KEY_CURRENT_MODE existed.
         val appEnabled = isAppEnabled(context)
         if (!appEnabled) return AdaptiveHzMode.OFF
@@ -178,6 +184,19 @@ object AdaptiveHzPrefs {
                 else -> AdaptiveHzMode.OFF
             }
         }
+    }
+
+    /** Updated installs keep the mode they were already running in, even if it was never chosen. */
+    private fun isFreshInstallWithoutMode(context: Context): Boolean {
+        val storage = prefs(context)
+        if (storage.contains(KEY_APP_ENABLED) ||
+            storage.contains(KEY_DYNAMIC_ENABLED) ||
+            storage.contains(KEY_MANUAL_TARGET)) return false
+
+        return runCatching {
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            info.firstInstallTime == info.lastUpdateTime
+        }.getOrDefault(false)
     }
 
     fun setCurrentMode(context: Context, mode: AdaptiveHzMode) {
