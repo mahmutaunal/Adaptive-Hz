@@ -230,14 +230,12 @@ class LegacyEngineContractTest : EngineTestHarness() {
     fun `miui uses physical values`() =
         assertXiaomi(version = null, key = MIUI_KEY, minimum = "60", maximum = "120")
 
-    @Ignore(XIAOMI_VALUES)
     @Test
     fun `xiaomi writes 60 and 120 on a 144 Hz panel`() {
         useDisplay(30f, 60f, 90f, 120f, 144f)
         assertXiaomi(version = "OS2.0", key = MIUI_KEY, minimum = "60", maximum = "120")
     }
 
-    @Ignore(XIAOMI_VALUES)
     @Test
     fun `xiaomi writes 60 and 120 on a 90 Hz panel`() {
         useDisplay(60f, 90f)
@@ -272,7 +270,6 @@ class LegacyEngineContractTest : EngineTestHarness() {
 
     private companion object {
         // Known 2.4.0 differences from 2.3.0. Remove each marker together with its fix.
-        const val XIAOMI_VALUES = "2.4.0: writes panel rates instead of 60/120"
         const val SELF_RECOVERY = "2.4.0: does not notice values changed by the system"
     }
 }

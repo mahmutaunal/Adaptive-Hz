@@ -2,19 +2,16 @@ package com.mahmutalperenunal.adaptivehz.core.system
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
-import android.view.Display
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendor
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendorDetector
 import com.mahmutalperenunal.adaptivehz.core.engine.model.RefreshRateApplyResult
 import com.mahmutalperenunal.adaptivehz.core.engine.model.SettingWrite
 import com.mahmutalperenunal.adaptivehz.core.engine.model.SettingsNamespace
 import java.util.Locale
-import kotlin.math.roundToInt
 
 // Centralizes vendor-specific refresh-rate writes, detection, verification, and diagnostics.
 object RefreshRateController {
@@ -26,6 +23,9 @@ object RefreshRateController {
     const val KEY_XIAOMI_USER_REFRESH_RATE = "user_refresh_rate"
     const val KEY_PEAK_REFRESH_RATE = "peak_refresh_rate"
     const val KEY_MIN_REFRESH_RATE = "min_refresh_rate"
+
+    private const val LEGACY_MINIMUM_HZ = 60
+    private const val LEGACY_MAXIMUM_HZ = 120
 
     // Defines whether generic refresh-rate limits should also be applied.
     enum class RefreshWritePolicy {
@@ -469,32 +469,17 @@ object RefreshRateController {
         }
     }
 
-    // Resolves the minimum and maximum refresh rates reported by the active display.
-    fun resolveDisplayMinMax(context: Context): Pair<Int, Int> {
-        val appContext = context.applicationContext
-
-        val rates = try {
-            val displayManager = appContext.getSystemService(DisplayManager::class.java)
-            val display = displayManager?.getDisplay(Display.DEFAULT_DISPLAY)
-                ?: throw IllegalStateException("Default display is unavailable")
-            display.supportedModes
-                .map { it.refreshRate.roundToInt() }
-                .filter { it > 0 }
-                .distinct()
-                .sorted()
-        } catch (t: Throwable) {
-            Log.w(TAG, "Unable to read supported display modes", t)
-            emptyList()
-        }
-
-        val rawMin = rates.firstOrNull() ?: 60
-        val rawMax = rates.lastOrNull() ?: 120
-
-        val minHz = rawMin.coerceAtLeast(60)
-        val maxHz = rawMax.coerceAtLeast(minHz)
-
-        return minHz to maxHz
-    }
+    /**
+     * Values the vendor strategies write for "minimum" and "maximum".
+     *
+     * These are vendor setting values, not panel capabilities. Releases up to 2.3.0 always wrote
+     * 60/120 on every panel, because display modes cannot be read from an application context, and
+     * those are the values confirmed on Xiaomi devices. Do not derive them from the display; the
+     * rates of the actual panel belong to [CustomRefreshRateController].
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun resolveDisplayMinMax(context: Context): Pair<Int, Int> =
+        LEGACY_MINIMUM_HZ to LEGACY_MAXIMUM_HZ
 
     // Builds a vendor-aware diagnostic snapshot of the current refresh-rate state.
     fun readStatus(context: Context): Status {
