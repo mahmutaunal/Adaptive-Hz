@@ -8,6 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -42,6 +45,14 @@ object AccessibilityHealthMonitor {
     private const val STATE_WORKING = "WORKING"
     private const val STATE_BROKEN = "BROKEN"
 
+    /** How long a missing heartbeat must last before it is reported. */
+    const val BROKEN_CONFIRMATION_DELAY_MS = 4_000L
+
+    private val brokenState = BrokenStateConfirmation(BROKEN_CONFIRMATION_DELAY_MS)
+    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
+
+    val isBrokenConfirmed: Boolean get() = brokenState.isConfirmed
+
     /**
      * Runs a single health check.
      *
@@ -59,8 +70,22 @@ object AccessibilityHealthMonitor {
 
         val expectedToWork = mode != AdaptiveHzMode.OFF
         val currentStateName = accessibilityState.name
-        val previousStateName = AdaptiveHzPrefs.getAccessibilityLastHealthState(appContext)
+        val outcome = brokenState.observe(
+            broken = expectedToWork &&
+                accessibilityState == AdaptiveHzRuntimeState.AccessibilityState.BROKEN,
+            now = SystemClock.uptimeMillis()
+        )
+        if (outcome == BrokenStateConfirmation.Outcome.FIRST_SEEN) {
+            mainHandler.postDelayed(
+                { check(appContext, "confirm_broken") },
+                BROKEN_CONFIRMATION_DELAY_MS
+            )
+        }
+        if (outcome == BrokenStateConfirmation.Outcome.FIRST_SEEN ||
+            outcome == BrokenStateConfirmation.Outcome.PENDING
+        ) return
 
+        val previousStateName = AdaptiveHzPrefs.getAccessibilityLastHealthState(appContext)
         AdaptiveHzPrefs.setAccessibilityLastHealthState(appContext, currentStateName)
 
         Log.d(

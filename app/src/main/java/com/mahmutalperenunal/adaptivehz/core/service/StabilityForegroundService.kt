@@ -140,7 +140,8 @@ class StabilityForegroundService : Service() {
         val accessibilityState = AdaptiveHzRuntimeState.getAccessibilityState(this)
         val needsRecovery =
             currentMode != AdaptiveHzMode.OFF &&
-                    accessibilityState == AdaptiveHzRuntimeState.AccessibilityState.BROKEN
+                    accessibilityState == AdaptiveHzRuntimeState.AccessibilityState.BROKEN &&
+                    AccessibilityHealthMonitor.isBrokenConfirmed
 
         val contentText = when (currentMode) {
             AdaptiveHzMode.OFF -> getString(R.string.label_off)

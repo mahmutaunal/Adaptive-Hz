@@ -50,6 +50,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.DisposableEffect
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import com.mahmutalperenunal.adaptivehz.core.health.AccessibilityHealthMonitor
 import com.mahmutalperenunal.adaptivehz.core.service.AdaptiveHzActionHandler
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import com.mahmutalperenunal.adaptivehz.core.service.StabilityForegroundService
@@ -86,6 +87,7 @@ import com.mahmutalperenunal.adaptivehz.ui.components.UpdateCheckConsentDialog
 import com.mahmutalperenunal.adaptivehz.ui.components.ShizukuRecommendationDialog
 import com.mahmutalperenunal.adaptivehz.ui.components.rememberShizukuAccessState
 import java.time.LocalDate
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -280,11 +282,26 @@ fun HomeScreen(
                 )
             }
 
-            accessibilityState.value = snapshot.accessibilityState
+            // Do not warn before a service that has just started or woken up could report.
+            val unconfirmedBroken =
+                snapshot.accessibilityState == AdaptiveHzRuntimeState.AccessibilityState.BROKEN &&
+                    accessibilityState.value != AdaptiveHzRuntimeState.AccessibilityState.BROKEN
+            accessibilityState.value = if (unconfirmedBroken) {
+                AdaptiveHzRuntimeState.AccessibilityState.WORKING
+            } else {
+                snapshot.accessibilityState
+            }
             usagePermissionGranted = snapshot.usagePermissionGranted
             dashboardApps = snapshot.dashboardApps
             refreshRateCapabilities = snapshot.refreshRateCapabilities
             rootAvailable = snapshot.rootAvailable
+
+            if (unconfirmedBroken) {
+                delay(AccessibilityHealthMonitor.BROKEN_CONFIRMATION_DELAY_MS)
+                accessibilityState.value = withContext(Dispatchers.IO) {
+                    getAccessibilityState(appContext)
+                }
+            }
         }
     }
 

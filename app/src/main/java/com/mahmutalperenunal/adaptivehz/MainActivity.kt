@@ -49,6 +49,7 @@ import com.mahmutalperenunal.adaptivehz.ui.home.PerAppRefreshScreen
 import com.mahmutalperenunal.adaptivehz.ui.components.AdaptivePredictiveScreenHost
 import com.mahmutalperenunal.adaptivehz.ui.settings.AccessibilityEventInspectorScreen
 import com.mahmutalperenunal.adaptivehz.ui.settings.DiagnosticsScreen
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -221,6 +222,16 @@ class MainActivity : AppCompatActivity() {
                         rootAvailable = runtimeSnapshot.rootAvailable
                         batteryOptimizationsIgnored = runtimeSnapshot.batteryOptimizationsIgnored
                         notificationsGranted = runtimeSnapshot.notificationsGranted
+
+                        // The service may have been started together with this process.
+                        if (accessibilityState ==
+                            AdaptiveHzRuntimeState.AccessibilityState.BROKEN
+                        ) {
+                            delay(AccessibilityHealthMonitor.BROKEN_CONFIRMATION_DELAY_MS)
+                            accessibilityState = withContext(Dispatchers.IO) {
+                                AdaptiveHzRuntimeState.getAccessibilityState(appContext)
+                            }
+                        }
                     }
                 }
 

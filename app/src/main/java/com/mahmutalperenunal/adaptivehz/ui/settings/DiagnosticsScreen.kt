@@ -47,6 +47,7 @@ import com.mahmutalperenunal.adaptivehz.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mahmutalperenunal.adaptivehz.BuildConfig
+import com.mahmutalperenunal.adaptivehz.core.health.AccessibilityHeartbeat
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import com.mahmutalperenunal.adaptivehz.core.engine.AdaptiveHzRuntimeState
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendor
@@ -119,7 +120,7 @@ fun DiagnosticsScreen(
         value = withContext(Dispatchers.IO) { readEnvironment(appContext) }
     }
 
-    val lastHeartbeat = AdaptiveHzPrefs.getAccessibilityLastHeartbeat(appContext)
+    val lastHeartbeat = AccessibilityHeartbeat.lastBeatAt
     val debugUpdatedAt = AdaptiveHzPrefs.getDebugLastUpdatedAt(appContext)
 
     Scaffold(

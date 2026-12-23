@@ -15,6 +15,7 @@ import android.view.accessibility.AccessibilityEvent
 import com.mahmutalperenunal.adaptivehz.core.engine.AdaptiveHzEngine
 import com.mahmutalperenunal.adaptivehz.core.engine.strategy.VendorStrategyProvider
 import com.mahmutalperenunal.adaptivehz.core.health.AccessibilityHealthMonitor
+import com.mahmutalperenunal.adaptivehz.core.health.AccessibilityHeartbeat
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuInputManager
 
@@ -87,7 +88,7 @@ class AdaptiveHzService : AccessibilityService() {
      */
     private val heartbeatRunnable = object : Runnable {
         override fun run() {
-            AdaptiveHzPrefs.markAccessibilityHeartbeat(applicationContext)
+            AccessibilityHeartbeat.mark()
             heartbeatHandler.postDelayed(this, HEARTBEAT_INTERVAL_MS)
         }
     }
@@ -102,7 +103,7 @@ class AdaptiveHzService : AccessibilityService() {
 
         val appContext = applicationContext
 
-        AdaptiveHzPrefs.markAccessibilityHeartbeat(appContext)
+        AccessibilityHeartbeat.mark()
         startHeartbeat()
         registerBatterySaverReceiver()
 
@@ -145,9 +146,7 @@ class AdaptiveHzService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
 
-        val appContext = applicationContext
-
-        AdaptiveHzPrefs.markAccessibilityHeartbeat(appContext)
+        AccessibilityHeartbeat.mark()
         ensureShizukuReady()
 
         Log.d("AdaptiveHzRaw", "rawEvent=${event.eventType}")
@@ -157,9 +156,7 @@ class AdaptiveHzService : AccessibilityService() {
     /**
      * Triggered when the system temporarily interrupts accessibility feedback.
      */
-    override fun onInterrupt() {
-        AdaptiveHzPrefs.setAccessibilityConnected(applicationContext, false)
-    }
+    override fun onInterrupt() = Unit
 
     override fun onDestroy() {
         val appContext = applicationContext
@@ -185,8 +182,6 @@ class AdaptiveHzService : AccessibilityService() {
         try {
             AccessibilityHealthMonitor.cancelRecoveryNotification(appContext)
         } catch (_: Throwable) { }
-
-        AdaptiveHzPrefs.markAccessibilityDisconnected(appContext)
 
         started = false
         super.onDestroy()

@@ -47,9 +47,6 @@ class BootReceiver : BroadcastReceiver() {
     private fun handlePackageReplaced(context: Context) {
         recoverLegacyCustomOverrides(context, "package update")
 
-        // Force the next health check to revalidate the accessibility connection.
-        AdaptiveHzPrefs.markAccessibilityDisconnected(context)
-
         if (AdaptiveHzPrefs.isKeepAliveEnabled(context)) {
             runCatching {
                 StabilityForegroundService.start(context)

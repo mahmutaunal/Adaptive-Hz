@@ -41,9 +41,6 @@ object AdaptiveHzPrefs {
     const val KEY_KEEP_ALIVE_ENABLED = "keep_alive_enabled"
     const val KEY_KEEP_ACTIVE_DURING_BATTERY_SAVER = "keep_active_during_battery_saver"
     const val KEY_CURRENT_MODE = "current_mode"
-    const val KEY_ACCESSIBILITY_LAST_HEARTBEAT = "accessibility_last_heartbeat"
-    const val KEY_ACCESSIBILITY_LAST_CONNECTED_AT = "accessibility_last_connected_at"
-    const val KEY_ACCESSIBILITY_CONNECTED = "accessibility_connected"
     const val KEY_ACCESSIBILITY_LAST_HEALTH_STATE = "accessibility_last_health_state"
     const val KEY_ACCESSIBILITY_LAST_RECOVERY_NOTIFIED_AT = "accessibility_last_recovery_notified_at"
     const val KEY_INITIAL_SETUP_COMPLETED = "initial_setup_completed"
@@ -386,27 +383,6 @@ object AdaptiveHzPrefs {
         }
 
         setCurrentMode(context, mode)
-    }
-
-    fun getAccessibilityLastHeartbeat(context: Context): Long {
-        return prefs(context).getLong(KEY_ACCESSIBILITY_LAST_HEARTBEAT, 0L)
-    }
-
-    fun setAccessibilityConnected(context: Context, connected: Boolean) {
-        prefs(context).edit { putBoolean(KEY_ACCESSIBILITY_CONNECTED, connected) }
-    }
-
-    fun markAccessibilityHeartbeat(context: Context) {
-        val now = System.currentTimeMillis()
-        prefs(context).edit {
-            putBoolean(KEY_ACCESSIBILITY_CONNECTED, true)
-            putLong(KEY_ACCESSIBILITY_LAST_CONNECTED_AT, now)
-            putLong(KEY_ACCESSIBILITY_LAST_HEARTBEAT, now)
-        }
-    }
-
-    fun markAccessibilityDisconnected(context: Context) {
-        prefs(context).edit { putBoolean(KEY_ACCESSIBILITY_CONNECTED, false) }
     }
 
     fun getAccessibilityLastHealthState(context: Context): String {

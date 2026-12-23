@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
+import com.mahmutalperenunal.adaptivehz.core.health.AccessibilityHeartbeat
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import com.mahmutalperenunal.adaptivehz.core.service.AdaptiveHzService
 
@@ -23,7 +24,6 @@ object AdaptiveHzRuntimeState {
     }
 
     private const val SERVICE_CLASS_NAME = "com.mahmutalperenunal.adaptivehz.core.service.AdaptiveHzService"
-    const val HEARTBEAT_TIMEOUT_MS = 8_000L
 
     /**
      * Verifies whether the minimum required setup is completed.
@@ -41,18 +41,18 @@ object AdaptiveHzRuntimeState {
     }
 
     /**
-     * Uses heartbeat timestamps to detect broken accessibility states.
+     * Uses the service heartbeat to detect broken accessibility states.
      */
     fun getAccessibilityState(context: Context): AccessibilityState {
         val appContext = context.applicationContext
         val configured = isAccessibilityConfigured(appContext)
         if (!configured) return AccessibilityState.DISABLED
 
-        val now = System.currentTimeMillis()
-        val lastHeartbeat = AdaptiveHzPrefs.getAccessibilityLastHeartbeat(appContext)
-        val alive = now - lastHeartbeat <= HEARTBEAT_TIMEOUT_MS
-
-        return if (alive) AccessibilityState.WORKING else AccessibilityState.BROKEN
+        return if (AccessibilityHeartbeat.isAlive()) {
+            AccessibilityState.WORKING
+        } else {
+            AccessibilityState.BROKEN
+        }
     }
 
     /**
