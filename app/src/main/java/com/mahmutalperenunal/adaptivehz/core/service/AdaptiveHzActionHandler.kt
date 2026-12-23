@@ -104,15 +104,10 @@ object AdaptiveHzActionHandler {
             Log.w(TAG, "Custom ${customRate}Hz unavailable; falling back to ${strategy.name}")
         }
 
-        // Custom overrides must be removed before returning to a vendor strategy.
+        // Custom overrides are removed before returning to a vendor strategy, but a failed removal
+        // must not block the vendor write. The engine retries the removal on later events.
         if (!CustomRefreshRateController.restoreOriginal(appContext)) {
-            Log.e(TAG, "Unable to restore original min/peak settings before legacy write")
-            return write?.let {
-                RefreshRateApplyResult.Failure(
-                    requestedWrite = it,
-                    throwable = IllegalStateException("Custom refresh-rate restore failed")
-                )
-            } ?: RefreshRateApplyResult.NoOperation
+            Log.w(TAG, "Custom refresh rate could not be released; continuing with ${strategy.name}")
         }
 
         // Some strategies may not require a direct settings write for the selected mode.

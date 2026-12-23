@@ -36,6 +36,9 @@ object CustomRefreshRateController {
     private const val TAG = "CustomRefreshRate"
     private const val FLOAT_TOLERANCE = 0.01f
 
+    /** Unknown after a process start, so the first release always reaches the transport. */
+    private var mayHoldCustomRate = true
+
     @Synchronized
     fun resolveCapabilities(context: Context): RefreshRateCapabilities {
         val appContext = context.applicationContext
@@ -173,6 +176,7 @@ object CustomRefreshRateController {
         if (refreshRateHz !in capabilities.supportedRates) {
             return CustomRefreshRateResult.InvalidRate
         }
+        mayHoldCustomRate = true
 
         // Recover settings left by older Adaptive Hz versions before acquiring safe tokens.
         if (!recoverLegacyPersistentOverrides(appContext)) {
@@ -298,9 +302,23 @@ object CustomRefreshRateController {
         return CustomRefreshRateResult.Unsupported
     }
 
+    /**
+     * Releases everything the custom layer holds. Does nothing when it holds nothing, so users
+     * who never select a custom rate stay entirely on the vendor strategy.
+     */
     @Synchronized
     fun restoreOriginal(context: Context): Boolean {
         val appContext = context.applicationContext
+        val hasSnapshot = AdaptiveHzPrefs.getHyperOsCustomSettingSnapshot(appContext) != null ||
+            AdaptiveHzPrefs.getOriginalRefreshRateSettings(appContext) != null
+        if (!mayHoldCustomRate && !hasSnapshot) return true
+
+        return releaseCustomRate(appContext).also { released ->
+            if (released) mayHoldCustomRate = false
+        }
+    }
+
+    private fun releaseCustomRate(appContext: Context): Boolean {
         val hyperOsRestored = if (
             DeviceVendorDetector.detect() == DeviceVendor.XIAOMI ||
             AdaptiveHzPrefs.getHyperOsCustomSettingSnapshot(appContext) != null

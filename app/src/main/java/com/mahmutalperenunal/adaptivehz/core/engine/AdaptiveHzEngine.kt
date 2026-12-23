@@ -64,6 +64,9 @@ class AdaptiveHzEngine(
     private var isTouchInteracting: Boolean = false
     private var activePackageName: String? = null
 
+    // Set while a custom rate could not be released, so that the next event retries it.
+    private var customReleasePending = false
+
     // Single idle timer: every boost resets it; when it fires we drop to LOW.
     private val dropRunnable = Runnable {
         if (!started) return@Runnable
@@ -419,7 +422,7 @@ class AdaptiveHzEngine(
 
     private fun applySystemControlled(force: Boolean) {
         val target = appliedState(RefreshTarget.SYSTEM_CONTROLLED, customRateHz = null)
-        if (!appliedStateTracker.shouldApply(target, force)) return
+        if (!appliedStateTracker.shouldApply(target, force || customReleasePending)) return
 
         RefreshRateOperationCoordinator.run {
             if (started && !isTargetCurrent(target)) return@run
@@ -432,10 +435,7 @@ class AdaptiveHzEngine(
         handler.removeCallbacks(dropRunnable)
         handler.removeCallbacks(safetyRunnable)
 
-        if (!CustomRefreshRateController.restoreOriginal(appContext)) {
-            Log.w(tag, "Unable to restore custom refresh-rate snapshot before SYSTEM_CONTROLLED")
-            return
-        }
+        releaseCustomRate()
 
         val w = strategy.desiredSystemControlled(appContext)
 
@@ -696,6 +696,7 @@ class AdaptiveHzEngine(
      */
     private fun isStillInEffect(target: AppliedRefreshState, write: SettingWrite): Boolean {
         if (!appliedStateTracker.isApplied(target)) return false
+        if (customReleasePending) return false
         if (target.customRateHz != null) return true
         return RefreshRateController.readInt(
             context = appContext,
@@ -738,7 +739,7 @@ class AdaptiveHzEngine(
     private fun writeHighRefreshSetting(
         write: SettingWrite
     ): Boolean {
-        if (!CustomRefreshRateController.restoreOriginal(appContext)) return false
+        releaseCustomRate()
         val policy = if (shouldUseBatterySaverOverrideWrites()) {
             RefreshRateController.RefreshWritePolicy.BATTERY_SAVER_OVERRIDE_HIGH
         } else {
@@ -764,7 +765,7 @@ class AdaptiveHzEngine(
     private fun writeLowRefreshSetting(
         write: SettingWrite
     ): Boolean {
-        if (!CustomRefreshRateController.restoreOriginal(appContext)) return false
+        releaseCustomRate()
         val policy = if (shouldUseBatterySaverOverrideWrites()) {
             RefreshRateController.RefreshWritePolicy.BATTERY_SAVER_OVERRIDE_LOW
         } else {
@@ -785,6 +786,14 @@ class AdaptiveHzEngine(
         return result.isOperationalSuccess
     }
 
+    /** Releases the optional custom layer. A failure must never block the vendor write. */
+    private fun releaseCustomRate() {
+        customReleasePending = !CustomRefreshRateController.restoreOriginal(appContext)
+        if (customReleasePending) {
+            Log.w(tag, "Custom refresh rate could not be released; continuing with ${strategy.name}")
+        }
+    }
+
     private fun applyCustomOrLegacy(
         target: AppliedRefreshState,
         customRate: Int?,
@@ -802,12 +811,12 @@ class AdaptiveHzEngine(
 
             val result = CustomRefreshRateController.applyFixedRate(appContext, customRate)
             if (result.isSuccess) {
+                customReleasePending = false
                 logTransitionLatency("custom-${customRate}Hz", startedAt)
                 return@run true
             }
 
             Log.w(tag, "Custom ${customRate}Hz rejected (${result::class.simpleName}); using legacy")
-            if (!CustomRefreshRateController.restoreOriginal(appContext)) return@run false
             legacyWrite().also {
                 logTransitionLatency("custom-fallback-${customRate}Hz", startedAt)
             }

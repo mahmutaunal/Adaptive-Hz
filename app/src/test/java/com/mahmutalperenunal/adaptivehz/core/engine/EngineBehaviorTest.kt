@@ -3,6 +3,7 @@ package com.mahmutalperenunal.adaptivehz.core.engine
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AdaptiveHzMode
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AppRefreshProfileMode
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
+import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -91,5 +92,32 @@ class EngineBehaviorTest : EngineTestHarness() {
         FakeSecureSettings.makeUnreadable(SAMSUNG_KEY)
         repeat(3) { send(SCROLLED, APP) }
         assertWrites(SAMSUNG_KEY, 2, 2, 2)
+    }
+
+    @Test
+    fun `a custom rate that cannot be released does not block vendor writes`() {
+        leaveUnreleasableCustomRate()
+        startSamsung()
+        assertWrites(SAMSUNG_KEY, 0)
+        send(CLICKED, APP)
+        advance(5_000)
+        assertWrites(SAMSUNG_KEY, 0, 2, 0)
+
+        restartIn(AdaptiveHzMode.FORCE_MAX)
+        useAppFor(APP)
+        assertEquals("2", FakeSecureSettings.value(SAMSUNG_KEY))
+
+        restartIn(AdaptiveHzMode.OFF)
+        assertEquals("1", FakeSecureSettings.value(SAMSUNG_KEY))
+    }
+
+    /** Persists a snapshot whose keys the custom layer refuses to restore. */
+    private fun leaveUnreleasableCustomRate() {
+        assertTrue(
+            AdaptiveHzPrefs.saveHyperOsCustomSettingSnapshot(
+                context, "unknown_key", "60", "other_unknown_key", "60"
+            )
+        )
+        assertFalse(CustomRefreshRateController.restoreOriginal(context))
     }
 }
