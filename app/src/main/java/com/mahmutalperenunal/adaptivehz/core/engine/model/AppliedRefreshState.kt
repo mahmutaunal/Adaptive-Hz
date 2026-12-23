@@ -30,6 +30,17 @@ internal class AppliedRefreshStateTracker {
 
     fun isApplied(target: AppliedRefreshState): Boolean = applied == target
 
+    /** Custom rate of the last confirmed operation; null while a vendor strategy is in effect. */
+    val customRateHz: Int?
+        get() = applied?.customRateHz
+
+    /** True when the last confirmed operation pinned the display to a custom minimum/maximum. */
+    val isPinnedToCustomRate: Boolean
+        get() = applied?.let {
+            it.customRateHz != null &&
+                (it.target == RefreshTarget.FORCE_MINIMUM || it.target == RefreshTarget.FORCE_MAXIMUM)
+        } ?: false
+
     fun markApplied(target: AppliedRefreshState) {
         applied = target
     }

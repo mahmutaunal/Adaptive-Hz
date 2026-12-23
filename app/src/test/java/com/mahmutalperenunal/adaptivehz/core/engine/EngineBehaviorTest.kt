@@ -1,0 +1,75 @@
+package com.mahmutalperenunal.adaptivehz.core.engine
+
+import com.mahmutalperenunal.adaptivehz.core.engine.model.AppRefreshProfileMode
+import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Behavior introduced after 2.3.0, or intentionally better than it, on the vendor path. */
+class EngineBehaviorTest : EngineTestHarness() {
+
+    @Test
+    fun `keyboard does not raise an app that is pinned to minimum`() {
+        profiles[APP] = AppRefreshProfileMode.FORCE_MIN
+        startSamsung()
+        useAppFor(APP)
+        send(WINDOW_CHANGED, KEYBOARD)
+        send(CLICKED, KEYBOARD)
+        send(CONTENT_CHANGED, KEYBOARD)
+        engine!!.onRawTouchDown()
+        idle()
+        assertFalse("2" in writesTo(SAMSUNG_KEY))
+    }
+
+    @Test
+    fun `keyboard touches still raise the rate in an adaptive app`() {
+        startSamsung()
+        send(WINDOW_CHANGED, APP)
+        send(CLICKED, KEYBOARD)
+        assertWrites(SAMSUNG_KEY, 0, 2)
+    }
+
+    @Test
+    fun `a profile assigned to the keyboard itself is honored`() {
+        profiles[KEYBOARD] = AppRefreshProfileMode.FORCE_MAX
+        startSamsung()
+        send(WINDOW_CHANGED, APP)
+        send(WINDOW_CHANGED, KEYBOARD)
+        assertEquals("2", FakeSecureSettings.value(SAMSUNG_KEY))
+    }
+
+    @Test
+    fun `the profile of a notifying app does not affect the foreground app`() {
+        profiles[APP] = AppRefreshProfileMode.FORCE_MAX
+        profiles["com.example.chat"] = AppRefreshProfileMode.FORCE_MIN
+        startSamsung()
+        useAppFor(APP)
+        send(NOTIFICATION, "com.example.chat")
+        assertEquals("2", FakeSecureSettings.value(SAMSUNG_KEY))
+    }
+
+    @Test
+    fun `touching another app during a boost extends it without a new write`() {
+        startSamsung()
+        send(CLICKED, APP)
+        advance(1_500)
+        useAppFor("com.example.other")
+        advance(1_500)
+        assertWrites(SAMSUNG_KEY, 0, 2)
+        advance(1_000)
+        assertWrites(SAMSUNG_KEY, 0, 2, 0)
+    }
+
+    @Test
+    fun `leaving an app pinned to a custom rate releases it at once`() {
+        profiles[APP] = AppRefreshProfileMode.FORCE_MAX
+        AdaptiveHzPrefs.setAppCustomMaximumRate(context, APP, 90)
+        startSamsung()
+        useAppFor(APP)
+        assertTrue("2" in writesTo(SAMSUNG_KEY))
+        send(WINDOW_CHANGED, "com.example.other")
+        assertEquals("0", FakeSecureSettings.value(SAMSUNG_KEY))
+    }
+}

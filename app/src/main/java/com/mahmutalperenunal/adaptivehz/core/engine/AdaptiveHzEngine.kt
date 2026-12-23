@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
 import android.os.SystemClock
+import android.provider.Settings
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import com.mahmutalperenunal.adaptivehz.BuildConfig
@@ -251,9 +252,11 @@ class AdaptiveHzEngine(
 
         if (shouldIgnorePackage(pkg)) return
         if (!canProcessForegroundInteraction(pkg)) return
-        val packageChanged = activePackageName != pkg
-        activePackageName = pkg
-        if (!handleModeDecisionBeforeEvent(pkg, packageChanged)) return
+        // Keyboards, notifications and toasts appear on top of the foreground app without
+        // replacing it, so they are handled under that app's policy.
+        val packageChanged = !isOverlayEvent(event) && activePackageName != pkg
+        if (packageChanged) activePackageName = pkg
+        if (!handleModeDecisionBeforeEvent(activePackageName, packageChanged)) return
 
         Log.d(tag, "EVENT ${eventTypeName(event.eventType)} pkg=$pkg isHigh=$isHigh")
 
@@ -312,6 +315,27 @@ class AdaptiveHzEngine(
         }
     }
 
+    /** True when an event comes from UI shown over the foreground app instead of replacing it. */
+    private fun isOverlayEvent(event: EngineAccessibilityEvent): Boolean {
+        if (event.eventType == AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED ||
+            event.eventType == AccessibilityEvent.TYPE_ANNOUNCEMENT) return true
+
+        // A profile assigned to the keyboard itself is an explicit user choice; keep honoring it.
+        return isCurrentKeyboard(event.packageName) &&
+            getAppProfileMode(event.packageName) == AppRefreshProfileMode.DEFAULT
+    }
+
+    private fun isCurrentKeyboard(packageName: String?): Boolean {
+        if (packageName == null) return false
+        val keyboardId = runCatching {
+            Settings.Secure.getString(
+                appContext.contentResolver,
+                Settings.Secure.DEFAULT_INPUT_METHOD
+            )
+        }.getOrNull()
+        return keyboardId?.substringBefore('/') == packageName
+    }
+
     /**
      * Low-level Shizuku input callbacks are the authoritative interaction signal on devices
      * where an app does not emit a useful AccessibilityEvent for every gesture.
@@ -363,7 +387,9 @@ class AdaptiveHzEngine(
 
         return when (EffectiveRefreshPolicyResolver.resolve(globalMode, appMode)) {
             EffectiveRefreshPolicy.ADAPTIVE -> {
-                if (packageChanged) {
+                // Vendor strategies need no write here: an active boost ends with its own timer.
+                // Only a custom pinned rate has to be released when its app is left.
+                if (packageChanged && appliedStateTracker.isPinnedToCustomRate) {
                     handler.removeCallbacks(dropRunnable)
                     handler.removeCallbacks(safetyRunnable)
                     applyLow(force = false)
@@ -518,11 +544,9 @@ class AdaptiveHzEngine(
      * Requests a HIGH state while coalescing rapid duplicate signals.
      */
     private fun requestHigh() {
-        val target = appliedState(
-            RefreshTarget.ADAPTIVE_HIGH,
-            resolveCustomHighRate(activePackageName)
-        )
-        if (isHigh && appliedStateTracker.isApplied(target)) {
+        // The package is irrelevant here: an app switch extends the boost without a new write.
+        val customRate = resolveCustomHighRate(activePackageName)
+        if (isHigh && appliedStateTracker.customRateHz == customRate) {
             lastHighUptimeMs = SystemClock.uptimeMillis()
             scheduleDrop(getInteractionDropDelayMs())
             scheduleSafety()

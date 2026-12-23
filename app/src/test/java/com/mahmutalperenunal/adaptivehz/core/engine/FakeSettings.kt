@@ -24,7 +24,7 @@ class FakeSecureSettings {
 
         /** Changes a value the way the system or the user would: not recorded as an app write. */
         @Synchronized
-        fun changeFromOutside(key: String, value: Int) {
+        fun changeFromOutside(key: String, value: Any) {
             values[key] = value.toString()
         }
 
