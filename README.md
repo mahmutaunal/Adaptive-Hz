@@ -16,7 +16,7 @@
 > Bring true adaptive refresh rate to devices that don’t support it — intelligently, automatically, and without root.
 
 > [!IMPORTANT]
-> **Custom refresh-rate support is currently in testing.** Compatible Samsung One UI devices use a device-tested, session-scoped implementation, while HyperOS 3 uses guarded physical-mode verification and is awaiting its first full device acceptance run. Existing vendor modes remain unchanged when custom values are unavailable or rejected.
+> **Custom refresh rates depend on your phone.** They need Shizuku and are verified on the Samsung Galaxy S24. On HyperOS 3 they are **experimental**: at least one phone did not accept rates other than 60 and 120 Hz. If a rate cannot be applied, the app says so and uses the normal Minimum, Adaptive or Maximum mode instead.
 
 <p align="center">
   <a href="https://github.com/mahmutaunal/Adaptive-Hz/releases">
@@ -41,7 +41,7 @@ If you'd like to support my work, you can sponsor me on GitHub ❤️
 
 > ⚡ Automatically switches between minimum and maximum refresh rates based on real user interaction  
 > 🔋 Saves battery without sacrificing smoothness  
-> 🔒 100% offline, no tracking, no ads  
+> 🔒 No tracking, no ads, works offline  
 
 Adaptive Hz dynamically switches your device between its supported minimum and maximum refresh rates based on real user interaction.
 
@@ -78,7 +78,7 @@ For the most accurate adaptive refresh-rate behavior:
 - Open Adaptive Hz
 - Grant Shizuku permission
 
-> 💡 Adaptive Hz's existing vendor modes work without Shizuku. On supported devices, custom values use Shizuku-owned guarded sessions: session-scoped display tokens on One UI and exact-state-restoring vendor-setting leases on HyperOS 3.
+> 💡 Adaptive, Minimum and Maximum work without Shizuku. Custom refresh rates need it.
 
 ---
 
@@ -93,7 +93,7 @@ The engine:
 - Uses vendor-specific refresh-rate strategies
 - Automatically adapts to different OEM implementations
 - Requires no root
-- Runs fully offline
+- Works offline; the only network request is an optional update check
 
 ---
 
@@ -174,7 +174,7 @@ Adaptive Hz solves this by:
 - Dropping to Minimum Hz when idle
 - Operating fully automatically
 - Requiring no root access
-- Running completely offline (no ads, no tracking)
+- Working offline, with no ads and no tracking
 
 ---
 
@@ -183,7 +183,8 @@ Adaptive Hz solves this by:
 - Interaction-based refresh switching
 - Per-app refresh rate profiles
 - Configurable drop delay after touch interaction
-- Respect app/system refresh behavior option
+- Bulk profile changes for all listed apps
+- System Controlled profile for apps that manage their own refresh rate
 - Recent apps shortcut powered by optional Usage Access
 - Event coalescing to reduce noisy Accessibility event spam
 - Vendor-aware refresh control and tuning
@@ -191,7 +192,7 @@ Adaptive Hz solves this by:
 - Independent custom Minimum and Maximum values for per-app profiles on compatible devices
 - Optional Shizuku-powered real touch detection for improved accuracy
 - Optional Stability Mode (foreground service)
-- Diagnostics and Accessibility Event Inspector tools
+- Diagnostics report and Accessibility Event Inspector tools
 - Boot persistence
 - Minimal, Material You UI
 
@@ -243,11 +244,13 @@ Available per-app modes:
 | Mode | Behavior |
 |------|----------|
 | Default | Follows the global Adaptive Hz mode |
-| Respect app/system | Does not override the app or system refresh behavior |
+| System Controlled | Leaves the refresh rate to the app and the system |
 | Minimum | Keeps that app at the minimum refresh rate |
 | Maximum | Keeps that app at the maximum refresh rate |
 
 This is useful for apps that already manage their own refresh behavior, video playback apps, games, browsers, and battery-sensitive apps.
+
+Profiles can be searched and filtered, and one profile can be applied to every listed app at once. While you type, the keyboard follows the profile of the app you are typing in unless the keyboard has its own profile.
 
 ### Recent apps
 
@@ -265,7 +268,8 @@ Custom values are an optional extension of the existing vendor modes. They are s
 - On Samsung/One UI, custom values use the verified DisplayManager min/max token API.
 - On HyperOS 3, Adaptive Hz safely probes the two known secure-setting routes and accepts one only after `Display.mode` physically reaches the requested Hz. The verified route is cached per firmware and display identity.
 - Root is not used to create a new custom override. This avoids persistent `min_refresh_rate` or `peak_refresh_rate` values surviving force-stop or uninstall.
-- If a safe transport, physical verification, or Shizuku is unavailable, Adaptive Hz restores the original state and falls back to the device's existing vendor mode.
+- If a safe transport, physical verification, or Shizuku is unavailable, Adaptive Hz restores the original state and falls back to the device's existing vendor mode. The app shows why the selected rate is not active.
+- A rate that a HyperOS 3 phone does not accept is not retried on every touch. Select the rate or mode again to retry.
 - Turning Adaptive Hz off keeps the custom-rate card visible in a passive state so the feature remains understandable without enabling any control.
 
 The selected value is a policy request, not a promise that every frame will be rendered at that rate. The device firmware may temporarily clamp the effective refresh rate because of power saving, thermal state, AOD/lock screen, display resolution, content cadence, or panel policy.
@@ -339,6 +343,7 @@ This prevents infinite refresh loops and unnecessary maximum-Hz usage.
 | PACKAGE_USAGE_STATS / Usage Access | Optional | Show recently used apps on the dashboard |
 | QUERY_ALL_PACKAGES | Optional | List installed apps for per-app profiles |
 | Foreground Service | Optional | Stability Mode |
+| Internet | Optional | Check GitHub for a new stable release. Automatic checks are off by default |
 | Disable Battery Optimization | Recommended | Prevent background kill |
 | Notification Permission | Conditional | Required for Stability Mode on Android 13+ |
 
@@ -398,15 +403,15 @@ This allows the engine to:
 - Shizuku support is optional for the existing vendor modes
 - The app still works normally without Shizuku
 - Setup marks Shizuku as recommended and never blocks completion when it is unavailable
-- Mode and profile screens explain the benefit before continuing, and always allow the user to continue without Shizuku
+- The app suggests Shizuku once when you change modes, and again only when you select a custom rate without it
+- If input monitoring stops, the app falls back to Accessibility events and restarts it
+- On foldables, both touchscreens are monitored
 - Accessibility remains the fallback interaction system
 - Input monitoring is used to verify real touch behavior
 - The privileged user service owns session-scoped Samsung display tokens and guarded HyperOS 3 setting leases; its generic min/peak write allowlist is retained only to restore legacy snapshots
-- No continuous polling loops are used
 
 ### Privacy
-Adaptive Hz does not collect, store, or transmit touch data.
-All processing happens locally on-device.
+Adaptive Hz only uses the start, movement and end of a touch. Touch positions are not stored or transmitted, and all processing happens on the device.
 
 ### Setup
 1. Install Shizuku
@@ -434,6 +439,12 @@ Settings → Accessibility → Installed Services → Adaptive Hz → Enable
 
 4. (Recommended) Enable Stability Mode inside the app
 
+### Before you uninstall
+
+Turn Adaptive Hz **off** in the app before uninstalling it. Android keeps the last refresh-rate setting after an app is removed, so uninstalling while a mode is active can leave the phone at that rate.
+
+If you already uninstalled it, choose a refresh rate in the phone's own display settings.
+
 ---
 
 ## How It Works
@@ -445,7 +456,7 @@ Settings → Accessibility → Installed Services → Adaptive Hz → Enable
 | Maximum | Locks refresh rate to maximum globally |
 | Off | Restores system default behavior |
 
-Per-app profiles can override the global mode for specific apps. For example, a browser can be set to **Respect app/system**, a game to **Maximum**, and a reader app to **Minimum**.
+Per-app profiles can override the global mode for specific apps. For example, a browser can be set to **System Controlled**, a game to **Maximum**, and a reader app to **Minimum**.
 
 ### Configurable Drop Delay
 
@@ -472,7 +483,7 @@ When **Stability Mode** is enabled, Adaptive Hz provides quick controls directly
   - Allows quick re-enable without reopening the app
   - Automatically stops itself after a short time if not used
 
-The system remains fully event-driven and does not run continuous background loops.
+Refresh-rate changes are event-driven. The only periodic work is a lightweight check that the Accessibility service is still running.
 
 ---
 
@@ -545,91 +556,27 @@ Adaptive Hz includes a **resizable home screen widget** for quick access to refr
 
 ```text
 Adaptive-Hz/
-├── .github/
-│   ├── ISSUE_TEMPLATE/                # Bug, feature and device-support forms
-│   └── FUNDING.yml
-├── app/
-│   ├── src/main/
-│   │   ├── AndroidManifest.xml
-│   │   ├── aidl/.../core/shizuku/
-│   │   │   ├── IInputEventCallback.aidl
-│   │   │   └── IInputMonitorService.aidl
-│   │   ├── assets/
-│   │   ├── java/.../adaptivehz/
-│   │   │   ├── MainActivity.kt
-│   │   │   ├── core/
-│   │   │   │   ├── apps/
-│   │   │   │   │   ├── InstalledAppInfo.kt
-│   │   │   │   │   ├── InstalledAppsRepository.kt
-│   │   │   │   │   └── RecentAppsProvider.kt
-│   │   │   │   ├── debug/
-│   │   │   │   │   ├── DebugAccessibilityEvent.kt
-│   │   │   │   │   └── DebugEventStore.kt
-│   │   │   │   ├── engine/
-│   │   │   │   │   ├── model/
-│   │   │   │   │   │   ├── DeviceVendor.kt
-│   │   │   │   │   │   ├── EngineModels.kt
-│   │   │   │   │   │   ├── VendorStrategy.kt
-│   │   │   │   │   │   └── VendorTuning.kt
-│   │   │   │   │   ├── strategy/
-│   │   │   │   │   │   ├── OtherStrategy.kt
-│   │   │   │   │   │   ├── SamsungStrategy.kt
-│   │   │   │   │   │   ├── VendorStrategyProvider.kt
-│   │   │   │   │   │   └── XiaomiStrategy.kt
-│   │   │   │   │   ├── AdaptiveHzEngine.kt
-│   │   │   │   │   └── AdaptiveHzRuntimeState.kt
-│   │   │   │   ├── health/AccessibilityHealthMonitor.kt
-│   │   │   │   ├── input/InteractionSignalProvider.kt
-│   │   │   │   ├── locale/AppLocaleController.kt
-│   │   │   │   ├── prefs/AdaptiveHzPrefs.kt
-│   │   │   │   ├── quickaccess/QuickAccessManager.kt
-│   │   │   │   ├── service/
-│   │   │   │   │   ├── AdaptiveHzActionHandler.kt
-│   │   │   │   │   ├── AdaptiveHzService.kt
-│   │   │   │   │   ├── AdaptiveHzTileService.kt
-│   │   │   │   │   └── StabilityForegroundService.kt
-│   │   │   │   ├── shizuku/
-│   │   │   │   │   ├── InputMonitorUserService.kt
-│   │   │   │   │   └── ShizukuInputManager.kt
-│   │   │   │   ├── support/SupportPromptPolicy.kt
-│   │   │   │   ├── system/
-│   │   │   │   │   ├── BootReceiver.kt
-│   │   │   │   │   ├── RefreshRateController.kt
-│   │   │   │   │   └── RootManager.kt
-│   │   │   │   └── update/GitHubUpdateChecker.kt
-│   │   │   ├── ui/
-│   │   │   │   ├── components/UpdateUi.kt
-│   │   │   │   ├── home/
-│   │   │   │   │   ├── components/
-│   │   │   │   │   │   ├── DashboardContent.kt
-│   │   │   │   │   │   └── SetupContent.kt
-│   │   │   │   │   ├── HomeScreen.kt
-│   │   │   │   │   └── PerAppRefreshScreen.kt
-│   │   │   │   ├── settings/
-│   │   │   │   │   ├── components/SettingsComponents.kt
-│   │   │   │   │   ├── AccessibilityEventInspectorScreen.kt
-│   │   │   │   │   ├── DiagnosticsScreen.kt
-│   │   │   │   │   └── SettingsScreen.kt
-│   │   │   │   └── theme/
-│   │   │   │       ├── Color.kt
-│   │   │   │       ├── Shape.kt
-│   │   │   │       ├── Theme.kt
-│   │   │   │       └── Type.kt
-│   │   │   └── widget/
-│   │   │       ├── AdaptiveHzWidgetProvider.kt
-│   │   │       └── AdaptiveHzWidgetUpdater.kt
-│   │   └── res/                         # Strings, themes, widget layouts and icons
-│   ├── src/test/.../adaptivehz/
-│   │   ├── ExampleUnitTest.kt
-│   │   └── core/
-│   │       ├── support/SupportPromptPolicyTest.kt
-│   │       └── update/SemanticVersionTest.kt
-│   └── build.gradle.kts
-├── assets/                              # README logo and screenshots
-├── gradle/libs.versions.toml
-├── build.gradle.kts
-├── settings.gradle.kts
-└── README.md
+├── app/src/main/
+│   ├── aidl/                 # Interface of the Shizuku user service
+│   ├── java/.../adaptivehz/
+│   │   ├── core/
+│   │   │   ├── apps/         # Installed and recent apps
+│   │   │   ├── debug/        # In-memory data for the diagnostics screens
+│   │   │   ├── engine/       # Interaction engine
+│   │   │   │   ├── model/
+│   │   │   │   └── strategy/ # Samsung, Xiaomi and fallback settings
+│   │   │   ├── health/       # Accessibility service monitoring
+│   │   │   ├── prefs/        # Saved settings and profiles
+│   │   │   ├── service/      # Accessibility, stability and tile services
+│   │   │   ├── shizuku/      # Touch monitoring and custom-rate sessions
+│   │   │   ├── system/       # Refresh-rate settings, boot recovery, root setup
+│   │   │   └── update/       # Optional GitHub release check
+│   │   ├── ui/               # Compose screens
+│   │   └── widget/           # Home screen widget
+│   └── res/                  # Strings (en, tr, es, pt-BR), layouts and icons
+├── app/src/test/             # Unit tests, including the vendor-mode contract
+├── assets/                   # README images
+└── docs/PERMISSIONS.md
 ```
 
 ---
@@ -637,14 +584,14 @@ Adaptive-Hz/
 ## Performance
 
 - Very low CPU usage
-- No polling loops
+- Refresh-rate changes are event-driven; only a lightweight service check runs periodically
 - Battery savings typically 5–15% per day (usage dependent)
 
 ---
 
 ## 🔬 Technical Highlights
 
-- Event-driven architecture (no polling)
+- Event-driven architecture
 - Minimal CPU overhead
 - OEM and ROM version-aware refresh-rate control
 - Accessibility-based interaction detection
@@ -652,7 +599,7 @@ Adaptive-Hz/
 - Real touch validation against noisy Accessibility events
 - Per-app profile decision layer
 - Event coalescing for noisy Accessibility event streams
-- Diagnostics screen for runtime state inspection
+- Diagnostics report with the device, supported rates, active settings and Shizuku state
 - Accessibility Event Inspector for device-specific debugging
 
 ---
@@ -680,7 +627,10 @@ Note: Results may vary depending on usage patterns and device behavior.
 - Accessibility service must remain enabled
 - Recent apps shortcuts require optional Usage Access permission
 - Custom fixed values require a compatible verified transport and a live Shizuku connection
-- HyperOS 3 custom values are in testing and remain experimental until the first full physical-device acceptance run
+- HyperOS 3 custom values are experimental. On a Poco X8 Pro Max, 60 and 120 Hz worked with 2.4.0 beta, but 30 and 90 Hz did not
+- Custom Adaptive sets only the rate used during interaction. The idle rate stays at the normal minimum
+- LineageOS and other AOSP-based ROMs, Nothing OS and Lenovo ZUI are not supported yet, even on Samsung or Xiaomi hardware
+- **Keep Adaptive Hz active during Battery Saver** also sets Android's generic minimum and peak refresh rates, which are not reset automatically
 - A reported display mode can still be clamped by OEM power, thermal, AOD, resolution, or content policies
 
 ---
@@ -690,6 +640,7 @@ Note: Results may vary depending on usage patterns and device behavior.
 - Samsung Galaxy A52 (Android 14 / One UI 6)
 - Samsung Galaxy S24 (One UI — custom values device-tested)
 - Redmi Note 14 Pro 5G (HyperOS 3.x – Community-tested)
+- Poco X8 Pro Max (HyperOS 3.0.303 – Community-tested: normal modes work, custom 30 and 90 Hz do not)
 - Poco F3 (HyperOS 1.x – Community-tested)
 
 More devices welcome.
@@ -702,28 +653,30 @@ Adaptive Hz uses vendor- and ROM-aware refresh-rate handling. Compatibility can 
 
 | Brand / Platform | Device / ROM | Refresh-rate setting | Status | Notes |
 |---|---|---|---|---|
-| Samsung One UI | Galaxy A52 / One UI 6 | `refresh_rate_mode` | ✅ Stable | Existing Samsung behavior remains unchanged. |
-| Samsung One UI | Other supported Galaxy devices | `refresh_rate_mode` | ✅ Existing behavior retained | Normal Adaptive, Minimum, Maximum and Off modes continue to use the established vendor path. |
-| Samsung One UI | Galaxy S24 | Session-scoped DisplayManager tokens for custom values | ✅ Device-tested | Global and per-app custom values have been verified on-device; broader One UI reports are requested. |
-| Samsung One UI | Other compatible Galaxy devices | Session-scoped DisplayManager tokens for custom values | 🧪 Testing | Requires the verified Samsung token API and a live Shizuku connection; available values come from the physical display modes. |
+| Samsung One UI | Galaxy A52 / One UI 6 | `refresh_rate_mode` | ✅ Stable | Adaptive, Minimum, Maximum and Off. |
+| Samsung One UI | Other supported Galaxy devices | `refresh_rate_mode` | ✅ Supported | Adaptive, Minimum, Maximum and Off. |
+| Samsung One UI | Galaxy S24 | Session-scoped DisplayManager tokens for custom values | ✅ Device-tested | Global and per-app custom values verified on the device. Reports from other models are welcome. |
+| Samsung One UI | Other compatible Galaxy devices | Session-scoped DisplayManager tokens for custom values | 🧪 Testing | Requires a compatible One UI build and Shizuku. Only rates that the display reports are offered, so some models show just 60 and 120 Hz. |
 | Xiaomi / HyperOS 1 | Poco F3 / HyperOS 1 | `user_refresh_rate` | ✅ Community tested | Adaptive mode uses the physical minimum and maximum Hz values. Persistent Maximum mode uses `user_refresh_rate = 1`. |
 | Xiaomi / HyperOS 2 | HyperOS 2 devices | `miui_refresh_rate` | ⚠️ Experimental | Some HyperOS 2 builds may override refresh-rate values or apply separate launcher and System UI policies. More device reports are needed. |
-| Xiaomi / HyperOS 3 | Redmi Note 14 Pro 5G / HyperOS 3 | Runtime-verified `user_refresh_rate` / `miui_refresh_rate` route | 🧪 Custom validation pending | Normal modes remain unchanged. Custom values use physical modes reported by the display, reversible route probing, exact-state restoration, and fail-safe legacy fallback. |
+| Xiaomi / HyperOS 3 | Redmi Note 14 Pro 5G, Poco X8 Pro Max | `miui_refresh_rate` | ✅ Community tested | Adaptive, Minimum, Maximum and Off. |
+| Xiaomi / HyperOS 3 | Custom values | Runtime-verified `user_refresh_rate` / `miui_refresh_rate` route | 🧪 Experimental | A rate counts as applied only when the display really switches to it. Otherwise the normal mode is used. |
 | Xiaomi / MIUI or unknown HyperOS builds | Xiaomi, Redmi, and Poco devices | `miui_refresh_rate` fallback | ⚠️ Best effort | Regional and custom ROM variants may behave differently. |
-| Other Android vendors | Pixel, OnePlus, Nothing, and others | Vendor-specific / unsupported | 🧪 Planned | Additional vendor support is planned and community testing is welcome. |
+| LineageOS and other AOSP-based ROMs | Any device, including Samsung and Xiaomi | — | ❌ Not supported yet | These ROMs use different refresh-rate settings. Planned. |
+| Other Android vendors | Pixel, OnePlus, Nothing, Lenovo and others | — | ❌ Not supported yet | The app falls back to an experimental setting that usually has no effect. Planned. |
 
 ---
 
 ## ❓ FAQ
 
 ### Is this safe for my device?
-Adaptive Hz does not modify display hardware or firmware. It uses Android/OEM refresh-rate controls and restores temporary custom state when the feature is disabled. Custom refresh-rate support is currently in testing because OEM behavior can vary between device models, firmware versions, and regions; device reports are encouraged.
+Adaptive Hz does not modify display hardware or firmware. It uses Android/OEM refresh-rate controls and restores temporary custom state when the feature is disabled. OEM behavior varies between models, firmware versions and regions, so custom refresh rates may not work on every phone.
 
 ### Does it require root?
 No. It works using standard Android permissions.
 
 ### Does it collect any data?
-No. The app is completely offline and does not track users.
+No. The app has no analytics, ads or accounts. Its only network request is an update check on GitHub, which runs only if you turn it on or start it yourself. See the [Privacy Policy](PRIVACY.md).
 
 ### Will it drain battery?
 No — it is designed to reduce battery usage by lowering refresh rate when idle.
@@ -778,7 +731,11 @@ MIT License
 - [x] Accessibility Event Inspector
 - [x] Event coalescing
 - [x] Configurable drop delay after touch interaction
-- [ ] Custom refresh-rate values
+- [x] Custom refresh-rate values on compatible Samsung devices
+- [ ] Reliable custom refresh-rate values on HyperOS 3
+- [ ] LineageOS, AOSP-based ROMs and Nothing OS
+- [ ] Lenovo ZUI
+- [ ] Custom idle rate for Adaptive mode
 - [ ] More vendor support (Pixel, OnePlus)
 
 Made with care by AlpWare Studio

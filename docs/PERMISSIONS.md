@@ -10,6 +10,8 @@ This document explains why Adaptive Hz requests each Android permission or speci
 
 **Risk:** The permission can modify protected device settings. A coding error or unsupported OEM key could produce undesirable display behavior.
 
+**Keys written:** `refresh_rate_mode` on Samsung and unrecognized vendors, and `user_refresh_rate` or `miui_refresh_rate` on Xiaomi. If the user turns on **Keep Adaptive Hz active during Battery Saver**, the app also writes `min_refresh_rate` and `peak_refresh_rate` while Battery Saver is on. Those two values are not reset automatically.
+
 **Mitigation:** Writes should be limited to known refresh-rate keys, validated, logged without private content, and restored to system-controlled behavior where appropriate.
 
 Grant:
@@ -23,6 +25,16 @@ Revoke:
 ```bash
 adb shell pm revoke com.mahmutalperenunal.adaptivehz android.permission.WRITE_SECURE_SETTINGS
 ```
+
+## `android.permission.INTERNET`
+
+**Purpose:** Checks the GitHub Releases API for a new stable release. This is the only network request in the app.
+
+**Behavior:** Automatic checks are off until the user turns them on and run at most once every 24 hours. A manual check is available in Settings. Nothing is downloaded or installed.
+
+**Data involved:** The request carries the installed app version. GitHub sees normal network metadata such as the IP address.
+
+**Mitigation:** Do not add another network request without prior discussion and an update to `PRIVACY.md`.
 
 ## Accessibility Service
 
@@ -60,9 +72,11 @@ adb shell pm revoke com.mahmutalperenunal.adaptivehz android.permission.WRITE_SE
 
 **Purpose:** Enables optional advanced local input detection. On compatible Samsung firmware it also owns session-scoped DisplayManager min/max tokens used for custom refresh-rate values. On HyperOS 3 it owns a guarded, reversible lease for the runtime-verified `user_refresh_rate` or `miui_refresh_rate` secure setting. The generic settings bridge is retained only to restore `min_refresh_rate` and `peak_refresh_rate` snapshots left by older Adaptive Hz versions.
 
+**Input data:** The user service runs `getevent` on the touchscreen device, or on every touchscreen of a foldable. It reports only touch start, movement, and end to the app. Coordinates are not kept.
+
 **Risk:** Shizuku can expose elevated Android APIs depending on how its service is started.
 
-**Mitigation:** Request access only after an explicit user action, present it as recommended rather than required, allow the user to continue without it, accept only verified custom transports, bind custom sessions to the UserService/client-Binder lifetime, and ensure the existing vendor modes still work without Shizuku. HyperOS writes are restricted to two exact secure keys, snapshot the previous value before mutation, require a real physical-mode transition, and restore on every exit path. Persistent generic min/peak writes are not used for new custom selections.
+**Mitigation:** Request access only after an explicit user action, present it as recommended rather than required, allow the user to continue without it, accept only verified custom transports, bind custom sessions to the UserService/client-Binder lifetime, and ensure the existing vendor modes still work without Shizuku. HyperOS writes are restricted to two exact secure keys, snapshot the previous value before mutation, require a real physical-mode transition, stop retrying a rate the phone does not accept, and restore on every exit path. Persistent generic min/peak writes are not used for new custom selections.
 
 ## Root access
 
