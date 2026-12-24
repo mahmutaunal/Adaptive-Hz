@@ -89,7 +89,13 @@ object DisplayLimitController {
 
     private fun release(context: Context): Boolean {
         val originals = AdaptiveHzPrefs.getDisplayLimitOriginals(context) ?: return true
-        val released = ShizukuRefreshRateBridge.restoreDisplayLimits(originals)
+        // Without Shizuku the service has usually put them back itself before it ended.
+        val released = ShizukuRefreshRateBridge.restoreDisplayLimits(originals) ||
+            runCatching {
+                originals.all { (key, value) ->
+                    Settings.System.getString(context.contentResolver, key) == value
+                }
+            }.getOrDefault(false)
         Log.d(TAG, "release originals=$originals released=$released")
         if (!released) return false
 

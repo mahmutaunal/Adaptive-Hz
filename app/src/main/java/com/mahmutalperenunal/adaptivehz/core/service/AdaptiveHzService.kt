@@ -67,15 +67,23 @@ class AdaptiveHzService : AccessibilityService() {
     private var batterySaverReceiverRegistered = false
 
     /**
-     * Listens for Battery Saver state changes while the accessibility service is active.
+     * Listens for Battery Saver state changes and device shutdown while the accessibility service is active.
      *
      * This is intentionally registered dynamically instead of via manifest because
      * it only matters while AdaptiveHzService and the engine are running.
      */
     private val batterySaverReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action != PowerManager.ACTION_POWER_SAVE_MODE_CHANGED) return
             if (!::engine.isInitialized) return
+            if (intent?.action == Intent.ACTION_SHUTDOWN) {
+                // Limits written through Shizuku would survive the restart, and nothing could
+                // remove them until the user starts Shizuku again.
+                if (AdaptiveHzPrefs.getDisplayLimitOriginals(applicationContext) != null) {
+                    engine.stop(restoreSystemControlled = true)
+                }
+                return
+            }
+            if (intent?.action != PowerManager.ACTION_POWER_SAVE_MODE_CHANGED) return
 
             engine.reapplyCurrentMode(
                 reason = "Battery Saver changed"
@@ -207,6 +215,7 @@ class AdaptiveHzService : AccessibilityService() {
 
         try {
             val filter = IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+            filter.addAction(Intent.ACTION_SHUTDOWN)
             registerReceiver(batterySaverReceiver, filter)
             batterySaverReceiverRegistered = true
 

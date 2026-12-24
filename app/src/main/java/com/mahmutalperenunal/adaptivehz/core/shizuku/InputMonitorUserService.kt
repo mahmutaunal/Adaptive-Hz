@@ -30,6 +30,14 @@ class InputMonitorUserService : IInputMonitorService.Stub() {
 
     private val displayLimitLease = DisplayLimitLease(write = ::writeDisplayLimit)
 
+    init {
+        // Shizuku ends this process with System.exit when its server stops. Apps cannot write
+        // these settings themselves, so this is the last chance to put the old values back.
+        Runtime.getRuntime().addShutdownHook(
+            Thread { synchronized(refreshRateSessionLock) { displayLimitLease.restore() } }
+        )
+    }
+
     /** One getevent process per touchscreen; the session ends as soon as any of them does. */
     private class MonitorSession {
         val active = AtomicBoolean(true)
