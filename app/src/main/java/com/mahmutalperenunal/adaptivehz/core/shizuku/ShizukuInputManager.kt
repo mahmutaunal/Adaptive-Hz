@@ -147,7 +147,7 @@ class ShizukuInputManager(
                 // The normal cleanup executor may already be shut down. A direct removal here is
                 // the last-resort path for a connection callback that raced with destruction.
                 Log.w(TAG, "Service connected after destroy")
-                removeUserServiceUnlessReplaced()
+                removeUserServiceUnlessReplaced(IInputMonitorService.Stub.asInterface(binder))
                 return
             }
 
@@ -394,7 +394,7 @@ class ShizukuInputManager(
                 runCatching { remote?.stopMonitoring() }
                     .onFailure { Log.e(TAG, "stopMonitoring failed during destroy", it) }
 
-                removeUserServiceUnlessReplaced()
+                removeUserServiceUnlessReplaced(remote)
             } finally {
                 // A destroyed manager must not retain an idle executor thread for the remainder
                 // of the app process lifetime.
@@ -407,7 +407,7 @@ class ShizukuInputManager(
      * Shizuku keeps one service per app and also reports it to connections of destroyed managers.
      * Such a manager must not end the service that a newer manager is using.
      */
-    private fun removeUserServiceUnlessReplaced() {
+    private fun removeUserServiceUnlessReplaced(remote: IInputMonitorService?) {
         if (serviceOwner.get() != null) {
             Log.d(TAG, "unbind skipped: a newer manager owns the service")
             return
@@ -418,6 +418,9 @@ class ShizukuInputManager(
             Log.d(TAG, "unbindUserService called")
         }.onFailure {
             Log.e(TAG, "unbindUserService failed", it)
+            // The service outlives a stopped Shizuku server. The call itself never returns
+            // normally, because the service process exits while handling it.
+            runCatching { remote?.destroy() }
         }
     }
 
