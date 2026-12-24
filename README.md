@@ -262,12 +262,13 @@ This requires Android's **Usage Access** permission and is optional. If Usage Ac
 
 Custom values are an optional extension of the existing vendor modes. They can be selected only when the display reports more than two refresh rates. On a phone with just two, such as 60 and 120 Hz, Minimum, Adaptive and Maximum already use both, so the app shows why there is nothing to select.
 
-- **Adaptive** has one custom target. The normal vendor low state remains unchanged; interaction raises the display to the selected target.
+- **Adaptive** has two independent custom values: the rate while you touch the screen and the rate while it is idle. Leaving either on **Default** keeps the normal vendor state.
 - **Minimum** and **Maximum** each have one independent custom value.
 - Per-app custom values are available only for the **Minimum** and **Maximum** profiles. A per-app custom Adaptive profile is intentionally not supported.
 - On Samsung/One UI, custom values use the verified DisplayManager min/max token API.
 - On HyperOS 3, Adaptive Hz safely probes the two known secure-setting routes and accepts one only after `Display.mode` physically reaches the requested Hz. The verified route is cached per firmware and display identity.
-- Root is not used to create a new custom override. This avoids persistent `min_refresh_rate` or `peak_refresh_rate` values surviving force-stop or uninstall.
+- On AOSP-based ROMs, Pixel, Nothing OS and Lenovo ZUI, custom values use the same Shizuku-written limits as the normal modes.
+- Root is not used to create a new custom override. On Samsung and Xiaomi this avoids persistent `min_refresh_rate` or `peak_refresh_rate` values surviving force-stop or uninstall.
 - If a safe transport, physical verification, or Shizuku is unavailable, Adaptive Hz restores the original state and falls back to the device's existing vendor mode. The app shows why the selected rate is not active.
 - A rate that a HyperOS 3 phone does not accept is not retried on every touch. Select the rate or mode again to retry.
 - Turning Adaptive Hz off keeps the custom-rate card visible in a passive state so the feature remains understandable without enabling any control.
@@ -288,6 +289,19 @@ refresh_rate_mode
 ```
 
 Compatible One UI builds may additionally use Shizuku-owned, session-scoped DisplayManager min/max tokens for custom values. Physical choices come from `Display.supportedModes`; no model-specific Hz list is hardcoded. If the required Samsung API is unavailable, the app keeps using the existing `refresh_rate_mode` behavior.
+
+### LineageOS-based ROMs, Pixel and Nothing OS (experimental)
+Uses Android's own limits:
+
+```
+peak_refresh_rate
+min_refresh_rate
+```
+
+Android does not let a normal app write them, so **Shizuku is required for every mode**. The previous values are stored before the first change. They are put back when you turn the app off, when the app or Shizuku stops, and when the phone shuts down. An installed LineageOS-based ROM is detected separately from the phone brand; stock One UI and HyperOS always keep their own implementation.
+
+### Lenovo ZUI / ZUXOS (experimental)
+Also needs Shizuku. It sets `key_all_rates` together with the two limits above, because ZUI takes its stock mode from that key.
 
 ### Xiaomi / HyperOS
 
@@ -628,8 +642,8 @@ Note: Results may vary depending on usage patterns and device behavior.
 - Recent apps shortcuts require optional Usage Access permission
 - Custom fixed values require a compatible verified transport and a live Shizuku connection
 - HyperOS 3 custom values are experimental. On a Poco X8 Pro Max, 60 and 120 Hz worked with 2.4.0 beta, but 30 and 90 Hz did not
-- Custom Adaptive sets only the rate used during interaction. The idle rate stays at the normal minimum
-- LineageOS and other AOSP-based ROMs, Nothing OS and Lenovo ZUI are not supported yet, even on Samsung or Xiaomi hardware
+- LineageOS-based ROMs, Pixel, Nothing OS and Lenovo ZUI need Shizuku for every mode, because Android does not let a normal app change these settings. Support is experimental and has not been tested on a real device yet
+- After a restart, these devices use their own refresh-rate behavior until Shizuku runs again
 - **Keep Adaptive Hz active during Battery Saver** also sets Android's generic minimum and peak refresh rates, which are not reset automatically
 - A reported display mode can still be clamped by OEM power, thermal, AOD, resolution, or content policies
 
@@ -662,8 +676,10 @@ Adaptive Hz uses vendor- and ROM-aware refresh-rate handling. Compatibility can 
 | Xiaomi / HyperOS 3 | Redmi Note 14 Pro 5G, Poco X8 Pro Max | `miui_refresh_rate` | ✅ Community tested | Adaptive, Minimum, Maximum and Off. |
 | Xiaomi / HyperOS 3 | Custom values | Runtime-verified `user_refresh_rate` / `miui_refresh_rate` route | 🧪 Experimental | A rate counts as applied only when the display really switches to it. Otherwise the normal mode is used. |
 | Xiaomi / MIUI or unknown HyperOS builds | Xiaomi, Redmi, and Poco devices | `miui_refresh_rate` fallback | ⚠️ Best effort | Regional and custom ROM variants may behave differently. |
-| LineageOS and other AOSP-based ROMs | Any device, including Samsung and Xiaomi | — | ❌ Not supported yet | These ROMs use different refresh-rate settings. Planned. |
-| Other Android vendors | Pixel, OnePlus, Nothing, Lenovo and others | — | ❌ Not supported yet | The app falls back to an experimental setting that usually has no effect. Planned. |
+| LineageOS and ROMs based on it | Any device, including Samsung and Xiaomi | `peak_refresh_rate` / `min_refresh_rate` | 🧪 Experimental | Requires Shizuku. Not device-tested yet. |
+| Pixel and Nothing OS | Stock software | `peak_refresh_rate` / `min_refresh_rate` | 🧪 Experimental | Requires Shizuku. Not device-tested yet. |
+| Lenovo ZUI / ZUXOS | Lenovo tablets and phones | `key_all_rates` with `peak_refresh_rate` / `min_refresh_rate` | 🧪 Experimental | Requires Shizuku. Based on settings that a TB376FC user confirmed by hand; the app itself is not device-tested yet. |
+| Other Android vendors | OnePlus, Motorola and others | `refresh_rate_mode`, plus `peak_refresh_rate` / `min_refresh_rate` with Shizuku | ⚠️ Best effort | Without Shizuku the setting usually has no effect. |
 
 ---
 
@@ -733,10 +749,9 @@ MIT License
 - [x] Configurable drop delay after touch interaction
 - [x] Custom refresh-rate values on compatible Samsung devices
 - [ ] Reliable custom refresh-rate values on HyperOS 3
-- [ ] LineageOS, AOSP-based ROMs and Nothing OS
-- [ ] Lenovo ZUI
-- [ ] Custom idle rate for Adaptive mode
-- [ ] More vendor support (Pixel, OnePlus)
+- [x] Custom idle rate for Adaptive mode
+- [ ] Confirm LineageOS-based ROMs, Pixel, Nothing OS and Lenovo ZUI on real devices
+- [ ] More vendor support (OnePlus)
 
 Made with care by AlpWare Studio
 
