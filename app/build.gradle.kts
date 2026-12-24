@@ -15,7 +15,7 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension>("android") 
         minSdk = 31
         targetSdk = 37
         versionCode = 31
-        versionName = "2.4.1-rc.1"
+        versionName = "2.4.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
