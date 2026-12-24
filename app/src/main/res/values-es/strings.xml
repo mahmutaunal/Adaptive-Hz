@@ -473,6 +473,7 @@
     <string name="custom_refresh_rate_default">Predeterminado</string>
     <string name="custom_refresh_rate_hz">%1$d Hz</string>
     <string name="custom_adaptive_target_label">Frecuencia al tocar</string>
+    <string name="custom_adaptive_idle_label">Frecuencia en reposo</string>
     <string name="custom_refresh_rate_unsupported">Este dispositivo no admite la selección de frecuencia personalizada.</string>
     <string name="custom_refresh_rate_only_standard">Este teléfono solo informa de %1$s Hz. Los modos Mínimo, Adaptativo y Máximo ya usan estas frecuencias, así que no hay nada más que elegir.</string>
     <string name="custom_refresh_rate_experimental">Experimental en Xiaomi HyperOS 3: es posible que algunos teléfonos no apliquen la frecuencia elegida.</string>

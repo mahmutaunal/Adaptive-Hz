@@ -50,6 +50,7 @@ object AdaptiveHzPrefs {
     private const val KEY_GLOBAL_CUSTOM_MAX_RATE = "global_custom_max_rate"
     private const val KEY_GLOBAL_ADAPTIVE_LOW_RATE = "global_adaptive_low_rate"
     private const val KEY_GLOBAL_ADAPTIVE_HIGH_RATE = "global_adaptive_high_rate"
+    private const val KEY_GLOBAL_ADAPTIVE_IDLE_RATE = "global_adaptive_idle_rate"
     private const val KEY_APP_CUSTOM_MIN_RATE_PREFIX = "app_custom_min_rate_"
     private const val KEY_APP_CUSTOM_MAX_RATE_PREFIX = "app_custom_max_rate_"
     private const val LEGACY_KEY_APP_ADAPTIVE_LOW_RATE_PREFIX = "app_adaptive_low_rate_"
@@ -515,6 +516,13 @@ object AdaptiveHzPrefs {
             KEY_GLOBAL_ADAPTIVE_HIGH_RATE to rate
         )
     }
+
+    /** Null leaves the idle rate to the vendor strategy, as in every earlier version. */
+    fun getGlobalAdaptiveIdleRate(context: Context): Int? =
+        getOptionalPositiveInt(context, KEY_GLOBAL_ADAPTIVE_IDLE_RATE)
+
+    fun setGlobalAdaptiveIdleRate(context: Context, rate: Int?) =
+        setOptionalPositiveInts(context, KEY_GLOBAL_ADAPTIVE_IDLE_RATE to rate)
 
     fun getAppCustomMinimumRate(context: Context, packageName: String?): Int? =
         getAppOptionalPositiveInt(context, KEY_APP_CUSTOM_MIN_RATE_PREFIX, packageName)

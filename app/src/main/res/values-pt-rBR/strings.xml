@@ -468,6 +468,7 @@
     <string name="custom_refresh_rate_default">Padrão</string>
     <string name="custom_refresh_rate_hz">%1$d Hz</string>
     <string name="custom_adaptive_target_label">Taxa ao tocar</string>
+    <string name="custom_adaptive_idle_label">Taxa em repouso</string>
     <string name="custom_refresh_rate_unsupported">Este dispositivo não oferece seleção de taxa de atualização personalizada.</string>
     <string name="custom_refresh_rate_only_standard">Este celular informa apenas %1$s Hz. Os modos Mínimo, Adaptativo e Máximo já usam essas taxas, então não há mais nada para escolher.</string>
     <string name="custom_refresh_rate_experimental">Experimental no Xiaomi HyperOS 3: alguns celulares podem não aplicar a taxa escolhida.</string>

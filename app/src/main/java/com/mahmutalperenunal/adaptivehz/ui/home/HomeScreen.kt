@@ -186,6 +186,9 @@ fun HomeScreen(
     var adaptiveTargetRate by remember {
         mutableStateOf(prefs.getGlobalAdaptiveTargetRate(appContext))
     }
+    var adaptiveIdleRate by remember {
+        mutableStateOf(prefs.getGlobalAdaptiveIdleRate(appContext))
+    }
 
     // Keeps the visible dashboard synchronized with mode changes initiated by
     // external app surfaces such as the Quick Settings tile or notification.
@@ -271,6 +274,7 @@ fun HomeScreen(
         customMinimumRate = prefs.getGlobalCustomMinimumRate(appContext)
         customMaximumRate = prefs.getGlobalCustomMaximumRate(appContext)
         adaptiveTargetRate = prefs.getGlobalAdaptiveTargetRate(appContext)
+        adaptiveIdleRate = prefs.getGlobalAdaptiveIdleRate(appContext)
 
         refreshScope.launch {
             val snapshot = withContext(Dispatchers.IO) {
@@ -689,6 +693,7 @@ fun HomeScreen(
                     customMinimumRate = customMinimumRate,
                     customMaximumRate = customMaximumRate,
                     adaptiveTargetRate = adaptiveTargetRate,
+                    adaptiveIdleRate = adaptiveIdleRate,
                     onCustomMinimumRateSelected = { rate ->
                         val action = {
                             prefs.setGlobalCustomMinimumRate(appContext, rate)
@@ -729,6 +734,24 @@ fun HomeScreen(
                         val action = {
                             prefs.setGlobalAdaptiveTargetRate(appContext, rate)
                             adaptiveTargetRate = rate
+                            if (currentMode.value == AdaptiveHzMode.ADAPTIVE) {
+                                AdaptiveHzActionHandler.setAdaptiveAsync(
+                                    context = appContext,
+                                    onComplete = { result ->
+                                        if (result is RefreshRateApplyResult.CustomFallbackApplied ||
+                                            (!result.isOperationalSuccess && result !is RefreshRateApplyResult.NoOperation)) {
+                                            showApplyResult(result, toastAdaptiveApplied)
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                        if (rate == null) action() else runWithShizukuRecommendation(action)
+                    },
+                    onAdaptiveIdleRateSelected = { rate ->
+                        val action = {
+                            prefs.setGlobalAdaptiveIdleRate(appContext, rate)
+                            adaptiveIdleRate = rate
                             if (currentMode.value == AdaptiveHzMode.ADAPTIVE) {
                                 AdaptiveHzActionHandler.setAdaptiveAsync(
                                     context = appContext,

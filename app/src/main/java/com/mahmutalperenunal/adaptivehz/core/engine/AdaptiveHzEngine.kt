@@ -866,6 +866,7 @@ class AdaptiveHzEngine(
             globalMinimum = AdaptiveHzPrefs.getGlobalCustomMinimumRate(appContext),
             globalMaximum = AdaptiveHzPrefs.getGlobalCustomMaximumRate(appContext),
             globalAdaptiveTarget = AdaptiveHzPrefs.getGlobalAdaptiveTargetRate(appContext),
+            globalAdaptiveIdle = AdaptiveHzPrefs.getGlobalAdaptiveIdleRate(appContext),
             appMinimum = AdaptiveHzPrefs.getAppCustomMinimumRate(appContext, packageName),
             appMaximum = AdaptiveHzPrefs.getAppCustomMaximumRate(appContext, packageName)
         )

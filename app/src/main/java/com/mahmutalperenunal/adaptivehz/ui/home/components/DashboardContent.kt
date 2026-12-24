@@ -96,9 +96,11 @@ fun DashboardComponent(
     customMinimumRate: Int?,
     customMaximumRate: Int?,
     adaptiveTargetRate: Int?,
+    adaptiveIdleRate: Int?,
     onCustomMinimumRateSelected: (Int?) -> Unit,
     onCustomMaximumRateSelected: (Int?) -> Unit,
-    onAdaptiveTargetRateSelected: (Int?) -> Unit
+    onAdaptiveTargetRateSelected: (Int?) -> Unit,
+    onAdaptiveIdleRateSelected: (Int?) -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -267,9 +269,11 @@ fun DashboardComponent(
             customMinimumRate = customMinimumRate,
             customMaximumRate = customMaximumRate,
             adaptiveTargetRate = adaptiveTargetRate,
+            adaptiveIdleRate = adaptiveIdleRate,
             onCustomMinimumRateSelected = onCustomMinimumRateSelected,
             onCustomMaximumRateSelected = onCustomMaximumRateSelected,
-            onAdaptiveTargetRateSelected = onAdaptiveTargetRateSelected
+            onAdaptiveTargetRateSelected = onAdaptiveTargetRateSelected,
+            onAdaptiveIdleRateSelected = onAdaptiveIdleRateSelected
         )
 
     }
@@ -396,9 +400,11 @@ private fun GlobalRefreshRateControls(
     customMinimumRate: Int?,
     customMaximumRate: Int?,
     adaptiveTargetRate: Int?,
+    adaptiveIdleRate: Int?,
     onCustomMinimumRateSelected: (Int?) -> Unit,
     onCustomMaximumRateSelected: (Int?) -> Unit,
-    onAdaptiveTargetRateSelected: (Int?) -> Unit
+    onAdaptiveTargetRateSelected: (Int?) -> Unit,
+    onAdaptiveIdleRateSelected: (Int?) -> Unit
 ) {
     val supported = capabilities.customRateSelectionSupported
     val supportedRates = capabilities.supportedRates
@@ -472,7 +478,7 @@ private fun GlobalRefreshRateControls(
                     selectedRate = when (currentMode) {
                         AdaptiveHzMode.FORCE_MIN -> customMinimumRate
                         AdaptiveHzMode.FORCE_MAX -> customMaximumRate
-                        AdaptiveHzMode.ADAPTIVE -> adaptiveTargetRate
+                        AdaptiveHzMode.ADAPTIVE -> adaptiveTargetRate ?: adaptiveIdleRate
                         AdaptiveHzMode.OFF -> null
                     },
                     experimental = capabilities.customRateExperimental,
@@ -495,13 +501,22 @@ private fun GlobalRefreshRateControls(
                     enabled = controlsEnabled && supported,
                     onSelected = onCustomMaximumRateSelected
                 )
-                AdaptiveHzMode.ADAPTIVE -> RefreshRatePickerRow(
-                    label = stringResource(R.string.custom_adaptive_target_label),
-                    value = adaptiveTargetRate,
-                    rates = supportedRates,
-                    enabled = controlsEnabled && supported,
-                    onSelected = onAdaptiveTargetRateSelected
-                )
+                AdaptiveHzMode.ADAPTIVE -> {
+                    RefreshRatePickerRow(
+                        label = stringResource(R.string.custom_adaptive_target_label),
+                        value = adaptiveTargetRate,
+                        rates = supportedRates,
+                        enabled = controlsEnabled && supported,
+                        onSelected = onAdaptiveTargetRateSelected
+                    )
+                    RefreshRatePickerRow(
+                        label = stringResource(R.string.custom_adaptive_idle_label),
+                        value = adaptiveIdleRate,
+                        rates = supportedRates,
+                        enabled = controlsEnabled && supported,
+                        onSelected = onAdaptiveIdleRateSelected
+                    )
+                }
                 AdaptiveHzMode.OFF -> RefreshRatePickerRow(
                     label = stringResource(R.string.custom_refresh_rate_label),
                     value = null,

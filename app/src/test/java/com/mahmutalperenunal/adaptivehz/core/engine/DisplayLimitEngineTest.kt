@@ -117,6 +117,27 @@ class DisplayLimitEngineTest : EngineTestHarness() {
     }
 
     @Test
+    fun `a custom idle rate is used between touches only`() {
+        useDisplay(120f, 60f, 90f, 30f)
+        connect()
+        useDevice("Nothing")
+        AdaptiveHzPrefs.setGlobalAdaptiveIdleRate(context, 30)
+        startIn(AdaptiveHzMode.ADAPTIVE)
+        assertLimits(min = "30.0", peak = "30.0")
+
+        send(CLICKED, APP)
+        assertLimits(min = "120.0", peak = "120.0")
+        advance(5_000)
+        assertLimits(min = "30.0", peak = "30.0")
+
+        AdaptiveHzPrefs.setGlobalAdaptiveIdleRate(context, null)
+        restartIn(AdaptiveHzMode.ADAPTIVE)
+        assertLimits(min = "0.0", peak = "60.0")
+        restartIn(AdaptiveHzMode.FORCE_MIN)
+        assertLimits(min = "0.0", peak = "60.0")
+    }
+
+    @Test
     fun `an unknown phone keeps its setting and gets the limits only with shizuku`() {
         useDevice("Motorola")
         startIn(AdaptiveHzMode.ADAPTIVE)

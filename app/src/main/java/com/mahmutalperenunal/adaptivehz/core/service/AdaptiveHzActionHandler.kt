@@ -81,10 +81,9 @@ object AdaptiveHzActionHandler {
         }
 
         val customRate = when (mode) {
-            // Adaptive custom rates are interaction targets only. LOW must keep using
-            // the unchanged vendor strategy so the first touch is never rendered at
-            // a previously configured custom minimum.
-            AdaptiveHzMode.ADAPTIVE -> null
+            // Adaptive starts idle. Only its own idle rate applies here, never the custom
+            // minimum that belongs to the Minimum mode.
+            AdaptiveHzMode.ADAPTIVE -> AdaptiveHzPrefs.getGlobalAdaptiveIdleRate(appContext)
             AdaptiveHzMode.FORCE_MIN -> AdaptiveHzPrefs.getGlobalCustomMinimumRate(appContext)
             AdaptiveHzMode.FORCE_MAX -> AdaptiveHzPrefs.getGlobalCustomMaximumRate(appContext)
             AdaptiveHzMode.OFF -> null

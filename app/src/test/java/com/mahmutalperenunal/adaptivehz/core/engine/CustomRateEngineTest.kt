@@ -94,6 +94,7 @@ class CustomRateEngineTest : EngineTestHarness() {
     fun `a phone with two rates ignores saved custom rates and stays on the vendor path`() {
         val shizuku = connect(FakeInputMonitorService())
         AdaptiveHzPrefs.setGlobalAdaptiveTargetRate(context, 60)
+        AdaptiveHzPrefs.setGlobalAdaptiveIdleRate(context, 120)
         AdaptiveHzPrefs.setAppCustomMaximumRate(context, PINNED_APP, 60)
         profiles[PINNED_APP] = AppRefreshProfileMode.FORCE_MAX
         startSamsung()

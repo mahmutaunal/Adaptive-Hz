@@ -473,6 +473,7 @@
     <string name="custom_refresh_rate_default">Varsayılan</string>
     <string name="custom_refresh_rate_hz">%1$d Hz</string>
     <string name="custom_adaptive_target_label">Dokunma yenileme hızı</string>
+    <string name="custom_adaptive_idle_label">Bekleme yenileme hızı</string>
     <string name="custom_refresh_rate_unsupported">Bu cihaz özel yenileme hızı seçimini desteklemiyor.</string>
     <string name="custom_refresh_rate_only_standard">Bu telefon yalnızca %1$s Hz bildiriyor. Minimum, Adaptif ve Maksimum modları bu hızları zaten kullanır, bu yüzden seçilecek başka hız yok.</string>
     <string name="custom_refresh_rate_experimental">Xiaomi HyperOS 3\'te deneyseldir: bazı telefonlar seçilen hızı uygulamayabilir.</string>
