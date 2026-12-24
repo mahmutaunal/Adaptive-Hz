@@ -215,11 +215,11 @@ export function releasePage({ pressed }) {
     <div class="col" style="padding:22px 20px;gap:14px">
       <div class="col" style="gap:6px">${t('bm', 'mahmutaunal / Adaptive-Hz', 'color:#2a5db0;font-weight:500')}${t('hs', p.releases)}</div>
       <div class="col" style="border:1px solid #d5d8e0;border-radius:14px;padding:18px;gap:14px">
-        <div class="col" style="gap:12px">${t('tl', p.release, 'font-weight:700')}<div class="row" style="gap:10px"><div style="border:1px solid #b7791f;color:#8f5a0e;border-radius:12px;padding:5px 10px">${t('lm', p.prerelease)}</div>${t('bm v', '2.5.0')}</div></div>
+        <div class="col" style="gap:12px">${t('tl', S.app_name, 'font-weight:700')}<div class="row" style="gap:10px"><div style="border:1px solid #1a7f37;color:#1a7f37;border-radius:12px;padding:5px 10px">${t('lm', p.latest)}</div></div></div>
         ${[92, 98, 74].map(w => `<div style="height:9px;width:${w}%;border-radius:5px;background:#1a1b201c"></div>`).join('')}
         <div style="height:1px;background:#d5d8e0"></div>${t('tm', p.assets)}
         <div class="row" id="apk" style="border:1px solid #d5d8e0;border-radius:12px;padding:14px 12px;gap:10px;background:${pressed ? '#dfe9fb' : '#fff'}"><span class="v">${icon('folder_zip', 22)}</span>
-          <div class="col grow" style="gap:5px">${t('bm one', 'AdaptiveHz-v2.5.0-beta.apk', 'color:#2a5db0;font-weight:600')}${t('bs v', '7.1 MB')}</div></div>
+          <div class="col grow" style="gap:5px">${t('bm one', 'AdaptiveHz.apk', 'color:#2a5db0;font-weight:600')}</div></div>
       </div></div></div>`;
 }
 // Android's own screens, drawn simply: they look different on each phone.
@@ -247,4 +247,4 @@ export function appInfoPage() {
       <div class="col">${r('notifications', p.notifications)}${r('lock', p.permissions)}${r('battery_saver', p.battery)}${r('description', p.storage)}</div></div>`;
 }
 export const overflow = open => `<div class="tile" id="more" style="position:absolute;z-index:6;right:4px;top:32px;width:48px;height:48px">${icon('more_vert')}</div>
-  ${open > 0 ? `<div id="allow" style="position:absolute;z-index:7;right:14px;top:78px;background:#fff;border-radius:12px;padding:17px 20px;box-shadow:0 4px 16px #0004;opacity:${open}">${t('bl', T.phone.allowRestricted)}</div>` : ''}`;
+  ${open > 0 ? `<div id="allow" style="position:absolute;z-index:7;right:14px;top:78px;background:#fff;border-radius:12px;padding:17px ${T.phone.allowRestricted.length > 26 ? 52 : 20}px 17px 20px;box-shadow:0 4px 16px #0004;opacity:${open}">${t('bl', T.phone.allowRestricted)}</div>` : ''}`;

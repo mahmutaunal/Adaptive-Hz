@@ -37,7 +37,7 @@ Many phones have a 90 or 120 Hz screen but run it at full speed all the time, or
 
 This short video (77 seconds, no sound) shows how to install, set up and use it:
 
-https://github.com/user-attachments/assets/421a9307-419c-4834-b8b6-e24bbb6d3e1f
+https://github.com/user-attachments/assets/b622bf87-1bbb-4460-8e4a-7aafbbdf2f64
 
 | Mode | Refresh rate |
 |---|---|

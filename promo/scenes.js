@@ -147,7 +147,7 @@ export const SHOTS = [
 ];
 const mode = t => t < 2.7 ? 'adaptive' : t < 5.2 ? 'min' : 'max';
 const item = t => t < 2.8 ? 0 : t < 5.6 ? 1 : t < 8.4 ? 2 : 3;
-const end = p => `<div class="end" style="opacity:${p}"><img src="/logo.png" style="transform:scale(${.9 + .1 * p})"><h1>${esc(S('app_name'))}</h1><p>${esc(T.end.tagline)}</p><div class="url">${esc(T.end.url)}</div><div class="ver">${esc(T.end.version)}</div></div>`;
+const end = p => `<div class="end" style="opacity:${p}"><img src="/logo.png" style="transform:scale(${.9 + .1 * p})"><h1>${esc(S('app_name'))}</h1><p>${esc(T.end.tagline)}</p><div class="url">${esc(T.end.url)}</div></div>`;
 
 let at = 0;
 for (const s of SHOTS) { s.start = at; at += s.len; }

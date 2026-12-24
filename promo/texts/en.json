@@ -17,7 +17,7 @@
   },
   "download": {
     "title": "Download the APK",
-    "body": "Open the releases page on your phone and get version 2.5.0 beta."
+    "body": "Open the releases page on your phone and download the latest version."
   },
   "install": {
     "title": "Open it and install",
@@ -40,7 +40,7 @@
   "shizuku": {
     "title": "Optional: Shizuku",
     "body": "Start Shizuku, then grant the permission. It improves touch detection and allows custom rates.",
-    "required": "Required on LineageOS-based ROMs, Pixel, Nothing OS and Lenovo."
+    "required": "Required on some phones. The README has the list."
   },
   "modes": {
     "title": "Choose a mode",
@@ -70,14 +70,12 @@
   },
   "end": {
     "tagline": "Free, open source, no root, no ads.",
-    "url": "github.com/mahmutaunal/Adaptive-Hz",
-    "version": "2.5.0 is a beta. The latest stable version is 2.3.0."
+    "url": "github.com/mahmutaunal/Adaptive-Hz"
   },
   "phone": {
     "time": "10:24",
-    "release": "Adaptive Hz v2.5.0 - Beta",
     "releases": "Releases",
-    "prerelease": "Pre-release",
+    "latest": "Latest",
     "assets": "Assets",
     "downloaded": "Download complete",
     "open": "Open",

@@ -1,0 +1,111 @@
+{
+  "note": "120 Hz telefon için temsilî çizim. Android’in kendi ekranları her telefonda farklı görünür.",
+  "chapters": {
+    "what": "Ne yapar?",
+    "install": "Yükleme",
+    "setup": "Kurulum",
+    "use": "Kullanım",
+    "best": "En iyi kullanım"
+  },
+  "what": {
+    "title": "Dokununca akıcı.\nBırakınca tasarruflu.",
+    "body": "Ekrana dokunduğunuzda yenileme hızı yükselir, bıraktıktan sonra yeniden düşer.",
+    "touching": "Dokunuluyor",
+    "idle": "Dokunulmuyor",
+    "compare": "Aynı hareket, yavaşlatılmış",
+    "waiting": "2 sn sonra düşer"
+  },
+  "download": {
+    "title": "APK’yı indirin",
+    "body": "Telefonunuzda sürümler sayfasını açın ve son sürümü indirin."
+  },
+  "install": {
+    "title": "Açın ve yükleyin",
+    "body": "Android sorarsa tarayıcınızdan yüklemeye izin verin."
+  },
+  "accessibility": {
+    "title": "Erişilebilirlik\nservisini açın",
+    "body": "Erişilebilirliği Aç’a dokunun, sonra Yüklü uygulamalar → Adaptive Hz yolunu izleyin.",
+    "why": "Uygulama, ekrana dokunduğunuzu bu servisle anlar."
+  },
+  "restricted": {
+    "title": "Android “kısıtlı” mı diyor?",
+    "body": "Uygulama bilgileri sayfasını açın, ⋮ simgesine dokunup Kısıtlanmış ayarlara izin ver’i seçin."
+  },
+  "adb": {
+    "title": "Bilgisayarda tek bir\nkomut çalıştırın",
+    "body": "USB hata ayıklamayı açın, telefonu bağlayın ve komutu yapıştırın. Bunu yalnızca bir kez yaparsınız.",
+    "terminal": "Terminal"
+  },
+  "shizuku": {
+    "title": "İsteğe bağlı: Shizuku",
+    "body": "Shizuku’yu başlatın ve izni verin. Dokunma algılama iyileşir, özel hızlar açılır.",
+    "required": "Bazı telefonlarda gereklidir. Listesi README’de."
+  },
+  "modes": {
+    "title": "Bir mod seçin",
+    "adaptive": "Dokunurken yüksek, dokunmazken düşük",
+    "minimum": "Hep düşük, en uzun pil ömrü için",
+    "maximum": "Hep yüksek, en akıcı ekran için",
+    "adaptiveHz": "60 ↔ 120 Hz",
+    "minimumHz": "60 Hz",
+    "maximumHz": "120 Hz"
+  },
+  "perApp": {
+    "title": "Ya da uygulamaya\ngöre seçin",
+    "body": "Bir uygulamaya kendi modunu verin. O uygulama açıkken genel modun yerine geçer.",
+    "game": "Oyun: hep akıcı",
+    "reader": "Okuma uygulaması: pil tasarrufu"
+  },
+  "best": {
+    "title": "En iyi sonuç için",
+    "shizuku": "Shizuku kullanın",
+    "shizukuBody": "Altyazılar ve animasyonlar dokunma sanılmaz.",
+    "battery": "Pil kısıtlamasını kaldırın",
+    "batteryBody": "Telefonun uygulamayı durdurma olasılığı azalır.",
+    "stability": "Kararlılık Modu’nu açın",
+    "stabilityBody": "Arka plandaki uygulamaları kapatan telefonlar için.",
+    "delay": "Düşüş gecikmesini ayarlayın",
+    "delayBody": "Yüksek hızın ne kadar süreceği. Varsayılan: 2 sn."
+  },
+  "end": {
+    "tagline": "Ücretsiz, açık kaynak, root gerektirmez, reklam yok.",
+    "url": "github.com/mahmutaunal/Adaptive-Hz"
+  },
+  "phone": {
+    "time": "10:24",
+    "releases": "Releases",
+    "latest": "Latest",
+    "assets": "Assets",
+    "downloaded": "İndirme tamamlandı",
+    "open": "Aç",
+    "installQuestion": "Bu uygulamayı yüklemek istiyor musunuz?",
+    "cancel": "İptal",
+    "install": "Yükle",
+    "installedApps": "Yüklü uygulamalar",
+    "useService": "Adaptive Hz’i kullan",
+    "serviceAbout": "Uygulamanın dokunma ve kaydırmayı fark etmesini sağlar.",
+    "off": "Kapalı",
+    "restrictedTitle": "Kısıtlanmış ayar",
+    "restrictedBody": "Güvenliğiniz için bu ayar şu anda kullanılamıyor.",
+    "ok": "Tamam",
+    "appInfo": "Uygulama bilgileri",
+    "allowRestricted": "Kısıtlanmış ayarlara izin ver",
+    "uninstall": "Kaldır",
+    "forceStop": "Durmaya zorla",
+    "notifications": "Bildirimler",
+    "permissions": "İzinler",
+    "battery": "Pil",
+    "storage": "Depolama",
+    "game": "Oyun",
+    "reader": "Okuyucu",
+    "music": "Müzik",
+    "notes": "Notlar",
+    "gallery": "Galeri",
+    "installed": "Uygulama yüklendi.",
+    "done": "Bitti",
+    "allowQuestion": "Adaptive Hz’in erişilebilirliği kullanmasına izin verilsin mi?",
+    "allow": "İzin ver",
+    "deny": "Reddet"
+  }
+}

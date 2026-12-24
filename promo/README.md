@@ -11,7 +11,7 @@ node render.mjs video en     # the finished MP4
 node render.mjs screens en   # the app's screens alone, to compare with ../assets
 ```
 
-The results go to `out/`, which Git ignores. The published videos are in [`../assets`](../assets). The README plays a copy uploaded through GitHub's web editor, because GitHub does not play a video file from the repository there. After a new render, upload the MP4 again (10 MB at most on a free account) and change the address in the README. `OUT` sets another folder. `FROM` and `TO` (seconds) render only a part of the video.
+The results go to `out/`, which Git ignores. The published videos are in [`../assets`](../assets). The English and Turkish READMEs play copies uploaded through GitHub's web editor, because GitHub does not play a video file from the repository there. After a new render, upload the MP4 again (10 MB at most on a free account) and change the address in the README. For another language, add `texts/<language>.json`. `OUT` sets another folder. `FROM` and `TO` (seconds) render only a part of the video.
 
 | File | Content |
 |---|---|
@@ -20,4 +20,4 @@ The results go to `out/`, which Git ignores. The published videos are in [`../as
 | `texts/<language>.json` | The texts of the video |
 | `icons.js` | Material icons ([Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)) |
 
-The texts inside the app's screens come from the app's own `strings.xml`. After a change in the app's design, compare `screens` with the app and update `ui.js`. The version, APK name and size are in `ui.js` and in the texts.
+The texts inside the app's screens come from the app's own `strings.xml`. After a change in the app's design, compare `screens` with the app and update `ui.js`. The video names no version on purpose, so a new release does not make it outdated.

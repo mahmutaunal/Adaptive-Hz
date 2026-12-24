@@ -108,5 +108,4 @@ svg { display: block; fill: currentColor; flex: none; }
 .end h1 { font-size: 104px; line-height: 120px; font-weight: 750; letter-spacing: -1.5px; margin-top: 34px; }
 .end p { font-size: 40px; line-height: 54px; color: #c9d7f7; margin-top: 10px; }
 .end .url { margin-top: 48px; font-size: 46px; font-weight: 650; background: #2563c9; padding: 20px 44px; border-radius: 999px; }
-.end .ver { font-size: 28px; color: #93a7d6; margin-top: 34px; }
 .mode .hz { font-size: 30px; font-weight: 700; white-space: nowrap; }

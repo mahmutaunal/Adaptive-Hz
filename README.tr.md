@@ -35,6 +35,10 @@
 
 Birçok telefonun ekranı 90 veya 120 Hz'dir, ama ya sürekli tam hızda çalışır ya da hızı yalnızca bazı uygulamalarda düşürür. Adaptive Hz, ekrana dokunduğunuzda veya kaydırdığınızda yenileme hızını yükseltir, bıraktıktan kısa süre sonra yeniden düşürür. Her uygulamada çalışır.
 
+Bu kısa video (77 saniye, sessiz) uygulamanın nasıl yükleneceğini, kurulacağını ve kullanılacağını gösterir:
+
+https://github.com/user-attachments/assets/e5e4ac89-2e83-48fc-92d4-b5223b8f5f14
+
 | Mod | Yenileme hızı |
 |---|---|
 | **Adaptif** | Dokunurken yüksek, dokunmazken düşük |
