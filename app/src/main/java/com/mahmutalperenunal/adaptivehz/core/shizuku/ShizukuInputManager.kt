@@ -12,6 +12,7 @@ import rikka.shizuku.Shizuku
 import rikka.shizuku.Shizuku.UserServiceArgs
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicReference
 
 class ShizukuInputManager(
     private val monitorAllTouchscreens: Boolean = false,
@@ -145,9 +146,8 @@ class ShizukuInputManager(
             if (connectedAfterDestroy) {
                 // The normal cleanup executor may already be shut down. A direct removal here is
                 // the last-resort path for a connection callback that raced with destruction.
-                Log.w(TAG, "Service connected after destroy, unbinding immediately")
-                runCatching { Shizuku.unbindUserService(userServiceArgs, this, true) }
-                    .onFailure { Log.e(TAG, "Late UserService unbind failed", it) }
+                Log.w(TAG, "Service connected after destroy")
+                removeUserServiceUnlessReplaced()
                 return
             }
 
@@ -297,6 +297,7 @@ class ShizukuInputManager(
 
             lastBindAttemptAt = now
             bindingInProgress = true
+            serviceOwner.set(this)
         }
 
         Log.d(TAG, "Binding UserService...")
@@ -369,6 +370,7 @@ class ShizukuInputManager(
         synchronized(lock) {
             if (destroyed) return
             destroyed = true
+            serviceOwner.compareAndSet(this, null)
         }
 
         executeControl {
@@ -392,17 +394,30 @@ class ShizukuInputManager(
                 runCatching { remote?.stopMonitoring() }
                     .onFailure { Log.e(TAG, "stopMonitoring failed during destroy", it) }
 
-                runCatching {
-                    Shizuku.unbindUserService(userServiceArgs, connection, true)
-                    Log.d(TAG, "unbindUserService called")
-                }.onFailure {
-                    Log.e(TAG, "unbindUserService failed", it)
-                }
+                removeUserServiceUnlessReplaced()
             } finally {
                 // A destroyed manager must not retain an idle executor thread for the remainder
                 // of the app process lifetime.
                 controlExecutor.shutdown()
             }
+        }
+    }
+
+    /**
+     * Shizuku keeps one service per app and also reports it to connections of destroyed managers.
+     * Such a manager must not end the service that a newer manager is using.
+     */
+    private fun removeUserServiceUnlessReplaced() {
+        if (serviceOwner.get() != null) {
+            Log.d(TAG, "unbind skipped: a newer manager owns the service")
+            return
+        }
+
+        runCatching {
+            Shizuku.unbindUserService(userServiceArgs, connection, true)
+            Log.d(TAG, "unbindUserService called")
+        }.onFailure {
+            Log.e(TAG, "unbindUserService failed", it)
         }
     }
 
@@ -426,12 +441,15 @@ class ShizukuInputManager(
     companion object {
         private const val TAG = "AdaptiveHzShizuku"
 
+        /** The manager that bound the shared user service last and is still alive. */
+        private val serviceOwner = AtomicReference<ShizukuInputManager?>()
+
         private const val USER_SERVICE_TAG = "adaptive_hz_input_monitor"
         private const val PROCESS_NAME_SUFFIX = "input_monitor"
         // Increment only when the UserService/AIDL protocol or its lifecycle contract changes.
         // Fixed versions above 4 supersede the short-lived APK-derived versions without forcing
         // another process replacement on every future app update.
-        private const val USER_SERVICE_PROTOCOL_VERSION = 6
+        private const val USER_SERVICE_PROTOCOL_VERSION = 7
 
         private const val STATUS_CHECK_THROTTLE_MS = 2_000L
         private const val BIND_RETRY_COOLDOWN_MS = 10_000L
