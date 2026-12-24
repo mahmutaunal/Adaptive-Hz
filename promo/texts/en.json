@@ -1,0 +1,113 @@
+{
+  "note": "Illustration for a 120 Hz phone. Android’s own screens look different on each phone.",
+  "chapters": {
+    "what": "What it does",
+    "install": "Install",
+    "setup": "Set up",
+    "use": "Use",
+    "best": "Best use"
+  },
+  "what": {
+    "title": "Smooth on touch.\nEfficient at rest.",
+    "body": "The refresh rate goes up when you touch the screen and down again after you stop.",
+    "touching": "Touching",
+    "idle": "Not touching",
+    "compare": "The same movement, slowed down",
+    "waiting": "Drops after 2 s"
+  },
+  "download": {
+    "title": "Download the APK",
+    "body": "Open the releases page on your phone and get version 2.5.0 beta."
+  },
+  "install": {
+    "title": "Open it and install",
+    "body": "If Android asks, allow installs from your browser."
+  },
+  "accessibility": {
+    "title": "Turn on the\naccessibility service",
+    "body": "Tap Open Accessibility, then choose Installed apps → Adaptive Hz.",
+    "why": "The app uses it to notice when you touch the screen."
+  },
+  "restricted": {
+    "title": "Android says “restricted”?",
+    "body": "Open the app info page of Adaptive Hz, tap ⋮ and choose Allow restricted settings."
+  },
+  "adb": {
+    "title": "Run one command\non a computer",
+    "body": "Turn on USB debugging, connect the phone and paste the command. You do this only once.",
+    "terminal": "Terminal"
+  },
+  "shizuku": {
+    "title": "Optional: Shizuku",
+    "body": "Start Shizuku, then grant the permission. It improves touch detection and allows custom rates.",
+    "required": "Required on LineageOS-based ROMs, Pixel, Nothing OS and Lenovo."
+  },
+  "modes": {
+    "title": "Choose a mode",
+    "adaptive": "High while you touch, low while you don’t",
+    "minimum": "Always low, for the best battery life",
+    "maximum": "Always high, for the smoothest screen",
+    "adaptiveHz": "60 ↔ 120 Hz",
+    "minimumHz": "60 Hz",
+    "maximumHz": "120 Hz"
+  },
+  "perApp": {
+    "title": "Or choose per app",
+    "body": "Give one app its own mode. It replaces the general mode while that app is open.",
+    "game": "A game: always smooth",
+    "reader": "A reading app: saves battery"
+  },
+  "best": {
+    "title": "For the best result",
+    "shizuku": "Use Shizuku",
+    "shizukuBody": "Subtitles and animations no longer count as a touch.",
+    "battery": "Remove the battery restriction",
+    "batteryBody": "The phone is less likely to stop the app.",
+    "stability": "Turn on Stability Mode",
+    "stabilityBody": "For phones that close background apps.",
+    "delay": "Set the drop delay",
+    "delayBody": "How long the high rate stays. Default: 2 s."
+  },
+  "end": {
+    "tagline": "Free, open source, no root, no ads.",
+    "url": "github.com/mahmutaunal/Adaptive-Hz",
+    "version": "2.5.0 is a beta. The latest stable version is 2.3.0."
+  },
+  "phone": {
+    "time": "10:24",
+    "release": "Adaptive Hz v2.5.0 - Beta",
+    "releases": "Releases",
+    "prerelease": "Pre-release",
+    "assets": "Assets",
+    "downloaded": "Download complete",
+    "open": "Open",
+    "installQuestion": "Do you want to install this app?",
+    "cancel": "Cancel",
+    "install": "Install",
+    "installedApps": "Installed apps",
+    "useService": "Use Adaptive Hz",
+    "serviceAbout": "Lets the app notice taps and scrolling.",
+    "off": "Off",
+    "restrictedTitle": "Restricted setting",
+    "restrictedBody": "For your security, this setting is currently unavailable.",
+    "ok": "OK",
+    "appInfo": "App info",
+    "allowRestricted": "Allow restricted settings",
+    "uninstall": "Uninstall",
+    "forceStop": "Force stop",
+    "notifications": "Notifications",
+    "permissions": "Permissions",
+    "battery": "Battery",
+    "storage": "Storage",
+    "game": "Game",
+    "reader": "Reader",
+    "music": "Music",
+    "notes": "Notes",
+    "gallery": "Gallery",
+    "installed": "App installed.",
+    "done": "Done",
+    "allowQuestion": "Allow Adaptive Hz to use accessibility?",
+    "allow": "Allow",
+    "deny": "Deny"
+  }
+}

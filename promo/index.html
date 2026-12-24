@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Adaptive Hz video</title><link rel="stylesheet" href="styles.css"></head>
+<body><div id="stage"></div>
+<script type="module">
+import * as ui from './ui.js';
+import { SHOTS, DURATION, html } from './scenes.js';
+const lang = new URLSearchParams(location.search).get('lang') || 'en';
+const texts = await (await fetch('/texts?lang=' + lang)).json();
+ui.setTexts(texts.app, texts.video);
+document.documentElement.lang = lang;
+const stage = document.getElementById('stage');
+
+// Where a finger lands: beside the text, so the text stays readable.
+function spot(id, [x, y, w, h]) {
+  const [px, py] = /^(copy|settings|more|install|snack-open|allow-service|restricted-ok|handle)$/.test(id) ? [.5, .5] : /^mode-/.test(id) ? [.9, .9] : /^opt-/.test(id) ? [.925, .5] : id === 'service' ? [.62, .5] : id === 'apply' ? [.86, .85] : id === 'allow' ? [.92, .95] : [.88, .55];
+  return [x + w * px, y + h * py];
+}
+// Fingers and highlights are placed on the real position of the element they point to.
+function place() {
+  const inPhone = (f, id) => {
+    const phone = f.closest('.phone'), e = phone.querySelector('#' + id); if (!e) throw new Error('No element ' + id);
+    const o = phone.querySelector('.screen').getBoundingClientRect(), k = o.width / 411.43, r = e.getBoundingClientRect();
+    return [e, [(r.left - o.left) / k, (r.top - o.top) / k, r.width / k, r.height / k]];
+  };
+  for (const f of stage.querySelectorAll('.finger')) {
+    const [x, y] = f.dataset.target.includes(',') ? f.dataset.target.split(',').map(Number) : spot(f.dataset.target, inPhone(f, f.dataset.target)[1]);
+    f.style.left = x + 'px'; f.style.top = y + 'px';
+  }
+  for (const f of stage.querySelectorAll('.focus')) {
+    const [e, [x, y, w, h]] = inPhone(f, f.dataset.focus);
+    Object.assign(f.style, { left: x - 2 + 'px', top: y - 2 + 'px', width: w + 4 + 'px', height: h + 4 + 'px', borderRadius: parseFloat(getComputedStyle(e).borderRadius) + 2 + 'px' });
+  }
+}
+window.renderFrame = async time => {
+  stage.innerHTML = html(time); place();
+  await Promise.all([...document.images].map(i => i.decode()));
+};
+// The app's screens alone, in the size of the screenshots in assets/, to check them against the real app.
+const ALONE = { x: 0, y: 0, scale: 2.625 };
+window.renderScreen = name => {
+  const apps = [['game', 'max'], ['music', 'def'], ['reader', 'min'], ['notes', 'sys'], ['gallery', 'def']];
+  stage.innerHTML = {
+    dashboard: () => ui.phone({ ...ALONE, title: ui.S.home_title, settings: true, body: ui.dashboard({ mode: 'adaptive', apps }) }),
+    setup: () => ui.phone({ ...ALONE, title: ui.S.home_title, body: ui.setup({}), bottom: ui.setupBottom(false) }),
+    apps: () => ui.phone({ ...ALONE, title: ui.S.per_app_profiles_title, back: true, body: ui.perApp({ apps }) }),
+    settings: () => ui.phone({ ...ALONE, title: ui.S.settings_title, back: true, body: ui.settings({ shizuku: true, battery: true, stability: 1, delay: 5 }) }),
+  }[name]();
+};
+await document.fonts.load('400 20px Roboto');
+await window.renderFrame(0);
+window.info = { duration: DURATION, shots: SHOTS.map(({ id, start, len, still }) => ({ id, start, len, still })) };
+// Preview in a normal browser: add ?play=1
+if (new URLSearchParams(location.search).get('play')) {
+  const t0 = performance.now(); const tick = async () => { await window.renderFrame(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(tick); }; tick();
+}
+// Index of the first frame that looks the same, so unchanged frames are drawn only once.
+window.uniqueFrames = (fps, from, to) => { let last, first = from; const r = []; for (let i = from; i < to; i++) { const h = html(i / fps); if (h !== last) { last = h; first = i; } r.push(first); } return r; };
+window.ready = true;
+</script></body></html>

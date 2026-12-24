@@ -35,6 +35,10 @@
 
 Many phones have a 90 or 120 Hz screen but run it at full speed all the time, or lower it only in some apps. Adaptive Hz raises the refresh rate when you touch or scroll and lowers it again shortly after you stop. It works in every app.
 
+This short video (77 seconds, no sound) shows how to install, set up and use it:
+
+https://github.com/user-attachments/assets/421a9307-419c-4834-b8b6-e24bbb6d3e1f
+
 | Mode | Refresh rate |
 |---|---|
 | **Adaptive** | High while you touch the screen, low while you don't |
