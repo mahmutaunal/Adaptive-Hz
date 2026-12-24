@@ -9,6 +9,7 @@ import android.util.Log
 import android.view.Display
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendor
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendorDetector
+import com.mahmutalperenunal.adaptivehz.core.engine.model.DisplayLimits
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuRefreshRateBridge
 import kotlin.math.abs
@@ -137,7 +138,7 @@ object CustomRefreshRateController {
         return RefreshRateCapabilities(
             supportedRates = rates,
             availability = availability,
-            customRateExperimental = vendor == DeviceVendor.XIAOMI
+            customRateExperimental = vendor != DeviceVendor.SAMSUNG
         )
     }
 
@@ -210,7 +211,9 @@ object CustomRefreshRateController {
         supportedRateCount: Int
     ): CustomRateAvailability {
         val vendorSupported = vendor == DeviceVendor.SAMSUNG ||
-            (vendor == DeviceVendor.XIAOMI && hyperOsMajor == 3)
+            (vendor == DeviceVendor.XIAOMI && hyperOsMajor == 3) ||
+            vendor == DeviceVendor.AOSP ||
+            vendor == DeviceVendor.LENOVO
         return when {
             !vendorSupported -> CustomRateAvailability.UNSUPPORTED
             supportedRateCount <= STANDARD_RATE_COUNT ->
@@ -252,7 +255,22 @@ object CustomRefreshRateController {
                 refreshRateHz = refreshRateHz,
                 supportedRates = capabilities.supportedRates
             )
+            DeviceVendor.AOSP, DeviceVendor.LENOVO -> applyDisplayLimits(appContext, refreshRateHz)
             DeviceVendor.OTHER -> CustomRefreshRateResult.Unsupported
+        }
+    }
+
+    /** Uses the same limits as the vendor strategy, so a normal mode simply replaces them. */
+    private fun applyDisplayLimits(context: Context, refreshRateHz: Int): CustomRefreshRateResult {
+        val limits = DisplayLimits.Hold(
+            minHz = refreshRateHz,
+            peakHz = refreshRateHz,
+            includeLenovoKey = DeviceVendorDetector.detect() == DeviceVendor.LENOVO
+        )
+        return when {
+            !DisplayLimitController.isAvailable() -> CustomRefreshRateResult.Unsupported
+            DisplayLimitController.apply(context, limits) -> CustomRefreshRateResult.Applied
+            else -> CustomRefreshRateResult.Failed(rollbackSucceeded = false)
         }
     }
 

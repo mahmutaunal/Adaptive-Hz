@@ -18,6 +18,10 @@ interface IInputMonitorService {
     void registerDisplaySessionClient(IBinder client) = 12;
     void startMonitoring(in String[] devicePaths, IInputEventCallback callback) = 13;
     void stopMonitoring() = 14;
+    // Null when a key could not be read; a missing setting is a null element.
+    String[] readDisplayLimits(in String[] keys) = 15;
+    boolean applyDisplayLimits(in String[] keys, in String[] values, in String[] originals) = 16;
+    boolean releaseDisplayLimits(in String[] keys, in String[] originals) = 17;
 
     // Shizuku calls this exact code to end the service. With any other one the process stays.
     void destroy() = 16777114;

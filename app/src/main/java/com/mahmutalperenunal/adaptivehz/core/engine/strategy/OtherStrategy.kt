@@ -10,11 +10,14 @@ import com.mahmutalperenunal.adaptivehz.core.system.RefreshRateController
 /**
  * Experimental fallback strategy for devices without a dedicated vendor implementation.
  *
- * Behavior may vary across manufacturers and ROM versions.
+ * Behavior may vary across manufacturers and ROM versions. With Shizuku, Android's own limits are
+ * applied as well, because the meaning of `refresh_rate_mode` is a guess outside One UI.
  */
 class OtherStrategy : VendorStrategy {
 
     override val name: String = "Other / Experimental"
+
+    private val aospStrategy = AospStrategy()
 
     // Builds the experimental setting write for the lowest refresh-rate mode.
     override fun desiredLow(context: Context): SettingWrite {
@@ -22,7 +25,8 @@ class OtherStrategy : VendorStrategy {
             namespace = SettingsNamespace.SECURE,
             key = RefreshRateController.KEY_REFRESH_MODE,
             intValue = 0,
-            label = "secure/refresh_rate_mode=0 (Experimental Low)"
+            label = "secure/refresh_rate_mode=0 (Experimental Low)",
+            displayLimits = aospStrategy.desiredLow(context).displayLimits
         )
     }
 
@@ -32,7 +36,8 @@ class OtherStrategy : VendorStrategy {
             namespace = SettingsNamespace.SECURE,
             key = RefreshRateController.KEY_REFRESH_MODE,
             intValue = 2,
-            label = "secure/refresh_rate_mode=2 (Experimental High)"
+            label = "secure/refresh_rate_mode=2 (Experimental High)",
+            displayLimits = aospStrategy.desiredHigh(context).displayLimits
         )
     }
 
@@ -42,7 +47,8 @@ class OtherStrategy : VendorStrategy {
             namespace = SettingsNamespace.SECURE,
             key = RefreshRateController.KEY_REFRESH_MODE,
             intValue = 0,
-            label = "secure/refresh_rate_mode=0 (Experimental System)"
+            label = "secure/refresh_rate_mode=0 (Experimental System)",
+            displayLimits = aospStrategy.desiredSystemControlled(context).displayLimits
         )
     }
 

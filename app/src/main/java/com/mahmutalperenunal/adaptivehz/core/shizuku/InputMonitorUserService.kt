@@ -28,6 +28,8 @@ class InputMonitorUserService : IInputMonitorService.Stub() {
         write = ::writeHyperOsRefreshRateSetting
     )
 
+    private val displayLimitLease = DisplayLimitLease(write = ::writeDisplayLimit)
+
     /** One getevent process per touchscreen; the session ends as soon as any of them does. */
     private class MonitorSession {
         val active = AtomicBoolean(true)
@@ -211,12 +213,64 @@ class InputMonitorUserService : IInputMonitorService.Stub() {
         return result.success
     }
 
+    override fun readDisplayLimits(keys: Array<out String?>?): Array<String?>? {
+        val safeKeys = keys?.map { it?.takeIf(DisplayLimitLease.KEYS::contains) ?: return null }
+            ?: return null
+        return safeKeys.map { key ->
+            val result = executeDirectCommand("/system/bin/settings", "get", "system", key)
+            if (!result.success) return null
+            result.output.trim().takeUnless { it == "null" || it.isEmpty() }
+        }.toTypedArray()
+    }
+
+    override fun applyDisplayLimits(
+        keys: Array<out String?>?,
+        values: Array<out String?>?,
+        originals: Array<out String?>?
+    ): Boolean {
+        if (keys == null || values == null || originals == null) return false
+        if (keys.size != values.size || keys.size != originals.size) return false
+        val safeKeys = keys.map { it?.takeIf(DisplayLimitLease.KEYS::contains) ?: return false }
+        val safeValues = values.map { it?.takeIf(DisplayLimitLease::isValidValue) ?: return false }
+        if (!originals.all(DisplayLimitLease::isValidValue)) return false
+
+        return synchronized(refreshRateSessionLock) {
+            displayLimitLease.apply(
+                values = safeKeys.zip(safeValues),
+                originalValues = safeKeys.zip(originals).toMap()
+            )
+        }
+    }
+
+    override fun releaseDisplayLimits(
+        keys: Array<out String?>?,
+        originals: Array<out String?>?
+    ): Boolean {
+        if (keys == null || originals == null || keys.size != originals.size) return false
+        val safeKeys = keys.map { it?.takeIf(DisplayLimitLease.KEYS::contains) ?: return false }
+        if (!originals.all(DisplayLimitLease::isValidValue)) return false
+
+        return synchronized(refreshRateSessionLock) {
+            displayLimitLease.restore(safeKeys.zip(originals).toMap())
+        }
+    }
+
+    private fun writeDisplayLimit(key: String, value: String?): Boolean {
+        val result = if (value == null) {
+            executeDirectCommand("/system/bin/settings", "delete", "system", key)
+        } else {
+            executeDirectCommand("/system/bin/settings", "put", "system", key, value)
+        }
+        return result.success
+    }
+
     private fun releasePrivilegedDisplaySessions(): Boolean {
         // Restore persistent state first. Samsung tokens are process-scoped and still disappear
         // if their explicit release has to terminate this UserService.
+        val limitsRestored = synchronized(refreshRateSessionLock) { displayLimitLease.restore() }
         val hyperOsRestored = releaseHyperOsRefreshRateSetting()
         val samsungRestored = releaseSamsungRefreshRateTokenLimits()
-        return hyperOsRestored && samsungRestored
+        return limitsRestored && hyperOsRestored && samsungRestored
     }
 
     /**

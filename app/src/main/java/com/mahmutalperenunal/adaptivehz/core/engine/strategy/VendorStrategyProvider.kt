@@ -13,6 +13,8 @@ object VendorStrategyProvider {
         return when (DeviceVendorDetector.detect()) {
             DeviceVendor.SAMSUNG -> SamsungStrategy()
             DeviceVendor.XIAOMI -> XiaomiStrategy()
+            DeviceVendor.AOSP -> AospStrategy()
+            DeviceVendor.LENOVO -> LenovoStrategy()
             DeviceVendor.OTHER -> OtherStrategy()
         }
     }

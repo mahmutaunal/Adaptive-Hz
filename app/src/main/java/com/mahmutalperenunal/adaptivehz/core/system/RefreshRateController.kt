@@ -11,6 +11,7 @@ import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendorDetector
 import com.mahmutalperenunal.adaptivehz.core.engine.model.RefreshRateApplyResult
 import com.mahmutalperenunal.adaptivehz.core.engine.model.SettingWrite
 import com.mahmutalperenunal.adaptivehz.core.engine.model.SettingsNamespace
+import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuRefreshRateBridge
 import java.util.Locale
 
 // Centralizes vendor-specific refresh-rate writes, detection, verification, and diagnostics.
@@ -99,6 +100,7 @@ object RefreshRateController {
         genericRefreshRateHz: Int = write.intValue
     ): RefreshRateApplyResult {
         val appContext = context.applicationContext
+        if (write.limitsOnly) return applyLimitsOnly(appContext, write)
 
         val writeSucceeded = try {
             writeInt(
@@ -136,6 +138,10 @@ object RefreshRateController {
                 )
             }
         }
+
+        // On unknown phones the setting above may do nothing, so Android's own limits support it
+        // when Shizuku allows them. They are an addition and never decide about the result.
+        write.displayLimits?.let { DisplayLimitController.apply(appContext, it) }
 
         // Read the value back when possible to verify that the provider accepted it.
         val readBack = readInt(
@@ -179,6 +185,30 @@ object RefreshRateController {
         )
 
         return result
+    }
+
+    private fun applyLimitsOnly(context: Context, write: SettingWrite): RefreshRateApplyResult {
+        val limits = write.displayLimits ?: return RefreshRateApplyResult.NoOperation
+        val applied = DisplayLimitController.apply(context, limits)
+        Log.d(TAG, "applySetting limits=$limits applied=$applied")
+        return if (applied) {
+            RefreshRateApplyResult.WrittenButUnverified(requestedWrite = write)
+        } else {
+            RefreshRateApplyResult.WriteRejected(requestedWrite = write)
+        }
+    }
+
+    /**
+     * True when the stored state still matches [write]. An unreadable setting counts as changed,
+     * so such devices keep the 2.3.0 behavior of repeating the write.
+     */
+    fun isInEffect(context: Context, write: SettingWrite): Boolean {
+        val limits = write.displayLimits
+        val limitsInEffect = limits == null ||
+            (!write.limitsOnly && !DisplayLimitController.isAvailable()) ||
+            DisplayLimitController.isInEffect(context, limits)
+        if (write.limitsOnly || !limitsInEffect) return limitsInEffect
+        return readInt(context, write.namespace, write.key) == write.intValue
     }
 
     // Resolves the Xiaomi settings profile that matches the detected HyperOS version.
@@ -530,6 +560,22 @@ object RefreshRateController {
                     vendor = vendor,
                     selectedWritePath = "secure/$KEY_REFRESH_MODE",
                     selectedValue = label,
+                    displayHz = displayHz,
+                    hyperOsDetection = null,
+                    candidateSettings = emptyList()
+                )
+            }
+
+            DeviceVendor.AOSP, DeviceVendor.LENOVO -> {
+                val values = listOf(KEY_MIN_REFRESH_RATE, KEY_PEAK_REFRESH_RATE).map { key ->
+                    runCatching { Settings.System.getString(appContext.contentResolver, key) }
+                        .getOrNull() ?: ShizukuRefreshRateBridge.read(key) ?: "-"
+                }
+
+                Status(
+                    vendor = vendor,
+                    selectedWritePath = "system/$KEY_MIN_REFRESH_RATE, $KEY_PEAK_REFRESH_RATE",
+                    selectedValue = values.joinToString(" / "),
                     displayHz = displayHz,
                     hyperOsDetection = null,
                     candidateSettings = emptyList()

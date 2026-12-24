@@ -452,7 +452,7 @@ class ShizukuInputManager(
         // Increment only when the UserService/AIDL protocol or its lifecycle contract changes.
         // Fixed versions above 4 supersede the short-lived APK-derived versions without forcing
         // another process replacement on every future app update.
-        private const val USER_SERVICE_PROTOCOL_VERSION = 7
+        private const val USER_SERVICE_PROTOCOL_VERSION = 8
 
         private const val STATUS_CHECK_THROTTLE_MS = 2_000L
         private const val BIND_RETRY_COOLDOWN_MS = 10_000L

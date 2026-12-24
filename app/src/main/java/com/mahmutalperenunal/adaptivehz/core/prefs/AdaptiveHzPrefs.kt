@@ -8,6 +8,7 @@ import androidx.core.content.edit
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AdaptiveHzMode
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AppRefreshProfileMode
 import com.mahmutalperenunal.adaptivehz.core.support.SupportPromptPolicy
+import org.json.JSONObject
 
 /**
  * Centralized preferences access for lightweight app state.
@@ -54,6 +55,7 @@ object AdaptiveHzPrefs {
     private const val LEGACY_KEY_APP_ADAPTIVE_LOW_RATE_PREFIX = "app_adaptive_low_rate_"
     private const val LEGACY_KEY_APP_ADAPTIVE_HIGH_RATE_PREFIX = "app_adaptive_high_rate_"
     private const val LEGACY_KEY_APP_CUSTOM_ADAPTIVE_PREFIX = "app_custom_adaptive_"
+    private const val KEY_DISPLAY_LIMIT_ORIGINALS = "display_limit_originals"
     private const val KEY_CUSTOM_SETTINGS_SNAPSHOT_ACTIVE = "custom_settings_snapshot_active"
     private const val KEY_CUSTOM_SETTINGS_SNAPSHOT_MIN = "custom_settings_snapshot_min"
     private const val KEY_CUSTOM_SETTINGS_SNAPSHOT_PEAK = "custom_settings_snapshot_peak"
@@ -553,6 +555,29 @@ object AdaptiveHzPrefs {
             .remove(KEY_CUSTOM_SETTINGS_SNAPSHOT_PEAK)
             .commit()
     }
+
+    /** Display settings from before the first limit; a null value means the setting was absent. */
+    fun getDisplayLimitOriginals(context: Context): Map<String, String?>? {
+        val stored = prefs(context).getString(KEY_DISPLAY_LIMIT_ORIGINALS, null) ?: return null
+        return runCatching {
+            val json = JSONObject(stored)
+            json.keys().asSequence().associateWith { key ->
+                if (json.isNull(key)) null else json.getString(key)
+            }
+        }.getOrNull()
+    }
+
+    /** Commits the recovery record before a persistent setting is changed. */
+    fun saveDisplayLimitOriginals(context: Context, originals: Map<String, String?>): Boolean {
+        val json = JSONObject()
+        originals.forEach { (key, value) -> json.put(key, value ?: JSONObject.NULL) }
+        return prefs(context).edit()
+            .putString(KEY_DISPLAY_LIMIT_ORIGINALS, json.toString())
+            .commit()
+    }
+
+    fun clearDisplayLimitOriginals(context: Context): Boolean =
+        prefs(context).edit().remove(KEY_DISPLAY_LIMIT_ORIGINALS).commit()
 
     data class CachedRefreshRateCapabilities(
         val identity: String,

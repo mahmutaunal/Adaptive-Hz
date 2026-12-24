@@ -28,6 +28,29 @@ class FakeInputMonitorService(
         return true
     }
 
+    /** `Settings.System` as the shell sees it. */
+    val systemSettings = mutableMapOf<String, String?>()
+    val limitWrites = mutableListOf<Map<String, String?>>()
+
+    override fun readDisplayLimits(keys: Array<out String?>): Array<String?>? =
+        keys.map { systemSettings[it] }.toTypedArray()
+
+    override fun applyDisplayLimits(
+        keys: Array<out String>,
+        values: Array<out String>,
+        originals: Array<out String?>
+    ): Boolean {
+        val written = keys.zip(values).toMap()
+        systemSettings += written
+        limitWrites += written
+        return true
+    }
+
+    override fun releaseDisplayLimits(keys: Array<out String>, originals: Array<out String?>): Boolean {
+        systemSettings += keys.zip(originals)
+        return true
+    }
+
     override fun inspectSamsungRefreshRateTokenApi(): String = ""
     override fun applySamsungRefreshRateTokenLimits(minimum: Int, maximum: Int): Boolean = false
     override fun releaseSamsungRefreshRateTokenLimits(): Boolean = true

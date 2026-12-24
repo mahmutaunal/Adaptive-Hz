@@ -14,8 +14,28 @@ data class SettingWrite(
     val intValue: Int,
 
     // Human-readable representation used in logs and diagnostics.
-    val label: String = "${namespace.name.lowercase()}/$key=$intValue"
+    val label: String = "${namespace.name.lowercase()}/$key=$intValue",
+
+    // Android's own refresh-rate limits, applied through Shizuku in addition to the setting.
+    val displayLimits: DisplayLimits? = null,
+
+    // True when [displayLimits] are the whole operation and [key] is only informational.
+    val limitsOnly: Boolean = false
 )
+
+/** What a strategy wants from Android's own minimum and peak refresh-rate settings. */
+sealed interface DisplayLimits {
+    data class Hold(
+        /** Null leaves the panel free to go lower than [peakHz]. */
+        val minHz: Int?,
+        val peakHz: Int,
+        /** Lenovo reads its stock mode from a key of its own, which has to agree. */
+        val includeLenovoKey: Boolean = false
+    ) : DisplayLimits
+
+    /** Puts back the values from before the first [Hold]. */
+    data object Release : DisplayLimits
+}
 
 // Represents the possible outcomes of a refresh-rate settings operation.
 sealed interface RefreshRateApplyResult {

@@ -147,6 +147,41 @@ object ShizukuRefreshRateBridge {
         }
     }
 
+    /** Current values by key, or null when they could not be read. */
+    fun readDisplayLimits(keys: List<String>): Map<String, String?>? {
+        val remote = service?.takeIf { it.asBinder().isBinderAlive } ?: return null
+        return runCatching { remote.readDisplayLimits(keys.toTypedArray()) }
+            .onFailure { Log.w(TAG, "Unable to read display limits", it) }
+            .getOrNull()
+            ?.takeIf { it.size == keys.size }
+            ?.let { values -> keys.zip(values).toMap() }
+    }
+
+    fun applyDisplayLimits(
+        values: List<Pair<String, String>>,
+        originals: Map<String, String?>
+    ): Boolean {
+        val remote = service?.takeIf { it.asBinder().isBinderAlive } ?: return false
+        return runCatching {
+            remote.applyDisplayLimits(
+                values.map { it.first }.toTypedArray(),
+                values.map { it.second }.toTypedArray(),
+                values.map { originals[it.first] }.toTypedArray()
+            )
+        }.onFailure { Log.w(TAG, "Unable to apply display limits", it) }.getOrDefault(false)
+    }
+
+    fun restoreDisplayLimits(originals: Map<String, String?>): Boolean {
+        val remote = service?.takeIf { it.asBinder().isBinderAlive } ?: return false
+        val entries = originals.toList()
+        return runCatching {
+            remote.releaseDisplayLimits(
+                entries.map { it.first }.toTypedArray(),
+                entries.map { it.second }.toTypedArray()
+            )
+        }.onFailure { Log.w(TAG, "Unable to restore display limits", it) }.getOrDefault(false)
+    }
+
 }
 
 private object HyperOsRefreshRateSettingKeys {

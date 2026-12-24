@@ -704,11 +704,7 @@ class AdaptiveHzEngine(
         if (!appliedStateTracker.isApplied(target)) return false
         if (customReleasePending) return false
         if (customRateInEffect) return true
-        return RefreshRateController.readInt(
-            context = appContext,
-            namespace = write.namespace,
-            key = write.key
-        ) == write.intValue
+        return RefreshRateController.isInEffect(appContext, write)
     }
 
     /** Resets the idle timer that drops the device back to LOW. */
