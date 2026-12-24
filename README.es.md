@@ -83,7 +83,8 @@ Necesitas Android 12 o posterior y una pantalla con al menos dos frecuencias de 
 | Samsung One UI | ✅ Funciona | ✅ Probado en el Galaxy S24 | Opcional, necesario para las frecuencias personalizadas |
 | Xiaomi HyperOS 1 y 3 | ✅ Funciona | 🧪 Solo HyperOS 3, no en todos los teléfonos | Opcional, necesario para las frecuencias personalizadas |
 | Xiaomi HyperOS 2 y MIUI | ⚠️ Depende de la versión | — | Opcional |
-| ROM basadas en LineageOS, Pixel, Nothing OS | 🧪 Nuevo, faltan pruebas | 🧪 Nuevo, faltan pruebas | **Necesario** |
+| Nothing OS | ✅ Probado en el Phone (3a) | 🧪 Nuevo, faltan pruebas | **Necesario** |
+| ROM basadas en LineageOS, Pixel | 🧪 Nuevo, faltan pruebas | 🧪 Nuevo, faltan pruebas | **Necesario** |
 | Lenovo ZUI | 🧪 Nuevo, faltan pruebas | 🧪 Nuevo, faltan pruebas | **Necesario** |
 | Otras marcas | ⚠️ Sin garantía | — | Recomendado |
 
@@ -144,7 +145,7 @@ El historial completo está en el [registro de cambios](CHANGELOG.md) (en inglé
 
 Adaptive Hz lo desarrolla una sola persona que solo puede probarlo en teléfonos Samsung. Por eso, gran parte de la compatibilidad depende de quienes lo prueban y cuentan el resultado. No hace falta programar para ayudar.
 
-- **Pruébalo.** Usa la aplicación un día y [comparte el resultado](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/show-and-tell). «Todo funciona» también sirve. Lo que más falta hace son pruebas en LineageOS, Pixel, Nothing, Lenovo y HyperOS 2.
+- **Pruébalo.** Usa la aplicación un día y [comparte el resultado](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/show-and-tell). «Todo funciona» también sirve. Lo que más falta hace son pruebas en LineageOS, Pixel, Lenovo y HyperOS 2.
 - **Avisa de un error.** [Abre una incidencia](https://github.com/mahmutaunal/Adaptive-Hz/issues/new/choose) y añade el texto de **Ajustes → Diagnósticos → Copiar informe**, o usa **Ajustes → Escribir al desarrollador** para enviar un correo ya preparado.
 - **Propón algo.** Publícalo en [Ideas](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/ideas).
 - **Traduce.** Mejora un idioma o añade otro. Los textos de la aplicación están en un solo [archivo](app/src/main/res/values/strings.xml).

@@ -87,7 +87,8 @@ You need Android 12 or newer and a screen with at least two refresh rates.
 | Samsung One UI | ✅ Working | ✅ Tested on the Galaxy S24 | Optional, needed for custom rates |
 | Xiaomi HyperOS 1 and 3 | ✅ Working | 🧪 HyperOS 3 only, not on every phone | Optional, needed for custom rates |
 | Xiaomi HyperOS 2 and MIUI | ⚠️ Depends on the build | — | Optional |
-| LineageOS-based ROMs, Pixel, Nothing OS | 🧪 New, needs testers | 🧪 New, needs testers | **Required** |
+| Nothing OS | ✅ Tested on the Phone (3a) | 🧪 New, needs testers | **Required** |
+| LineageOS-based ROMs, Pixel | 🧪 New, needs testers | 🧪 New, needs testers | **Required** |
 | Lenovo ZUI | 🧪 New, needs testers | 🧪 New, needs testers | **Required** |
 | Other brands | ⚠️ Best effort | — | Recommended |
 
@@ -148,7 +149,7 @@ The [changelog](CHANGELOG.md) has the full history.
 
 Adaptive Hz is built by one developer who can test only on Samsung phones, so most device support comes from people who test it and report back. You don't have to write code to help.
 
-- **Test it.** Use the app for a day, then [share your result](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/show-and-tell). "Everything works" is useful too. LineageOS, Pixel, Nothing, Lenovo and HyperOS 2 are needed most.
+- **Test it.** Use the app for a day, then [share your result](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/show-and-tell). "Everything works" is useful too. LineageOS, Pixel, Lenovo and HyperOS 2 are needed most.
 - **Report a bug.** [Open an issue](https://github.com/mahmutaunal/Adaptive-Hz/issues/new/choose) and add the text from **Settings → Diagnostics → Copy report**, or use **Settings → Write to the developer** for a ready email.
 - **Suggest something.** Post it in [Ideas](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/ideas).
 - **Translate.** Improve a language or add a new one. The app texts are in one [strings file](app/src/main/res/values/strings.xml).

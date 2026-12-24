@@ -83,7 +83,8 @@ Você precisa do Android 12 ou mais recente e de uma tela com pelo menos duas ta
 | Samsung One UI | ✅ Funciona | ✅ Testado no Galaxy S24 | Opcional, necessário para taxas personalizadas |
 | Xiaomi HyperOS 1 e 3 | ✅ Funciona | 🧪 Só no HyperOS 3, não em todos os celulares | Opcional, necessário para taxas personalizadas |
 | Xiaomi HyperOS 2 e MIUI | ⚠️ Depende da versão | — | Opcional |
-| ROMs baseadas no LineageOS, Pixel, Nothing OS | 🧪 Novo, faltam testes | 🧪 Novo, faltam testes | **Necessário** |
+| Nothing OS | ✅ Testado no Phone (3a) | 🧪 Novo, faltam testes | **Necessário** |
+| ROMs baseadas no LineageOS, Pixel | 🧪 Novo, faltam testes | 🧪 Novo, faltam testes | **Necessário** |
 | Lenovo ZUI | 🧪 Novo, faltam testes | 🧪 Novo, faltam testes | **Necessário** |
 | Outras marcas | ⚠️ Sem garantia | — | Recomendado |
 
@@ -144,7 +145,7 @@ O histórico completo está no [registro de alterações](CHANGELOG.md) (em ingl
 
 O Adaptive Hz é feito por uma única pessoa, que só pode testá-lo em celulares Samsung. Por isso, grande parte da compatibilidade depende de quem testa e conta o resultado. Você não precisa programar para ajudar.
 
-- **Teste.** Use o app por um dia e [compartilhe o resultado](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/show-and-tell). "Tudo funciona" também ajuda. O que mais falta são testes em LineageOS, Pixel, Nothing, Lenovo e HyperOS 2.
+- **Teste.** Use o app por um dia e [compartilhe o resultado](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/show-and-tell). "Tudo funciona" também ajuda. O que mais falta são testes em LineageOS, Pixel, Lenovo e HyperOS 2.
 - **Relate um erro.** [Abra uma issue](https://github.com/mahmutaunal/Adaptive-Hz/issues/new/choose) e inclua o texto de **Configurações → Diagnóstico → Copiar relatório**, ou use **Configurações → Escrever para o desenvolvedor** para enviar um e-mail pronto.
 - **Sugira algo.** Publique em [Ideas](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/ideas).
 - **Traduza.** Melhore um idioma ou adicione outro. Os textos do app ficam em um único [arquivo](app/src/main/res/values/strings.xml).

@@ -83,7 +83,8 @@ Android 12 veya üstü ve en az iki yenileme hızı olan bir ekran gerekir.
 | Samsung One UI | ✅ Çalışıyor | ✅ Galaxy S24'te test edildi | İsteğe bağlı, özel hızlar için gerekli |
 | Xiaomi HyperOS 1 ve 3 | ✅ Çalışıyor | 🧪 Yalnızca HyperOS 3, her telefonda değil | İsteğe bağlı, özel hızlar için gerekli |
 | Xiaomi HyperOS 2 ve MIUI | ⚠️ Yazılım sürümüne bağlı | — | İsteğe bağlı |
-| LineageOS tabanlı ROM'lar, Pixel, Nothing OS | 🧪 Yeni, test edecek kişi aranıyor | 🧪 Yeni, test edecek kişi aranıyor | **Gerekli** |
+| Nothing OS | ✅ Phone (3a)'da test edildi | 🧪 Yeni, test edecek kişi aranıyor | **Gerekli** |
+| LineageOS tabanlı ROM'lar, Pixel | 🧪 Yeni, test edecek kişi aranıyor | 🧪 Yeni, test edecek kişi aranıyor | **Gerekli** |
 | Lenovo ZUI | 🧪 Yeni, test edecek kişi aranıyor | 🧪 Yeni, test edecek kişi aranıyor | **Gerekli** |
 | Diğer markalar | ⚠️ Çalışması garanti değil | — | Önerilir |
 
@@ -144,7 +145,7 @@ Tüm geçmiş [değişiklik günlüğünde](CHANGELOG.md) (İngilizce).
 
 Adaptive Hz'i yalnızca Samsung telefonlarda test edebilen tek bir geliştirici yapıyor. Bu yüzden cihaz desteğinin çoğu, uygulamayı deneyip sonucunu yazan kişilerden geliyor. Yardım etmek için kod yazmanız gerekmez.
 
-- **Test edin.** Uygulamayı bir gün kullanıp [sonucunuzu paylaşın](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/show-and-tell). "Her şey çalışıyor" demek de işe yarar. En çok LineageOS, Pixel, Nothing, Lenovo ve HyperOS 2 sonuçlarına ihtiyaç var.
+- **Test edin.** Uygulamayı bir gün kullanıp [sonucunuzu paylaşın](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/show-and-tell). "Her şey çalışıyor" demek de işe yarar. En çok LineageOS, Pixel, Lenovo ve HyperOS 2 sonuçlarına ihtiyaç var.
 - **Hata bildirin.** [Kayıt açın](https://github.com/mahmutaunal/Adaptive-Hz/issues/new/choose) ve **Ayarlar → Tanılama → Raporu kopyala** ile aldığınız metni ekleyin ya da hazır bir e-posta için **Ayarlar → Geliştiriciye yazın** bölümünü kullanın.
 - **Öneride bulunun.** [Fikirler](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/ideas) bölümüne yazın.
 - **Çevirin.** Bir dili iyileştirin veya yenisini ekleyin. Uygulamadaki metinler tek bir [dosyada](app/src/main/res/values/strings.xml).

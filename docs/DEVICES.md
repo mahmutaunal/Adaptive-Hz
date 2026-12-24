@@ -16,7 +16,8 @@ A phone counts as **tested** only when someone used the app on it. Everything el
 | HyperOS 3, custom rates | `user_refresh_rate` or `miui_refresh_rate`, whichever really changes the screen | 🧪 Does not work on every phone |
 | MIUI and unknown Xiaomi builds | `miui_refresh_rate` | ⚠️ Best effort |
 | LineageOS-based ROMs, on any brand | `peak_refresh_rate` and `min_refresh_rate` | 🧪 Not tested on a real device yet |
-| Pixel and Nothing OS | `peak_refresh_rate` and `min_refresh_rate` | 🧪 Not tested on a real device yet |
+| Nothing OS | `peak_refresh_rate` and `min_refresh_rate` | ✅ Reported working on the Phone (3a). Custom rates are not tested there yet. |
+| Pixel | `peak_refresh_rate` and `min_refresh_rate` | 🧪 Not tested on a real device yet |
 | Lenovo ZUI / ZUXOS | `key_all_rates`, `peak_refresh_rate` and `min_refresh_rate` | 🧪 A TB376FC owner confirmed these settings by hand. The app itself is not tested there yet. |
 | Other brands | `refresh_rate_mode`, plus `peak_refresh_rate` and `min_refresh_rate` with Shizuku | ⚠️ Best effort. Without Shizuku it usually has no effect. |
 
@@ -29,6 +30,7 @@ A phone counts as **tested** only when someone used the app on it. Everything el
 | Redmi Note 14 Pro 5G | HyperOS 3 | All modes work (community report) |
 | Poco X8 Pro Max | HyperOS 3.0.303 | All modes work. Custom 30 and 90 Hz did not work with 2.4.0 beta (community report) |
 | Poco F3 | HyperOS 1 | All modes work (community report) |
+| Nothing Phone (3a) | Android 17, Nothing OS | Adaptive, Minimum and Maximum work with 2.5.0 beta. Off is not confirmed yet (community report) |
 
 ## Known limits
 
