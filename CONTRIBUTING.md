@@ -44,7 +44,8 @@ Avoid unrelated formatting or dependency churn in the same pull request.
 - Follow existing Kotlin and Jetpack Compose conventions.
 - Prefer small, testable functions and explicit state transitions.
 - Preserve user control: privileged actions must remain deliberate and visible.
-- Do not add analytics, advertising, telemetry, or network access without prior discussion and matching privacy documentation.
+- Send usage events only through `UsageReporter`, never with package names, Accessibility data, or touches, and list every new event in `PRIVACY.md`. Do not add advertising or other network access without prior discussion.
+- You do not need a Firebase project. Without `app/google-services.json` the app builds and works normally and sends no reports.
 - Do not log user-entered text, Accessibility node contents, command secrets, or unnecessary device identifiers.
 - Keep root commands narrowly scoped, argument-safe, time-bounded, and failure-tolerant.
 - Treat package names, app usage, and Accessibility metadata as sensitive local context.
@@ -83,4 +84,11 @@ A good pull request:
 - updates documentation and translations when needed;
 - contains no generated binaries or sensitive information.
 
-By contributing, you agree that your contribution is licensed under the repository's MIT License.
+## License of contributions
+
+Adaptive Hz uses the [PolyForm Noncommercial License 1.0.0](LICENSE). By contributing, you confirm that you may share your work, and you agree that:
+
+- your contribution is published under the project's license;
+- the project owner may also use, change and publish it under other terms, including commercial ones.
+
+You keep the copyright to your work.
