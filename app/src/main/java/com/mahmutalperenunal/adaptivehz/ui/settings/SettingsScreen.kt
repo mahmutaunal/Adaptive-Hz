@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PrivacyTip
@@ -67,6 +68,7 @@ import com.mahmutalperenunal.adaptivehz.core.engine.AdaptiveHzRuntimeState
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendor
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendorDetector
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
+import com.mahmutalperenunal.adaptivehz.core.telemetry.UsageReporter
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs.getInteractionDropDelayMs
 import com.mahmutalperenunal.adaptivehz.core.prefs.AppLanguage
 import com.mahmutalperenunal.adaptivehz.core.prefs.AppThemeMode
@@ -86,7 +88,6 @@ import com.mahmutalperenunal.adaptivehz.ui.settings.components.SettingsRow
 import com.mahmutalperenunal.adaptivehz.ui.settings.components.SettingsSliderRow
 import com.mahmutalperenunal.adaptivehz.ui.settings.components.SettingsSwitchRow
 import com.mahmutalperenunal.adaptivehz.ui.settings.components.UpdateCheckUiState
-import com.mahmutalperenunal.adaptivehz.ui.settings.components.composeEmail
 import com.mahmutalperenunal.adaptivehz.ui.settings.components.formatDropDelay
 import com.mahmutalperenunal.adaptivehz.ui.settings.components.openPlayStoreApp
 import com.mahmutalperenunal.adaptivehz.ui.settings.components.openUrl
@@ -116,6 +117,7 @@ fun SettingsScreen(
     onRequestNotificationPermission: () -> Unit,
     onOpenDiagnostics: () -> Unit,
     onOpenEventInspector: () -> Unit,
+    onOpenSupport: () -> Unit,
     themeMode: AppThemeMode,
     onThemeModeChanged: (AppThemeMode) -> Unit,
     appLanguage: AppLanguage,
@@ -124,7 +126,6 @@ fun SettingsScreen(
     appName: String? = null,
     appTagline: String? = null,
     developerName: String? = null,
-    developerEmail: String? = null,
     websiteUrl: String? = null,
     githubRepoUrl: String = "https://github.com/mahmutaunal/Adaptive-Hz",
     githubIssuesUrl: String = "https://github.com/mahmutaunal/Adaptive-Hz/issues",
@@ -136,10 +137,8 @@ fun SettingsScreen(
     val appNameText = appName ?: stringResource(R.string.settings_app_name)
     val appTaglineText = appTagline ?: stringResource(R.string.settings_app_tagline)
     val developerNameText = developerName ?: stringResource(R.string.settings_developer_name)
-    val developerEmailText = developerEmail ?: stringResource(R.string.settings_developer_email)
     val websiteUrlText = websiteUrl ?: stringResource(R.string.settings_website_url)
 
-    val emailSubject = stringResource(R.string.settings_email_subject, appNameText)
     val shareTitle = stringResource(R.string.settings_share_title, appNameText)
     val shareBody = stringResource(R.string.settings_share_text, appNameText, githubRepoUrl)
 
@@ -150,6 +149,10 @@ fun SettingsScreen(
     val coroutineScope = rememberCoroutineScope()
     var automaticUpdateChecks by remember {
         mutableStateOf(AdaptiveHzPrefs.isAutomaticUpdateCheckEnabled(appContext))
+    }
+    val usageReportingAvailable = remember { UsageReporter.isAvailable(appContext) }
+    var usageReporting by remember {
+        mutableStateOf(AdaptiveHzPrefs.isUsageReportingEnabled(appContext))
     }
     var updateCheckState by remember { mutableStateOf(UpdateCheckUiState.Idle) }
     var availableRelease by remember { mutableStateOf<StableRelease?>(null) }
@@ -441,6 +444,29 @@ fun SettingsScreen(
                 onClick = { languageDialogOpen.value = true }
             )
 
+            // Builds without a Firebase project send nothing, so there is nothing to turn off.
+            if (usageReportingAvailable) {
+                SectionTitle(stringResource(R.string.usage_reporting_section))
+                SettingsSwitchRow(
+                    leading = Icons.Outlined.Insights,
+                    title = stringResource(R.string.usage_reporting_title),
+                    subtitle = stringResource(R.string.usage_reporting_summary),
+                    checked = usageReporting,
+                    onCheckedChange = { enabled ->
+                        usageReporting = enabled
+                        UsageReporter.setEnabled(appContext, enabled)
+                    }
+                )
+            }
+
+            SectionTitle(stringResource(R.string.support_section))
+            SettingsRow(
+                leading = Icons.Outlined.Email,
+                title = stringResource(R.string.support_title),
+                subtitle = stringResource(R.string.support_summary),
+                onClick = onOpenSupport
+            )
+
             SectionTitle(stringResource(R.string.settings_section_debug))
             SettingsRow(
                 leading = Icons.Outlined.BugReport,
@@ -508,13 +534,6 @@ fun SettingsScreen(
             )
 
             SectionTitle(stringResource(R.string.settings_section_developer))
-            SettingsRow(
-                leading = Icons.Outlined.Email,
-                title = stringResource(R.string.settings_item_email),
-                subtitle = developerEmailText,
-                trailing = Icons.AutoMirrored.Outlined.OpenInNew,
-                onClick = { composeEmail(context, developerEmailText, subject = emailSubject) }
-            )
             SettingsRow(
                 leading = Icons.Outlined.Language,
                 title = stringResource(R.string.settings_item_website),

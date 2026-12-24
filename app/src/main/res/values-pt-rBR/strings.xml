@@ -195,7 +195,6 @@
     <string name="update_later">Mais tarde</string>
     <string name="settings_item_version">Versão</string>
     <string name="settings_item_repository">Repositório</string>
-    <string name="settings_item_email">E-mail</string>
     <string name="settings_item_website">Site</string>
 
     <string name="settings_item_report_issue">Relatar um problema</string>
@@ -249,15 +248,12 @@
     <string name="settings_value_other_apps">Outros apps &amp; página do desenvolvedor</string>
     <string name="settings_value_github_issues">Issues do GitHub</string>
     <string name="settings_value_send_github_link">Compartilhar o projeto de código aberto</string>
-    <string name="settings_value_privacy_short">Sem análises ou coleta de dados. A verificação opcional acessa o GitHub.</string>
+    <string name="settings_value_privacy_short">Relatórios de erros e estatísticas de uso, sem anúncios. Você pode desativar em Configurações.</string>
     <string name="settings_value_third_party_licenses">Licenças de terceiros</string>
 
     <!-- Settings - share -->
     <string name="settings_share_title">Compartilhar %1$s</string>
     <string name="settings_share_text">%1$s é um gerenciador de taxa de atualização de código aberto para Android, com perfis por app, Configurações rápidas e widgets.\n%2$s</string>
-
-    <!-- Settings - email -->
-    <string name="settings_email_subject">Feedback sobre %1$s</string>
 
     <!-- Settings - footer -->
     <string name="settings_footer_tip">Dica: mantenha este app preparado para uso offline — abra links apenas quando necessário.</string>
@@ -267,32 +263,11 @@
 
     <!-- Settings - dialog: Privacy -->
     <string name="settings_dialog_privacy_title">Política de Privacidade</string>
-    <string name="settings_dialog_privacy_body">
-        Pontos principais
-        • Os recursos principais funcionam offline.
-        • Nenhum dado pessoal é coletado.
-        • Nenhuma ferramenta de análise, anúncio ou rastreador é usada.
-        • Nenhuma permissão é solicitada para coleta de dados.
-
-        Detalhes
-        Este aplicativo não coleta, armazena nem compartilha informações pessoais. Ao ativar as verificações automáticas ou fazer uma verificação manual, o app envia uma solicitação HTTPS padrão à API do GitHub Releases. O GitHub pode receber metadados normais de rede, como seu endereço IP, de acordo com a própria política de privacidade. O Adaptive Hz não envia dados do aplicativo nem identificadores de conta. As atualizações nunca são baixadas ou instaladas automaticamente.
-
-        Em caso de dúvidas, entre em contato com o desenvolvedor pelo e-mail disponível em Configurações.
-    </string>
+    <string name="settings_dialog_privacy_body">Pontos principais\n• O controle da taxa de atualização funciona offline.\n• O app envia relatórios de erros e estatísticas de uso. Você pode desativar isso em Configurações quando quiser.\n• Não há anúncios, e nenhum ID de publicidade é usado.\n• O que você digita, o que está na sua tela e os apps que você usa não são enviados.\n\nRelatórios de erros e estatísticas de uso\nAs versões oficiais usam o Google Firebase, e esse recurso vem ativado. Ele mostra quantas pessoas usam o app, em quais celulares e o que dá errado. São enviados: detalhes do erro, versão do app, modelo do celular, versão do Android, idioma, telas abertas, modos e taxas escolhidos, taxas que seu celular suporta, estado do Shizuku e quantos apps receberam um perfil, mas não quais. O Google também deduz sua localização aproximada, como país e cidade, pelo endereço IP. Um ID aleatório representa esta instalação; ele não contém seu nome nem sua conta. Uma mensagem de erro escrita pelo Android pode, em casos raros, citar outro app.\n\nAo desativar, nada mais é enviado, os relatórios pendentes são apagados e o ID é redefinido.\n\nVerificação de atualizações\nAo ativar as verificações automáticas ou fazer uma verificação manual, o app envia uma solicitação HTTPS padrão à API do GitHub Releases. O GitHub pode receber metadados normais de rede, como seu endereço IP, de acordo com a própria política de privacidade. As atualizações nunca são baixadas ou instaladas automaticamente.\n\nE-mail ao desenvolvedor\nAo escolher um assunto em Escrever para o desenvolvedor, o app prepara um rascunho com dados do celular e do app. Eles só saem do celular se você enviar. Se o app falhar, os detalhes do erro também ficam no celular até que outra falha os substitua ou você desinstale o app.\n\nEm caso de dúvidas, entre em contato com o desenvolvedor pelo e-mail disponível em Configurações.</string>
 
     <!-- Settings - dialog: Notices -->
     <string name="settings_dialog_notices_title">Avisos de código aberto</string>
-    <string name="settings_dialog_notices_body">
-        Este app é de código aberto e pode incluir bibliotecas de terceiros.
-
-        Talvez seja necessário incluir:
-        • Um link para o repositório (Configurações → Repositório)
-        • A LICENSE do projeto (por exemplo, MIT/Apache-2.0)
-        • Quaisquer arquivos NOTICE exigidos pelas dependências
-
-        Dica
-        Se quiser exibir os textos completos das licenças no app, coloque-os em res/raw ou assets e renderize-os aqui.
-    </string>
+    <string name="settings_dialog_notices_body">O Adaptive Hz é de código aberto para uso não comercial.\n\nLicença: PolyForm Noncommercial 1.0.0\nhttps://polyformproject.org/licenses/noncommercial/1.0.0\nCopyright 2025–2026 Mahmut Alperen Ünal\n\nNão é permitido ganhar dinheiro com o app, o código-fonte, o nome ou o logotipo sem permissão por escrito.\n\nBibliotecas de terceiros\n• AndroidX, Jetpack Compose, Material Components e Accompanist: Apache License 2.0\n• Shizuku API: MIT License\n• Firebase Crashlytics: Apache License 2.0\n• Google Analytics for Firebase: Android SDK License\n\nO código-fonte e todos os avisos estão no GitHub (Configurações → Repositório).</string>
 
     <!-- Widgets -->
     <string name="widget_title">Adaptive Hz</string>
@@ -406,24 +381,6 @@
     <string name="diagnostics_last_write">Última gravação</string>
     <string name="diagnostics_last_write_success">Sucesso da última gravação</string>
     <string name="diagnostics_updated_at">Atualizado em</string>
-    <string name="diagnostics_report_title">Diagnóstico do Adaptive Hz</string>
-    <string name="diagnostics_report_separator">----------------------</string>
-    <string name="diagnostics_report_app_version">Versão do app: %1$s (%2$d)</string>
-    <string name="diagnostics_report_vendor">Fabricante: %1$s</string>
-    <string name="diagnostics_report_current_display">Tela atual: %1$d Hz</string>
-    <string name="diagnostics_report_setting_key">Chave da configuração: %1$s</string>
-    <string name="diagnostics_report_setting_value">Valor da configuração: %1$s</string>
-    <string name="diagnostics_report_battery_saver">Economia de bateria: %1$s</string>
-    <string name="diagnostics_report_current_mode">Modo atual: %1$s</string>
-    <string name="diagnostics_report_adb_granted">ADB concedido: %1$s</string>
-    <string name="diagnostics_report_keep_alive">Manter ativo: %1$s</string>
-    <string name="diagnostics_report_accessibility">Acessibilidade: %1$s</string>
-    <string name="diagnostics_report_last_heartbeat">Último sinal: %1$s</string>
-    <string name="diagnostics_report_foreground_package">Pacote em primeiro plano: %1$s</string>
-    <string name="diagnostics_report_last_event">Último evento: %1$s</string>
-    <string name="diagnostics_report_last_write">Última gravação: %1$s</string>
-    <string name="diagnostics_report_last_write_success">Sucesso da última gravação: %1$s</string>
-    <string name="diagnostics_report_debug_updated_at">Depuração atualizada em: %1$s</string>
 
     <string name="profile_mode_respect_app">Controlado pelo sistema</string>
     <string name="profile_mode_default_description">Use o comportamento global do Adaptive Hz.</string>
@@ -476,4 +433,54 @@
     <string name="custom_refresh_rate_inactive_not_running">%1$d Hz não está ativo porque o Shizuku não está em execução. O modo normal é usado até você iniciá-lo.</string>
     <string name="custom_refresh_rate_inactive_permission">%1$d Hz não está ativo porque falta a permissão do Shizuku. O modo normal é usado até você concedê-la.</string>
     <string name="custom_refresh_rate_inactive_rejected">Este celular não aceitou %1$d Hz, então o modo normal está em uso. Selecione a taxa novamente para tentar de novo.</string>
+
+    <!-- Support - emails to the developer -->
+    <string name="support_title">Escrever para o desenvolvedor</string>
+    <string name="support_section">Ajuda e comentários</string>
+    <string name="support_summary">E-mails prontos para erros, taxas que faltam e ideias.</string>
+    <string name="support_intro">Escolha um assunto. Seu app de e-mail abre com um rascunho pronto, e você só acrescenta algumas palavras.</string>
+    <string name="support_privacy">Nada é enviado até você tocar em Enviar no seu app de e-mail. O rascunho mostra tudo o que contém, e você pode apagar qualquer linha. O app não inclui seu nome, suas contas, seu número de telefone nem os apps que você usa.</string>
+    <string name="support_section_problem">Problema</string>
+    <string name="support_section_feedback">Comentários</string>
+    <string name="support_topic_error_title">Algo deu errado ou o app fechou</string>
+    <string name="support_topic_error_summary">Inclui os dados do celular, o estado do app e a última falha.</string>
+    <string name="support_topic_error_draft">Olá,\n\nEstou com um problema no Adaptive Hz.\n\nO que aconteceu:\n\n\nO que eu esperava:\n\n\nQuando acontece e em qual app:\n</string>
+    <string name="support_topic_rates_title">Faltam taxas ou elas estão erradas</string>
+    <string name="support_topic_rates_summary">Inclui os dados do celular e todas as taxas que a tela informa.</string>
+    <string name="support_topic_rates_draft">Olá,\n\nO Adaptive Hz não mostra corretamente as taxas de atualização do meu celular.\n\nTaxas nas configurações de tela do meu celular (por exemplo, 60, 90, 120 Hz):\n\n\nTaxas que faltam ou estão erradas no app:\n</string>
+    <string name="support_topic_switching_title">A taxa de atualização não muda</string>
+    <string name="support_topic_switching_summary">Inclui o modo escolhido, as permissões e as configurações de taxa.</string>
+    <string name="support_topic_switching_draft">Olá,\n\nA taxa de atualização do meu celular não muda como deveria.\n\nO que eu vejo:\n\n\nComo verifiquei a taxa:\n\n\nApps em que acontece (ou em todos):\n</string>
+    <string name="support_topic_setup_title">Preciso de ajuda com a configuração</string>
+    <string name="support_topic_setup_summary">Inclui os dados do celular e as etapas concluídas.</string>
+    <string name="support_topic_setup_draft">Olá,\n\nNão consegui terminar a configuração do Adaptive Hz.\n\nA etapa em que parei:\n\n\nA mensagem que aparece:\n\n\nMeu computador (Windows, Mac, Linux ou nenhum):\n</string>
+    <string name="support_topic_device_title">Como funciona no meu celular</string>
+    <string name="support_topic_device_summary">Bons resultados também ajudam. Inclui os dados do celular e da tela.</string>
+    <string name="support_topic_device_draft">Olá,\n\nTestei o Adaptive Hz no meu celular. Meus resultados (sim ou não):\n\nAdaptativo funciona:\nMínimo funciona:\nMáximo funciona:\nAo desativar, o controle volta para o celular:\nTaxas personalizadas funcionam:\n\nObservações:\n</string>
+    <string name="support_topic_idea_title">Tenho uma ideia</string>
+    <string name="support_topic_idea_summary">Inclui apenas a versão do app, o modelo do celular e o idioma.</string>
+    <string name="support_topic_idea_draft">Olá,\n\nMinha ideia para o Adaptive Hz:\n\n\nPara que serviria:\n</string>
+    <string name="support_topic_translation_title">Um texto está mal traduzido</string>
+    <string name="support_topic_translation_summary">Inclui apenas a versão do app, o modelo do celular e o idioma.</string>
+    <string name="support_topic_translation_draft">Olá,\n\nEncontrei um texto errado no Adaptive Hz.\n\nO texto errado:\n\n\nOnde eu vi:\n\n\nUm texto melhor:\n</string>
+    <string name="support_topic_other_title">Outro assunto</string>
+    <string name="support_topic_other_summary">Inclui apenas a versão do app, o modelo do celular e o idioma.</string>
+    <string name="support_topic_other_draft">Olá,\n\n</string>
+    <string name="support_report_note">O app incluiu as linhas abaixo para ajudar a encontrar a causa. Você pode apagar o que não quiser enviar.</string>
+    <string name="support_send_report">Enviar ao desenvolvedor</string>
+    <string name="support_report_rates">Falta uma taxa ou ela está errada? Avise</string>
+    <string name="support_setup_help">Precisa de ajuda com a configuração?</string>
+    <string name="support_no_email_title">Nenhum app de e-mail encontrado</string>
+    <string name="support_no_email_message">Copie o rascunho e envie para %1$s de outro app ou aparelho.</string>
+    <string name="support_copy_draft">Copiar rascunho</string>
+    <string name="support_draft_copied">Rascunho copiado</string>
+    <string name="crash_report_title">O Adaptive Hz fechou inesperadamente</string>
+    <string name="crash_report_message">Da última vez, o app parou por causa de um erro. Você pode enviar os detalhes ao desenvolvedor por e-mail. Você vê tudo antes de enviar.</string>
+    <string name="crash_report_send">Preparar e-mail</string>
+    <string name="crash_report_dismiss">Agora não</string>
+
+    <!-- Settings - crash reports and usage statistics -->
+    <string name="usage_reporting_section">Privacidade</string>
+    <string name="usage_reporting_title">Relatórios de erros e estatísticas de uso</string>
+    <string name="usage_reporting_summary">Ajuda a corrigir erros e a ver quais celulares precisam de melhorias. Sem anúncios e sem ID de publicidade. Os apps que você usa e o que você digita não são enviados.</string>
 </resources>

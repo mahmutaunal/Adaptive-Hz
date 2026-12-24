@@ -2,7 +2,7 @@
 # Adaptive Hz - R8 / ProGuard configuration
 # =============================================================================
 # Goal:
-# - Keep release builds optimized and obfuscated.
+# - Keep release builds optimized. Libraries are obfuscated; our own names stay readable.
 # - Preserve only runtime-critical entry points used by Android, Shizuku, Binder,
 #   and AIDL.
 # - Avoid broad project-wide keep rules that would reduce R8 effectiveness.
@@ -38,6 +38,11 @@
 -keepattributes *Annotation*
 -keepattributes InnerClasses,EnclosingMethod
 -keepattributes Signature
+
+# Crash reports reach the developer through Firebase, but also as text in an email, where nothing
+# can restore shortened names. Keep our own names and the line numbers; the source is public.
+-keepattributes SourceFile,LineNumberTable
+-keepnames class com.mahmutalperenunal.adaptivehz.** { *; }
 
 
 # =============================================================================

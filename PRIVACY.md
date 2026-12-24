@@ -4,14 +4,16 @@
 **Project:** Adaptive Hz  
 **Package name:** `com.mahmutalperenunal.adaptivehz`
 
-Adaptive Hz is an open-source Android utility that adjusts supported display refresh-rate settings in response to device interaction. The application is designed to operate locally on the user's device.
+Adaptive Hz is an open-source Android utility that adjusts supported display refresh-rate settings in response to device interaction. Refresh-rate control runs entirely on the user's device. Crash reports and usage statistics are sent to the developer through Google Firebase unless the user turns them off.
 
 ## Summary
 
-- Adaptive Hz does not contain advertising or analytics SDKs.
-- Refresh-rate control works offline. The app requests Android's `INTERNET` permission for one purpose: checking GitHub for a new stable release, either automatically if you turn that on or when you tap the check yourself. Automatic checks are off by default.
+- Official releases send crash reports and usage statistics through Google Firebase. This is on by default and can be turned off at any time in **Settings → Privacy**.
+- There are no ads. The advertising ID is not collected, and the permission to read it is removed from the app.
+- Typed text, screen content, touches, and the names of installed or used apps are not part of these reports.
+- Refresh-rate control works offline. The internet connection is used for crash reports and usage statistics, and for checking GitHub for a new stable release. Automatic update checks are off by default.
 - The application does not create an account or operate a project-controlled backend service.
-- App configuration and limited diagnostic state are stored locally on the device.
+- App configuration and diagnostic state are stored locally on the device.
 - Some optional Android privileges expose sensitive device context; they are used to provide the requested refresh-rate behavior and related configuration screens.
 
 ## Data processed on the device
@@ -44,11 +46,53 @@ On rooted devices, the user may choose an optional root-assisted path to grant `
 
 If the user turns on automatic update checks, the app sends an HTTPS request to the GitHub Releases API at most once every 24 hours. A manual check in Settings sends the same request. The request contains the installed app version and no app data, device identifier, or account. GitHub receives normal network metadata, such as the IP address, under its own privacy policy. Updates are never downloaded or installed automatically.
 
+### Crash reports and usage statistics
+
+Official releases contain Firebase Crashlytics and Google Analytics for Firebase, services of Google. They are on by default. They show how many people use the app, on which phones, in which countries, which features are used, and what goes wrong.
+
+Sent with a crash: the technical error message with the state of the app's threads, time, app version, phone model, Android version, free memory and storage, screen orientation, whether the phone is rooted, and the kind of phone software the app detected. An error message written by Android can in rare cases name another app.
+
+Sent as usage statistics:
+
+- first start, app updates, sessions, and which screen of Adaptive Hz is opened;
+- phone model, Android version, language, and app version;
+- approximate location, such as country, region, and city, which Google derives from the IP address;
+- selected mode, selected custom rates, how many apps received a profile and which mode it uses, but not which apps they are;
+- that the setup was finished, and which topic was chosen under Write to the developer, but not what was written;
+- once a day while the service runs: mode, kind of phone software, Shizuku state, supported rates, whether custom rates are available and used, rates the phone refused, and whether Stability Mode is on.
+
+Both services use random IDs that stand for the installation. They contain no name, account, phone number, or serial number. The app does not use the data for advertising and does not allow Google to use it for personalized ads.
+
+When the user turns off **Settings → Privacy → Crash reports and usage statistics**, nothing more is sent, unsent crash reports are deleted, and the analytics ID is reset. Refresh-rate control works the same either way. Data that was already sent stays with Google for the retention period of the service. Google processes it as described in [Privacy and Security in Firebase](https://firebase.google.com/support/privacy).
+
+Anyone who builds the app from the source code gets a version without a Firebase project. It sends neither crash reports nor usage statistics, and the setting is not shown.
+
 ### Settings and diagnostics
 
 Adaptive Hz stores local preferences such as selected refresh mode, per-app profiles, feature toggles, timing values, setup state, the last known service health state, and the number and last date of local usage sessions, used to decide when to show a support prompt. The latest engine activity shown on the diagnostics screen is kept in memory only.
 
-The diagnostics report is created on the device and copied to the clipboard only when the user taps the copy button. It includes the device model, Android and HyperOS version, supported and selected refresh rates, Shizuku state, related setting values, and the package name of the app in the foreground. Review it before sharing it.
+The diagnostics report is created on the device and copied to the clipboard only when the user taps the copy button. It contains the details listed in the next section. Review it before sharing it.
+
+### Email to the developer
+
+When the user chooses a topic under **Settings → Write to the developer**, taps a report button, or accepts the offer after a crash, the app opens the user's email app with a draft. The app does not send it. Nothing leaves the device unless the user sends the email, and every line can be read and deleted before that.
+
+Depending on the topic, the draft contains:
+
+- app version, app and phone language, phone model, and the time the draft was created;
+- brand, device and build name, Android version, security patch, and One UI, HyperOS or ROM version;
+- every display mode the phone reports, battery saver, and thermal status;
+- system settings whose names concern the refresh rate, with their values;
+- which permissions and options are on, the Shizuku state and version, and whether the app was installed from Google Play or a file;
+- selected mode and rates, the last engine action, and the type of the last Accessibility event, without the app it came from;
+- the times and reasons of the last five stops of Adaptive Hz, as recorded by Android;
+- the last crash of Adaptive Hz, if there was one.
+
+The app does not add the user's name, accounts, phone number, device serial numbers, or the list of installed or used apps. A technical error message written by Android can in rare cases name another app; it is visible in the draft. A sent email shows the developer the sender's address, like any other email, and is used only to answer and to fix the problem.
+
+### Crash details
+
+If Adaptive Hz crashes, the technical error message is saved in the app's private storage. If crash reports are turned off or not available, the app asks once, the next time it opens, whether to prepare an email. The file stays on the device until a newer crash replaces it, or the app's storage is cleared or the app is uninstalled.
 
 Android log output may contain technical state such as event types, setting-write results, or package names. Users should review and redact logs before sharing them publicly.
 
@@ -56,7 +100,7 @@ Android log output may contain technical state such as event types, setting-writ
 
 Adaptive Hz may request or direct the user to grant:
 
-- **Internet:** contacts the GitHub Releases API for the optional update check.
+- **Internet:** sends crash reports and usage statistics, and contacts the GitHub Releases API for the optional update check.
 - **Accessibility Service:** detects interaction-related events used by the adaptive engine.
 - **Write Secure Settings:** changes supported system refresh-rate settings; normally granted using ADB, with an optional root-assisted path.
 - **Usage Access:** reads recent usage metadata for app-aware controls.
@@ -71,26 +115,29 @@ See `docs/PERMISSIONS.md` for a technical explanation of each privilege.
 
 ## Storage, backup, and retention
 
-Application preferences remain in the app's private storage until changed, cleared, or the app is uninstalled. The manifest disables Android application backup (`android:allowBackup="false"`). The application does not intentionally upload its preferences to a project-controlled service.
+Application preferences remain in the app's private storage until changed, cleared, or the app is uninstalled. The manifest disables Android application backup (`android:allowBackup="false"`). Apart from the values listed under crash reports and usage statistics, preferences are not uploaded.
 
 In-memory diagnostic events are limited to the current process lifetime. Android system logs are controlled by the operating system and development/debugging tools rather than by a project server.
 
 ## Data sharing
 
-Adaptive Hz does not intentionally sell, rent, or share user data. It does not include a project-operated analytics, advertising, or cloud synchronization service.
+Adaptive Hz does not sell or rent user data and contains no advertising. Crash reports and usage statistics are processed by Google on behalf of the project, as described above. There is no cloud synchronization.
 
 Optional integrations are separate components:
 
 - Android and the device manufacturer provide system settings, Accessibility, Usage Access, notifications, and package-management services.
 - Shizuku is a separately installed third-party project with its own behavior and policies.
 - Root-management software is separately installed and controls root authorization.
+- Google Firebase receives crash reports and usage statistics while they are turned on.
 - GitHub answers the optional update check.
+- The email app chosen by the user sends an email to the developer only if the user sends it.
 - Opening GitHub or Google Play links leaves the app and is subject to those services' policies.
 
 ## User choices and controls
 
 Users can:
 
+- turn off crash reports and usage statistics in Settings;
 - leave automatic update checks off, or turn them off in Settings;
 - disable the Adaptive Hz Accessibility service in Android Settings;
 - revoke Usage Access;
@@ -108,11 +155,11 @@ adb shell pm revoke com.mahmutalperenunal.adaptivehz android.permission.WRITE_SE
 
 ## Children
 
-Adaptive Hz is a device utility and is not directed to children. The project does not knowingly collect personal information from children through a project-controlled service.
+Adaptive Hz is a device utility and is not directed to children. The project does not knowingly collect personal information from children.
 
 ## Security
 
-Adaptive Hz minimizes network exposure by operating locally and limiting network access to the optional update check. However, elevated permissions can affect device behavior. Install releases only from sources you trust, review source changes, and grant only features you intend to use.
+Adaptive Hz limits network access to crash reports, usage statistics, and the optional update check. However, elevated permissions can affect device behavior. Install releases only from sources you trust, review source changes, and grant only features you intend to use.
 
 Security reports should follow `SECURITY.md` and should not be submitted as public issues.
 
@@ -122,4 +169,4 @@ This policy may change when features, permissions, dependencies, or distribution
 
 ## Contact
 
-For privacy questions, use the repository's GitHub Discussions or issue tracker. Do not post sensitive logs or personal information publicly. For suspected vulnerabilities, use GitHub private vulnerability reporting as described in `SECURITY.md`.
+For privacy questions, write to contact@alpwarestudio.com or use the repository's GitHub Discussions or issue tracker. Do not post sensitive logs or personal information publicly. For suspected vulnerabilities, use GitHub private vulnerability reporting as described in `SECURITY.md`.

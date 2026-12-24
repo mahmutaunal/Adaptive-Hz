@@ -4,6 +4,7 @@ Adaptive Hz interacts with OEM-specific display settings, so behavior can differ
 
 ## Where to ask
 
+- The easiest way is **Settings → Write to the developer** in the app (version 2.5.0 and later). Choose a topic, and your email app opens with a draft in your language that already contains the technical details. You can read and change everything before you send it. During the setup, use **Need help with the setup?** at the bottom of the screen.
 - Use **GitHub Discussions** for setup help, questions, and general troubleshooting.
 - Use the **Bug Report** issue template for reproducible defects.
 - Use the **Device Support Request** template for an unsupported or partially supported device.
@@ -12,7 +13,7 @@ Adaptive Hz interacts with OEM-specific display settings, so behavior can differ
 
 ## Information to include
 
-Provide:
+The email drafts and **Settings → Diagnostics → Copy report** already contain most of this. Otherwise, provide:
 
 - Adaptive Hz version;
 - device manufacturer and exact model;

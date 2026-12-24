@@ -18,6 +18,7 @@ import com.mahmutalperenunal.adaptivehz.core.health.AccessibilityHealthMonitor
 import com.mahmutalperenunal.adaptivehz.core.health.AccessibilityHeartbeat
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuInputManager
+import com.mahmutalperenunal.adaptivehz.core.telemetry.UsageReporter
 
 /**
  * Accessibility bridge between the Android system and AdaptiveHzEngine.
@@ -97,6 +98,7 @@ class AdaptiveHzService : AccessibilityService() {
     private val heartbeatRunnable = object : Runnable {
         override fun run() {
             AccessibilityHeartbeat.mark()
+            UsageReporter.reportActiveDay(applicationContext)
             heartbeatHandler.postDelayed(this, HEARTBEAT_INTERVAL_MS)
         }
     }

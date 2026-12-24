@@ -25,6 +25,7 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
@@ -38,6 +39,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,7 +82,12 @@ import com.mahmutalperenunal.adaptivehz.ui.home.components.DashboardComponent
 import com.mahmutalperenunal.adaptivehz.ui.home.components.SetupComponent
 import com.mahmutalperenunal.adaptivehz.ui.settings.components.QuickAccessDiscoverySheet
 import com.mahmutalperenunal.adaptivehz.ui.settings.components.ProjectSupportCard
+import com.mahmutalperenunal.adaptivehz.core.support.CrashLog
+import com.mahmutalperenunal.adaptivehz.core.support.SupportTopic
+import com.mahmutalperenunal.adaptivehz.core.telemetry.UsageReporter
 import com.mahmutalperenunal.adaptivehz.ui.components.UpdateAvailableDialog
+import com.mahmutalperenunal.adaptivehz.ui.support.CrashReportDialog
+import com.mahmutalperenunal.adaptivehz.ui.support.rememberSupportMailer
 import com.mahmutalperenunal.adaptivehz.ui.components.rememberRefreshRateCapabilities
 import com.mahmutalperenunal.adaptivehz.ui.components.UpdateCheckConsentDialog
 import com.mahmutalperenunal.adaptivehz.ui.components.ShizukuRecommendationDialog
@@ -319,6 +326,17 @@ fun HomeScreen(
 
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    val writeMail = rememberSupportMailer()
+    // Survives a rotation, because the offer is made only once for a crash.
+    var offerCrashReport by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        // An active reporter has already sent the crash.
+        if (!UsageReporter.isActive(appContext) &&
+            withContext(Dispatchers.IO) { CrashLog.shouldOfferReport(appContext) }) {
+            offerCrashReport = true
         }
     }
 
@@ -697,6 +715,7 @@ fun HomeScreen(
                     onCustomMinimumRateSelected = { rate ->
                         val action = {
                             prefs.setGlobalCustomMinimumRate(appContext, rate)
+                            UsageReporter.customRateSelected("minimum", rate)
                             customMinimumRate = rate
                             if (currentMode.value == AdaptiveHzMode.FORCE_MIN) {
                                 AdaptiveHzActionHandler.setMinimumAsync(
@@ -715,6 +734,7 @@ fun HomeScreen(
                     onCustomMaximumRateSelected = { rate ->
                         val action = {
                             prefs.setGlobalCustomMaximumRate(appContext, rate)
+                            UsageReporter.customRateSelected("maximum", rate)
                             customMaximumRate = rate
                             if (currentMode.value == AdaptiveHzMode.FORCE_MAX) {
                                 AdaptiveHzActionHandler.setMaximumAsync(
@@ -733,6 +753,7 @@ fun HomeScreen(
                     onAdaptiveTargetRateSelected = { rate ->
                         val action = {
                             prefs.setGlobalAdaptiveTargetRate(appContext, rate)
+                            UsageReporter.customRateSelected("touch", rate)
                             adaptiveTargetRate = rate
                             if (currentMode.value == AdaptiveHzMode.ADAPTIVE) {
                                 AdaptiveHzActionHandler.setAdaptiveAsync(
@@ -751,6 +772,7 @@ fun HomeScreen(
                     onAdaptiveIdleRateSelected = { rate ->
                         val action = {
                             prefs.setGlobalAdaptiveIdleRate(appContext, rate)
+                            UsageReporter.customRateSelected("idle", rate)
                             adaptiveIdleRate = rate
                             if (currentMode.value == AdaptiveHzMode.ADAPTIVE) {
                                 AdaptiveHzActionHandler.setAdaptiveAsync(
@@ -798,6 +820,7 @@ fun HomeScreen(
                     onClick = {
                         if (canFinishSetup) {
                             prefs.setInitialSetupCompleted(appContext, true)
+                            UsageReporter.setupFinished()
                             initialSetupCompleted.value = true
                         }
                     },
@@ -816,6 +839,11 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+
+                // The settings, and with them the support screen, open only after the setup.
+                TextButton(onClick = { writeMail(SupportTopic.SETUP) }) {
+                    Text(stringResource(id = R.string.support_setup_help))
+                }
             }
         }
     }
@@ -833,6 +861,7 @@ fun HomeScreen(
                     packageName = app.packageName,
                     mode = mode
                 )
+                UsageReporter.appProfilesChanged(mode.name, count = 1)
                 selectedDashboardApp.value = app.copy(
                     profileMode = mode
                 )
@@ -873,6 +902,18 @@ fun HomeScreen(
                 automaticUpdateChecks = false
                 showUpdateConsent = false
             }
+        )
+    }
+
+    // One dialog at a time; this one waits for the others.
+    if (offerCrashReport && !showQuickAccessDiscovery && !showUpdateConsent &&
+        availableRelease == null) {
+        CrashReportDialog(
+            onSend = {
+                offerCrashReport = false
+                writeMail(SupportTopic.ERROR)
+            },
+            onDismiss = { offerCrashReport = false }
         )
     }
 

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -14,9 +15,11 @@ import com.mahmutalperenunal.adaptivehz.R
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendor
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendorDetector
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccessState
+import com.mahmutalperenunal.adaptivehz.core.support.SupportTopic
 import com.mahmutalperenunal.adaptivehz.core.system.CustomRateAvailability
 import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
 import com.mahmutalperenunal.adaptivehz.core.system.RefreshRateCapabilities
+import com.mahmutalperenunal.adaptivehz.ui.support.rememberSupportMailer
 
 /** Explains why no rate can be selected, or returns null while rates are selectable or unknown. */
 @Composable
@@ -30,6 +33,18 @@ fun customRateUnavailableReason(capabilities: RefreshRateCapabilities): String? 
         CustomRateAvailability.UNSUPPORTED ->
             stringResource(R.string.custom_refresh_rate_unsupported)
     }
+
+/** Opens a draft with every rate the display reports. */
+@Composable
+fun ReportRatesButton(modifier: Modifier = Modifier) {
+    val writeMail = rememberSupportMailer()
+    TextButton(
+        onClick = { writeMail(SupportTopic.RATES) },
+        modifier = modifier
+    ) {
+        Text(stringResource(R.string.support_report_rates))
+    }
+}
 
 /** Shows whether custom rates are experimental here and why the selected one is not in effect. */
 @Composable
@@ -74,5 +89,7 @@ fun CustomRateHints(
                 color = MaterialTheme.colorScheme.onErrorContainer
             )
         }
+        // The other reasons are steps for the user, not faults to report.
+        if (reason == R.string.custom_refresh_rate_inactive_rejected) ReportRatesButton()
     }
 }

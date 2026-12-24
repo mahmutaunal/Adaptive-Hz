@@ -85,6 +85,8 @@ captures/
 # mapping dosyaları genelde CI'da yönetilir; repo'ya koyma
 **/mapping.txt
 **/crashlytics-build.properties
+# Belongs to the official releases; a fork would send its data to this project
+**/google-services.json
 
 ############################################
 # Unit tests / coverage

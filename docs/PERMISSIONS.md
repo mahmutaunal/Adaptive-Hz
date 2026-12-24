@@ -28,11 +28,11 @@ adb shell pm revoke com.mahmutalperenunal.adaptivehz android.permission.WRITE_SE
 
 ## `android.permission.INTERNET`
 
-**Purpose:** Checks the GitHub Releases API for a new stable release. This is the only network request in the app.
+**Purpose:** Sends crash reports and usage statistics to Google Firebase, and checks the GitHub Releases API for a new stable release.
 
-**Behavior:** Automatic checks are off until the user turns them on and run at most once every 24 hours. A manual check is available in Settings. Nothing is downloaded or installed.
+**Behavior:** Crash reports and usage statistics are on in official releases and can be turned off in Settings. Builds without `google-services.json` do not send them. Automatic update checks are off until the user turns them on and run at most once every 24 hours. A manual check is available in Settings. Nothing is downloaded or installed.
 
-**Data involved:** The request carries the installed app version. GitHub sees normal network metadata such as the IP address.
+**Data involved:** The [privacy policy](../PRIVACY.md#crash-reports-and-usage-statistics) lists what is sent to Firebase. `UsageReporter.kt` is the only place that adds events. The update request carries the installed app version. GitHub sees normal network metadata such as the IP address.
 
 **Mitigation:** Do not add another network request without prior discussion and an update to `PRIVACY.md`.
 
@@ -54,7 +54,7 @@ adb shell pm revoke com.mahmutalperenunal.adaptivehz android.permission.WRITE_SE
 
 **Risk:** An installed-app list can reveal sensitive user interests or affiliations.
 
-**Mitigation:** Process locally, store only configured package identifiers when needed, and never add transmission or analytics without explicit review.
+**Mitigation:** Process locally, store only configured package identifiers when needed, and never transmit package names. Usage statistics contain only the number of apps with a profile.
 
 ## `android.permission.PACKAGE_USAGE_STATS`
 

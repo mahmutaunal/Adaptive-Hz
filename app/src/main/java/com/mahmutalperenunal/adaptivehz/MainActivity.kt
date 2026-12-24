@@ -48,7 +48,9 @@ import com.mahmutalperenunal.adaptivehz.core.system.RootManager
 import com.mahmutalperenunal.adaptivehz.ui.home.PerAppRefreshScreen
 import com.mahmutalperenunal.adaptivehz.ui.components.AdaptivePredictiveScreenHost
 import com.mahmutalperenunal.adaptivehz.ui.settings.AccessibilityEventInspectorScreen
+import com.mahmutalperenunal.adaptivehz.core.telemetry.UsageReporter
 import com.mahmutalperenunal.adaptivehz.ui.settings.DiagnosticsScreen
+import com.mahmutalperenunal.adaptivehz.ui.support.SupportScreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -59,7 +61,8 @@ private enum class AppScreen {
     Settings,
     PerAppRefresh,
     Diagnostics,
-    EventInspector
+    EventInspector,
+    Support
 }
 
 private data class SetupRuntimeSnapshot(
@@ -140,6 +143,7 @@ class MainActivity : AppCompatActivity() {
 
             AdaptiveHzTheme(darkTheme = darkTheme) {
                 var currentScreen by remember { mutableStateOf(AppScreen.Home) }
+                LaunchedEffect(currentScreen) { UsageReporter.screenOpened(currentScreen.name) }
                 var screenHistory by remember { mutableStateOf(emptyList<AppScreen>()) }
                 var isBackNavigation by remember { mutableStateOf(false) }
 
@@ -390,7 +394,7 @@ class MainActivity : AppCompatActivity() {
                             when (screen) {
                                 AppScreen.Home -> 0
                                 AppScreen.Settings, AppScreen.PerAppRefresh -> 1
-                                AppScreen.Diagnostics, AppScreen.EventInspector -> 2
+                                AppScreen.Diagnostics, AppScreen.EventInspector, AppScreen.Support -> 2
                             }
                         },
                         isBackNavigation = isBackNavigation
@@ -438,6 +442,7 @@ class MainActivity : AppCompatActivity() {
                                     onRequestNotificationPermission = requestNotificationPermission,
                                     onOpenDiagnostics = { navigateTo(AppScreen.Diagnostics) },
                                     onOpenEventInspector = { navigateTo(AppScreen.EventInspector) },
+                                    onOpenSupport = { navigateTo(AppScreen.Support) },
                                     onKeepAliveChanged = { next ->
                                         prefs.edit { putBoolean("keep_alive_enabled", next) }
                                         keepAliveEnabled = next
@@ -480,6 +485,10 @@ class MainActivity : AppCompatActivity() {
                                 AccessibilityEventInspectorScreen(
                                     onBack = navigateBack
                                 )
+                            }
+
+                            AppScreen.Support -> {
+                                SupportScreen(onBack = navigateBack)
                             }
                         }
                     }

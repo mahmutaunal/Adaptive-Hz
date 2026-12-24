@@ -2,6 +2,15 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.services) apply false
+    alias(libs.plugins.firebase.crashlytics) apply false
+}
+
+// The file belongs to the official releases and is not in the repository. Without it the app
+// builds and works the same, but sends no crash reports or usage statistics.
+if (file("google-services.json").exists()) {
+    apply(plugin = libs.plugins.google.services.get().pluginId)
+    apply(plugin = libs.plugins.firebase.crashlytics.get().pluginId)
 }
 
 extensions.configure<com.android.build.api.dsl.ApplicationExtension>("android") {
@@ -68,6 +77,9 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     androidTestImplementation(libs.androidx.junit)

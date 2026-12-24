@@ -195,7 +195,6 @@
     <string name="settings_section_appearance">Görünüm</string>
     <string name="settings_item_version">Sürüm</string>
     <string name="settings_item_repository">Depo (GitHub)</string>
-    <string name="settings_item_email">E-posta</string>
     <string name="settings_item_website">Web Sitesi</string>
 
     <string name="settings_item_report_issue">Hata Bildir</string>
@@ -249,15 +248,12 @@
     <string name="settings_value_other_apps">Diğer uygulamalar ve yayıncı sayfası</string>
     <string name="settings_value_github_issues">GitHub Issues</string>
     <string name="settings_value_send_github_link">Açık kaynak projeyi paylaşın</string>
-    <string name="settings_value_privacy_short">Analitik ve veri toplama yoktur. İsteğe bağlı güncelleme kontrolü GitHub’a bağlanır.</string>
+    <string name="settings_value_privacy_short">Reklamsız hata raporları ve kullanım istatistikleri. Ayarlar’dan kapatabilirsiniz.</string>
     <string name="settings_value_third_party_licenses">Üçüncü taraf lisansları</string>
 
     <!-- Settings - share -->
     <string name="settings_share_title">%1$s paylaş</string>
     <string name="settings_share_text">%1$s; uygulama profilleri, Hızlı Ayarlar ve widget desteği sunan açık kaynaklı bir Android yenileme hızı yöneticisidir.\n%2$s</string>
-
-    <!-- Settings - email -->
-    <string name="settings_email_subject">%1$s geri bildirim</string>
 
     <!-- Settings - footer -->
     <string name="settings_footer_tip">İpucu: Uygulamayı çevrimdışı dostu tut—bağlantıları yalnızca gerektiğinde aç.</string>
@@ -267,32 +263,11 @@
 
     <!-- Settings - dialog: Privacy -->
     <string name="settings_dialog_privacy_title">Gizlilik Politikası</string>
-    <string name="settings_dialog_privacy_body">
-        Öne çıkanlar
-        • Temel özellikler çevrimdışı çalışır.
-        • Kişisel veri toplanmaz.
-        • Analitik, reklam veya takipçi kullanılmaz.
-        • Veri toplamak için izin istenmez.
-
-        Detaylar
-        Bu uygulama kişisel bilgilerinizi toplamaz, saklamaz veya paylaşmaz. Otomatik güncelleme kontrolü etkinleştirildiğinde veya elle kontrol yaptığınızda uygulama GitHub Releases API’sine standart bir HTTPS isteği gönderir. GitHub, kendi gizlilik politikası kapsamında IP adresiniz gibi normal ağ meta verilerini alabilir. Adaptive Hz herhangi bir uygulama verisi veya hesap tanımlayıcısı göndermez. Güncellemeler hiçbir zaman otomatik olarak indirilmez veya kurulmaz.
-
-        Sorularınız için Ayarlar bölümündeki e-posta üzerinden geliştiriciye ulaşabilirsiniz.
-    </string>
+    <string name="settings_dialog_privacy_body">Öne çıkanlar\n• Yenileme hızı kontrolü çevrimdışı çalışır.\n• Uygulama hata raporları ve kullanım istatistikleri gönderir. Bunu istediğiniz zaman Ayarlar’dan kapatabilirsiniz.\n• Reklam yoktur, reklam kimliği kullanılmaz.\n• Yazdıklarınız, ekranınızdakiler ve kullandığınız uygulamalar gönderilmez.\n\nHata raporları ve kullanım istatistikleri\nResmi sürümler Google Firebase kullanır ve bu özellik açık gelir. Uygulamayı kaç kişinin, hangi telefonlarda kullandığını ve nelerin ters gittiğini gösterir. Gönderilenler: hata ayrıntıları, uygulama sürümü, telefon modeli, Android sürümü, dil, açılan ekranlar, seçilen modlar ve hızlar, telefonunuzun desteklediği hızlar, Shizuku’nun durumu ve kaç uygulamaya profil verildiği (hangileri olduğu değil). Google ayrıca IP adresinden ülke ve şehir gibi yaklaşık konumunuzu belirler. Bu kurulumu rastgele bir kimlik temsil eder; adınızı veya hesabınızı içermez. Android’in yazdığı bir hata mesajında nadiren başka bir uygulamanın adı geçebilir.\n\nKapattığınızda artık hiçbir şey gönderilmez, gönderilmemiş raporlar silinir ve kimlik sıfırlanır.\n\nGüncelleme kontrolü\nOtomatik güncelleme kontrolü etkinleştirildiğinde veya elle kontrol yaptığınızda uygulama GitHub Releases API’sine standart bir HTTPS isteği gönderir. GitHub, kendi gizlilik politikası kapsamında IP adresiniz gibi normal ağ meta verilerini alabilir. Güncellemeler hiçbir zaman otomatik olarak indirilmez veya kurulmaz.\n\nGeliştiriciye e-posta\nGeliştiriciye yazın bölümünde bir konu seçtiğinizde uygulama, telefon ve uygulama bilgilerini içeren bir taslak hazırlar. Bu bilgiler yalnızca siz gönderirseniz telefonunuzdan çıkar. Uygulama çökerse hata ayrıntıları ayrıca, yeni bir çökme yerine geçene veya siz uygulamayı kaldırana kadar telefonunuzda saklanır.\n\nSorularınız için Ayarlar bölümündeki e-posta üzerinden geliştiriciye ulaşabilirsiniz.</string>
 
     <!-- Settings - dialog: Notices -->
     <string name="settings_dialog_notices_title">Açık kaynak bildirimleri</string>
-    <string name="settings_dialog_notices_body">
-        Bu uygulama açık kaynaklıdır ve üçüncü taraf kütüphaneler içerebilir.
-
-        Şunları eklemeniz gerekebilir:
-        • Depoya bağlantı (Ayarlar → Depo)
-        • Proje lisansı (örn. MIT/Apache-2.0)
-        • Bağımlılıklar için gerekli NOTICE dosyaları
-
-        İpucu
-        Tüm lisans metinlerini uygulama içinde göstermek isterseniz res/raw veya assets altına koyup burada görüntüleyebilirsiniz.
-    </string>
+    <string name="settings_dialog_notices_body">Adaptive Hz, ticari olmayan kullanım için açık kaynaktır.\n\nLisans: PolyForm Noncommercial 1.0.0\nhttps://polyformproject.org/licenses/noncommercial/1.0.0\nTelif hakkı 2025–2026 Mahmut Alperen Ünal\n\nYazılı izin olmadan uygulamadan, kaynak kodundan, adından veya logosundan para kazanılamaz.\n\nÜçüncü taraf kütüphaneler\n• AndroidX, Jetpack Compose, Material Components ve Accompanist: Apache License 2.0\n• Shizuku API: MIT License\n• Firebase Crashlytics: Apache License 2.0\n• Google Analytics for Firebase: Android SDK License\n\nKaynak kodu ve tüm bildirimler GitHub’da (Ayarlar → Depo).</string>
 
     <!-- Widgets -->
     <string name="widget_title">Adaptive Hz</string>
@@ -411,24 +386,6 @@
     <string name="diagnostics_last_write">Son yazım</string>
     <string name="diagnostics_last_write_success">Son yazım başarılı</string>
     <string name="diagnostics_updated_at">Güncellenme zamanı</string>
-    <string name="diagnostics_report_title">Adaptive Hz Tanılama</string>
-    <string name="diagnostics_report_separator">----------------------</string>
-    <string name="diagnostics_report_app_version">Uygulama sürümü: %1$s (%2$d)</string>
-    <string name="diagnostics_report_vendor">Üretici: %1$s</string>
-    <string name="diagnostics_report_current_display">Mevcut ekran: %1$d Hz</string>
-    <string name="diagnostics_report_setting_key">Ayar anahtarı: %1$s</string>
-    <string name="diagnostics_report_setting_value">Ayar değeri: %1$s</string>
-    <string name="diagnostics_report_battery_saver">Pil tasarrufu: %1$s</string>
-    <string name="diagnostics_report_current_mode">Mevcut mod: %1$s</string>
-    <string name="diagnostics_report_adb_granted">ADB izni: %1$s</string>
-    <string name="diagnostics_report_keep_alive">Arka plan kararlılığı: %1$s</string>
-    <string name="diagnostics_report_accessibility">Erişilebilirlik: %1$s</string>
-    <string name="diagnostics_report_last_heartbeat">Son heartbeat: %1$s</string>
-    <string name="diagnostics_report_foreground_package">Ön plandaki paket: %1$s</string>
-    <string name="diagnostics_report_last_event">Son olay: %1$s</string>
-    <string name="diagnostics_report_last_write">Son yazım: %1$s</string>
-    <string name="diagnostics_report_last_write_success">Son yazım başarılı: %1$s</string>
-    <string name="diagnostics_report_debug_updated_at">Hata ayıklama güncelleme zamanı: %1$s</string>
 
     <string name="profile_mode_respect_app">Sistem Kontrolünde</string>
     <string name="profile_mode_default_description">Genel Adaptive Hz davranışını kullan.</string>
@@ -481,4 +438,54 @@
     <string name="custom_refresh_rate_inactive_not_running">%1$d Hz etkin değil, çünkü Shizuku çalışmıyor. Shizuku\'yu başlatana kadar normal mod kullanılır.</string>
     <string name="custom_refresh_rate_inactive_permission">%1$d Hz etkin değil, çünkü Shizuku izni verilmemiş. İzin verene kadar normal mod kullanılır.</string>
     <string name="custom_refresh_rate_inactive_rejected">Bu telefon %1$d Hz değerini kabul etmedi, bu yüzden normal mod kullanılıyor. Yeniden denemek için hızı tekrar seçin.</string>
+
+    <!-- Support - emails to the developer -->
+    <string name="support_title">Geliştiriciye yazın</string>
+    <string name="support_section">Yardım ve geri bildirim</string>
+    <string name="support_summary">Hatalar, eksik yenileme hızları ve öneriler için hazır e-postalar.</string>
+    <string name="support_intro">Bir konu seçin. E-posta uygulamanız hazır bir taslakla açılır, size yalnızca birkaç kelime eklemek kalır.</string>
+    <string name="support_privacy">E-posta uygulamanızda Gönder’e basana kadar hiçbir şey gönderilmez. Taslakta ne olduğunu görürsünüz ve istediğiniz satırı silebilirsiniz. Uygulama; adınızı, hesaplarınızı, telefon numaranızı ve kullandığınız uygulamaları eklemez.</string>
+    <string name="support_section_problem">Sorun</string>
+    <string name="support_section_feedback">Geri bildirim</string>
+    <string name="support_topic_error_title">Bir hata var veya uygulama kapandı</string>
+    <string name="support_topic_error_summary">Telefon bilgilerini, uygulamanın durumunu ve son çökmeyi ekler.</string>
+    <string name="support_topic_error_draft">Merhaba,\n\nAdaptive Hz ile ilgili bir sorun yaşıyorum.\n\nNe oldu:\n\n\nNe olmasını bekliyordum:\n\n\nNe zaman ve hangi uygulamada oluyor:\n</string>
+    <string name="support_topic_rates_title">Yenileme hızları eksik veya yanlış</string>
+    <string name="support_topic_rates_summary">Telefon bilgilerini ve ekranınızın bildirdiği tüm hızları ekler.</string>
+    <string name="support_topic_rates_draft">Merhaba,\n\nAdaptive Hz telefonumun yenileme hızlarını doğru göstermiyor.\n\nTelefonumun ekran ayarlarındaki hızlar (örneğin 60, 90, 120 Hz):\n\n\nUygulamada eksik veya yanlış olan hızlar:\n</string>
+    <string name="support_topic_switching_title">Yenileme hızı değişmiyor</string>
+    <string name="support_topic_switching_summary">Seçili modu, izinleri ve yenileme hızı ayarlarını ekler.</string>
+    <string name="support_topic_switching_draft">Merhaba,\n\nTelefonumun yenileme hızı olması gerektiği gibi değişmiyor.\n\nBunun yerine gördüğüm:\n\n\nHızı nasıl kontrol ettim:\n\n\nHangi uygulamalarda oluyor (ya da hepsinde):\n</string>
+    <string name="support_topic_setup_title">Kurulumda yardıma ihtiyacım var</string>
+    <string name="support_topic_setup_summary">Telefon bilgilerini ve hangi adımların tamamlandığını ekler.</string>
+    <string name="support_topic_setup_draft">Merhaba,\n\nAdaptive Hz kurulumunu tamamlayamadım.\n\nTakıldığım adım:\n\n\nGördüğüm mesaj:\n\n\nBilgisayarım (Windows, Mac, Linux veya yok):\n</string>
+    <string name="support_topic_device_title">Telefonumda nasıl çalışıyor</string>
+    <string name="support_topic_device_summary">İyi sonuçlar da işe yarar. Telefon ve ekran bilgilerini ekler.</string>
+    <string name="support_topic_device_draft">Merhaba,\n\nAdaptive Hz’i telefonumda denedim. Sonuçlarım (evet veya hayır):\n\nAdaptif çalışıyor:\nMinimum çalışıyor:\nMaksimum çalışıyor:\nKapatınca kontrol telefona dönüyor:\nÖzel hızlar çalışıyor:\n\nNotlarım:\n</string>
+    <string name="support_topic_idea_title">Bir önerim var</string>
+    <string name="support_topic_idea_summary">Yalnızca uygulama sürümünü, telefon modelini ve dili ekler.</string>
+    <string name="support_topic_idea_draft">Merhaba,\n\nAdaptive Hz için önerim:\n\n\nNe işe yarayacağı:\n</string>
+    <string name="support_topic_translation_title">Bir metin yanlış çevrilmiş</string>
+    <string name="support_topic_translation_summary">Yalnızca uygulama sürümünü, telefon modelini ve dili ekler.</string>
+    <string name="support_topic_translation_draft">Merhaba,\n\nAdaptive Hz içinde yanlış bir metin buldum.\n\nYanlış metin:\n\n\nNerede gördüm:\n\n\nDaha doğru metin:\n</string>
+    <string name="support_topic_other_title">Başka bir konu</string>
+    <string name="support_topic_other_summary">Yalnızca uygulama sürümünü, telefon modelini ve dili ekler.</string>
+    <string name="support_topic_other_draft">Merhaba,\n\n</string>
+    <string name="support_report_note">Aşağıdaki satırları, nedeni bulmaya yardımcı olması için uygulama ekledi. Göndermek istemediklerinizi silebilirsiniz.</string>
+    <string name="support_send_report">Geliştiriciye gönder</string>
+    <string name="support_report_rates">Eksik veya yanlış hız mı var? Bildirin</string>
+    <string name="support_setup_help">Kurulumda yardım mı gerekiyor?</string>
+    <string name="support_no_email_title">E-posta uygulaması bulunamadı</string>
+    <string name="support_no_email_message">Taslağı kopyalayıp başka bir uygulamadan veya cihazdan %1$s adresine gönderebilirsiniz.</string>
+    <string name="support_copy_draft">Taslağı kopyala</string>
+    <string name="support_draft_copied">Taslak kopyalandı</string>
+    <string name="crash_report_title">Adaptive Hz beklenmedik şekilde kapandı</string>
+    <string name="crash_report_message">Uygulama son seferinde bir hata yüzünden durdu. Ayrıntıları geliştiriciye e-postayla gönderebilirsiniz. Göndermeden önce her şeyi görürsünüz.</string>
+    <string name="crash_report_send">E-postayı hazırla</string>
+    <string name="crash_report_dismiss">Şimdi değil</string>
+
+    <!-- Settings - crash reports and usage statistics -->
+    <string name="usage_reporting_section">Gizlilik</string>
+    <string name="usage_reporting_title">Hata raporları ve kullanım istatistikleri</string>
+    <string name="usage_reporting_summary">Hataları düzeltmeye ve hangi telefonlarda çalışma gerektiğini görmeye yarar. Reklam ve reklam kimliği yoktur. Kullandığınız uygulamalar ve yazdıklarınız gönderilmez.</string>
 </resources>

@@ -86,6 +86,8 @@ object AdaptiveHzPrefs {
     const val KEY_UPDATE_CHECK_CHOICE_MADE = "update_check_choice_made"
     const val KEY_AUTOMATIC_UPDATE_CHECKS = "automatic_update_checks"
     const val KEY_LAST_UPDATE_CHECK_AT = "last_update_check_at"
+    private const val KEY_USAGE_REPORTING = "usage_reporting"
+    private const val KEY_USAGE_LAST_REPORTED_DAY = "usage_last_reported_day"
     const val KEY_LAST_PROMPTED_RELEASE_TAG = "last_prompted_release_tag"
     const val KEY_SUPPORT_PROMPT_SHOWN = "support_prompt_shown"
     const val KEY_SUPPORT_SESSION_COUNT = "support_session_count"
@@ -254,6 +256,21 @@ object AdaptiveHzPrefs {
             putBoolean(KEY_UPDATE_CHECK_CHOICE_MADE, true)
             putBoolean(KEY_AUTOMATIC_UPDATE_CHECKS, enabled)
         }
+    }
+
+    fun isUsageReportingEnabled(context: Context): Boolean {
+        return prefs(context).getBoolean(KEY_USAGE_REPORTING, true)
+    }
+
+    fun setUsageReportingEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit { putBoolean(KEY_USAGE_REPORTING, enabled) }
+    }
+
+    /** Returns true for the first call on a day. */
+    fun markUsageReportedOn(context: Context, epochDay: Long): Boolean {
+        if (prefs(context).getLong(KEY_USAGE_LAST_REPORTED_DAY, 0L) == epochDay) return false
+        prefs(context).edit { putLong(KEY_USAGE_LAST_REPORTED_DAY, epochDay) }
+        return true
     }
 
     fun shouldRunAutomaticUpdateCheck(

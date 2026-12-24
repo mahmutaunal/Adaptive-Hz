@@ -195,7 +195,6 @@
     <string name="update_later">Later</string>
     <string name="settings_item_version">Version</string>
     <string name="settings_item_repository">Repository</string>
-    <string name="settings_item_email">Email</string>
     <string name="settings_item_website">Website</string>
 
     <string name="settings_item_report_issue">Report an Issue</string>
@@ -249,15 +248,12 @@
     <string name="settings_value_other_apps">Other apps &amp; publisher page</string>
     <string name="settings_value_github_issues">GitHub Issues</string>
     <string name="settings_value_send_github_link">Share the open-source project</string>
-    <string name="settings_value_privacy_short">No analytics or data collection. Optional update checks contact GitHub.</string>
+    <string name="settings_value_privacy_short">Crash reports and usage statistics without ads. You can turn them off in Settings.</string>
     <string name="settings_value_third_party_licenses">Third-party licenses</string>
 
     <!-- Settings - share -->
     <string name="settings_share_title">Share %1$s</string>
     <string name="settings_share_text">%1$s is an open-source Android refresh-rate controller with per-app profiles, Quick Settings and widgets.\n%2$s</string>
-
-    <!-- Settings - email -->
-    <string name="settings_email_subject">%1$s feedback</string>
 
     <!-- Settings - footer -->
     <string name="settings_footer_tip">Tip: Keep this app offline-friendly—open links only when needed.</string>
@@ -267,32 +263,11 @@
 
     <!-- Settings - dialog: Privacy -->
     <string name="settings_dialog_privacy_title">Privacy Policy</string>
-    <string name="settings_dialog_privacy_body">
-        Key points
-        • Core features work offline.
-        • No personal data is collected.
-        • No analytics, ads, or trackers are used.
-        • No permissions are requested for data collection.
-
-        Details
-        This application does not collect, store, or share personal information. When automatic update checks are enabled, or when you manually check, the app sends a standard HTTPS request to the GitHub Releases API. GitHub may receive normal network metadata such as your IP address under its own privacy policy. Adaptive Hz sends no app data or account identifier. Updates are never downloaded or installed automatically.
-
-        If you have questions, contact the developer via the email in Settings.
-    </string>
+    <string name="settings_dialog_privacy_body">Key points\n• Refresh-rate control works offline.\n• The app sends crash reports and usage statistics. You can turn this off in Settings at any time.\n• There are no ads, and no advertising ID is used.\n• What you type, what is on your screen and the apps you use are not sent.\n\nCrash reports and usage statistics\nOfficial releases use Google Firebase, and this is on by default. It shows how many people use the app, on which phones, and what goes wrong. Sent are: crash details, app version, phone model, Android version, language, opened screens, selected modes and rates, the rates your phone supports, the state of Shizuku, and how many apps got a profile, but not which ones. Google also derives your approximate location, such as country and city, from the IP address. A random ID stands for this installation; it does not contain your name or account. An error message written by Android can in rare cases name another app.\n\nWhen you turn it off, nothing more is sent, unsent reports are deleted and the ID is reset.\n\nUpdate checks\nWhen automatic update checks are enabled, or when you manually check, the app sends a standard HTTPS request to the GitHub Releases API. GitHub may receive normal network metadata such as your IP address under its own privacy policy. Updates are never downloaded or installed automatically.\n\nEmail to the developer\nWhen you choose a topic under Write to the developer, the app prepares a draft with phone and app details. It leaves your phone only if you send it yourself. If the app crashes, the error details are also kept on your phone until the next crash replaces them or you remove the app.\n\nIf you have questions, contact the developer via the email in Settings.</string>
 
     <!-- Settings - dialog: Notices -->
     <string name="settings_dialog_notices_title">Open source notices</string>
-    <string name="settings_dialog_notices_body">
-        This app is open source and may include third-party libraries.
-
-        You may need to include:
-        • A link to the repository (Settings → Repository)
-        • The project LICENSE (e.g., MIT/Apache-2.0)
-        • Any required NOTICE files for dependencies
-
-        Tip
-        If you want to show full license texts in-app, place them under res/raw or assets and render them here.
-    </string>
+    <string name="settings_dialog_notices_body">Adaptive Hz is open source for noncommercial use.\n\nLicense: PolyForm Noncommercial 1.0.0\nhttps://polyformproject.org/licenses/noncommercial/1.0.0\nCopyright 2025–2026 Mahmut Alperen Ünal\n\nYou may not make money from the app, its source code, name or logo without written permission.\n\nThird-party libraries\n• AndroidX, Jetpack Compose, Material Components and Accompanist: Apache License 2.0\n• Shizuku API: MIT License\n• Firebase Crashlytics: Apache License 2.0\n• Google Analytics for Firebase: Android SDK License\n\nThe source code and all notices are on GitHub (Settings → Repository).</string>
 
     <!-- Widgets -->
     <string name="widget_title">Adaptive Hz</string>
@@ -407,24 +382,6 @@
     <string name="diagnostics_last_write">Last write</string>
     <string name="diagnostics_last_write_success">Last write success</string>
     <string name="diagnostics_updated_at">Updated at</string>
-    <string name="diagnostics_report_title">Adaptive Hz Diagnostics</string>
-    <string name="diagnostics_report_separator">----------------------</string>
-    <string name="diagnostics_report_app_version">App version: %1$s (%2$d)</string>
-    <string name="diagnostics_report_vendor">Vendor: %1$s</string>
-    <string name="diagnostics_report_current_display">Current display: %1$d Hz</string>
-    <string name="diagnostics_report_setting_key">Setting key: %1$s</string>
-    <string name="diagnostics_report_setting_value">Setting value: %1$s</string>
-    <string name="diagnostics_report_battery_saver">Battery saver: %1$s</string>
-    <string name="diagnostics_report_current_mode">Current mode: %1$s</string>
-    <string name="diagnostics_report_adb_granted">ADB granted: %1$s</string>
-    <string name="diagnostics_report_keep_alive">Keep alive: %1$s</string>
-    <string name="diagnostics_report_accessibility">Accessibility: %1$s</string>
-    <string name="diagnostics_report_last_heartbeat">Last heartbeat: %1$s</string>
-    <string name="diagnostics_report_foreground_package">Foreground package: %1$s</string>
-    <string name="diagnostics_report_last_event">Last event: %1$s</string>
-    <string name="diagnostics_report_last_write">Last write: %1$s</string>
-    <string name="diagnostics_report_last_write_success">Last write success: %1$s</string>
-    <string name="diagnostics_report_debug_updated_at">Debug updated at: %1$s</string>
 
     <string name="profile_mode_respect_app">System Controlled</string>
     <string name="profile_mode_default_description">Use global Adaptive Hz behavior.</string>
@@ -477,4 +434,54 @@
     <string name="custom_refresh_rate_inactive_not_running">%1$d Hz is not active because Shizuku is not running. The normal mode is used until you start it.</string>
     <string name="custom_refresh_rate_inactive_permission">%1$d Hz is not active because Shizuku permission is missing. The normal mode is used until you grant it.</string>
     <string name="custom_refresh_rate_inactive_rejected">This phone did not accept %1$d Hz, so the normal mode is used. Select the rate again to retry.</string>
+
+    <!-- Support - emails to the developer -->
+    <string name="support_title">Write to the developer</string>
+    <string name="support_section">Help and feedback</string>
+    <string name="support_summary">Ready-made emails for errors, missing refresh rates and ideas.</string>
+    <string name="support_intro">Choose a topic. Your email app opens with a ready draft, and you only add a few words.</string>
+    <string name="support_privacy">Nothing is sent until you press Send in your email app. The draft shows everything it contains, and you can delete any line. The app does not add your name, accounts, phone number or the apps you use.</string>
+    <string name="support_section_problem">Problem</string>
+    <string name="support_section_feedback">Feedback</string>
+    <string name="support_topic_error_title">Something is wrong or the app closed</string>
+    <string name="support_topic_error_summary">Adds phone details, the app state and the last crash.</string>
+    <string name="support_topic_error_draft">Hello,\n\nI have a problem with Adaptive Hz.\n\nWhat happened:\n\n\nWhat I expected:\n\n\nWhen and in which app it happens:\n</string>
+    <string name="support_topic_rates_title">Refresh rates are missing or wrong</string>
+    <string name="support_topic_rates_summary">Adds phone details and every rate your screen reports.</string>
+    <string name="support_topic_rates_draft">Hello,\n\nAdaptive Hz does not show the refresh rates of my phone correctly.\n\nRates in the display settings of my phone (for example 60, 90, 120 Hz):\n\n\nRates that are missing or wrong in the app:\n</string>
+    <string name="support_topic_switching_title">The refresh rate does not change</string>
+    <string name="support_topic_switching_summary">Adds the selected mode, permissions and refresh-rate settings.</string>
+    <string name="support_topic_switching_draft">Hello,\n\nThe refresh rate of my phone does not change as it should.\n\nWhat I see instead:\n\n\nHow I checked the rate:\n\n\nApps where it happens (or all of them):\n</string>
+    <string name="support_topic_setup_title">I need help with the setup</string>
+    <string name="support_topic_setup_summary">Adds phone details and which steps are done.</string>
+    <string name="support_topic_setup_draft">Hello,\n\nI could not finish the setup of Adaptive Hz.\n\nThe step I am stuck on:\n\n\nThe message I see:\n\n\nMy computer (Windows, Mac, Linux or none):\n</string>
+    <string name="support_topic_device_title">How it works on my phone</string>
+    <string name="support_topic_device_summary">Good results help too. Adds phone and screen details.</string>
+    <string name="support_topic_device_draft">Hello,\n\nI tested Adaptive Hz on my phone. My results (yes or no):\n\nAdaptive works:\nMinimum works:\nMaximum works:\nOff gives control back to the phone:\nCustom rates work:\n\nNotes:\n</string>
+    <string name="support_topic_idea_title">I have an idea</string>
+    <string name="support_topic_idea_summary">Adds only the app version, phone model and language.</string>
+    <string name="support_topic_idea_draft">Hello,\n\nMy idea for Adaptive Hz:\n\n\nWhat it would help with:\n</string>
+    <string name="support_topic_translation_title">A text is translated wrongly</string>
+    <string name="support_topic_translation_summary">Adds only the app version, phone model and language.</string>
+    <string name="support_topic_translation_draft">Hello,\n\nI found a wrong text in Adaptive Hz.\n\nThe wrong text:\n\n\nWhere I saw it:\n\n\nA better text:\n</string>
+    <string name="support_topic_other_title">Something else</string>
+    <string name="support_topic_other_summary">Adds only the app version, phone model and language.</string>
+    <string name="support_topic_other_draft">Hello,\n\n</string>
+    <string name="support_report_note">The app added the lines below to help find the cause. You can delete anything you do not want to send.</string>
+    <string name="support_send_report">Send to the developer</string>
+    <string name="support_report_rates">Is a rate missing or wrong? Report it</string>
+    <string name="support_setup_help">Need help with the setup?</string>
+    <string name="support_no_email_title">No email app found</string>
+    <string name="support_no_email_message">Copy the draft and send it to %1$s from another app or device.</string>
+    <string name="support_copy_draft">Copy draft</string>
+    <string name="support_draft_copied">Draft copied</string>
+    <string name="crash_report_title">Adaptive Hz closed unexpectedly</string>
+    <string name="crash_report_message">The app stopped because of an error last time. You can send the details to the developer by email. You see everything before you send it.</string>
+    <string name="crash_report_send">Prepare email</string>
+    <string name="crash_report_dismiss">Not now</string>
+
+    <!-- Settings - crash reports and usage statistics -->
+    <string name="usage_reporting_section">Privacy</string>
+    <string name="usage_reporting_title">Crash reports and usage statistics</string>
+    <string name="usage_reporting_summary">Helps to fix errors and shows which phones need work. No ads and no advertising ID. The apps you use and what you type are not sent.</string>
 </resources>

@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccessState
 import com.mahmutalperenunal.adaptivehz.core.system.RefreshRateCapabilities
 import com.mahmutalperenunal.adaptivehz.ui.components.CustomRateHints
+import com.mahmutalperenunal.adaptivehz.ui.components.ReportRatesButton
 import com.mahmutalperenunal.adaptivehz.ui.components.customRateUnavailableReason
 import com.mahmutalperenunal.adaptivehz.R
 import com.mahmutalperenunal.adaptivehz.core.apps.InstalledAppInfo
@@ -471,7 +472,10 @@ private fun GlobalRefreshRateControls(
                 }
             }
             // Without anything to select, the card only explains why.
-            if (unavailableReason != null) return@Column
+            if (unavailableReason != null) {
+                ReportRatesButton()
+                return@Column
+            }
 
             if (supported) {
                 CustomRateHints(

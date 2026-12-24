@@ -16,6 +16,7 @@ import com.mahmutalperenunal.adaptivehz.core.system.RefreshRateController
 import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
 import com.mahmutalperenunal.adaptivehz.core.system.RefreshRateOperationCoordinator
 import com.mahmutalperenunal.adaptivehz.core.system.isSuccess
+import com.mahmutalperenunal.adaptivehz.core.telemetry.UsageReporter
 import com.mahmutalperenunal.adaptivehz.widget.AdaptiveHzWidgetUpdater
 import java.util.concurrent.Executors
 
@@ -164,6 +165,7 @@ object AdaptiveHzActionHandler {
         val appContext = context.applicationContext
         val requestedAt = SystemClock.elapsedRealtime()
         CustomRefreshRateController.forgetRejectedRates()
+        if (AdaptiveHzPrefs.getCurrentMode(appContext) != mode) UsageReporter.modeSelected(mode)
         AdaptiveHzPrefs.syncLegacyStateFromMode(
             appContext,
             mode

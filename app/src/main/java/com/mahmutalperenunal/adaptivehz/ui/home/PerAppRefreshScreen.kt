@@ -70,6 +70,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
+import com.mahmutalperenunal.adaptivehz.core.telemetry.UsageReporter
 import com.mahmutalperenunal.adaptivehz.core.apps.InstalledAppInfo
 import com.mahmutalperenunal.adaptivehz.core.apps.InstalledAppsRepository
 import com.mahmutalperenunal.adaptivehz.core.apps.matching
@@ -133,6 +134,7 @@ fun PerAppRefreshScreen(
 
     fun setProfileMode(packageNames: Set<String>, mode: AppRefreshProfileMode) {
         AdaptiveHzPrefs.setAppRefreshProfileModes(appContext, packageNames, mode)
+        UsageReporter.appProfilesChanged(mode.name, packageNames.size)
         installedApps = installedApps.map {
             if (it.packageName in packageNames) it.copy(profileMode = mode) else it
         }

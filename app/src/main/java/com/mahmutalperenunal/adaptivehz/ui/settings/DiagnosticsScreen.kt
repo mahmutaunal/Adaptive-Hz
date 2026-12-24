@@ -19,9 +19,11 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalButton
@@ -35,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -46,7 +49,6 @@ import androidx.compose.ui.res.stringResource
 import com.mahmutalperenunal.adaptivehz.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.mahmutalperenunal.adaptivehz.BuildConfig
 import com.mahmutalperenunal.adaptivehz.core.health.AccessibilityHeartbeat
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import com.mahmutalperenunal.adaptivehz.core.debug.EngineDebugState
@@ -54,13 +56,17 @@ import com.mahmutalperenunal.adaptivehz.core.engine.AdaptiveHzRuntimeState
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendor
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendorDetector
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccess
+import com.mahmutalperenunal.adaptivehz.core.support.SupportReportCollector
+import com.mahmutalperenunal.adaptivehz.core.support.SupportTopic
 import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
 import com.mahmutalperenunal.adaptivehz.core.system.RefreshRateController
+import com.mahmutalperenunal.adaptivehz.ui.support.rememberSupportMailer
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -76,6 +82,9 @@ fun DiagnosticsScreen(
 
     val clipboardLabel = stringResource(id = R.string.adaptive_hz_diagnostics_clip_label)
     val diagnosticsCopiedMessage = stringResource(id = R.string.diagnostics_copied)
+
+    val scope = rememberCoroutineScope()
+    val writeMail = rememberSupportMailer()
 
     var refreshTick by remember { mutableIntStateOf(0) }
 
@@ -200,29 +209,21 @@ fun DiagnosticsScreen(
                     ) {
                         FilledTonalButton(
                             onClick = {
-                                val report = buildDiagnosticsReport(
-                                    context = appContext,
-                                    status = status,
-                                    environment = environment,
-                                    accessibilityState = accessibilityState.name,
-                                    powerSaveMode = powerSaveMode,
-                                    lastHeartbeat = lastHeartbeat,
-                                    engineDebug = engineDebug
-                                )
-
-                                val clipboard = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                clipboard.setPrimaryClip(
-                                    ClipData.newPlainText(
-                                        clipboardLabel,
-                                        report
-                                    )
-                                )
-
-                                Toast.makeText(
-                                    appContext,
-                                    diagnosticsCopiedMessage,
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                scope.launch {
+                                    val report = withContext(Dispatchers.IO) {
+                                        SupportReportCollector.collect(
+                                            context,
+                                            SupportTopic.ERROR.sections
+                                        ).format()
+                                    }
+                                    appContext.getSystemService(ClipboardManager::class.java)
+                                        ?.setPrimaryClip(ClipData.newPlainText(clipboardLabel, report))
+                                    Toast.makeText(
+                                        appContext,
+                                        diagnosticsCopiedMessage,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
                             },
                             modifier = Modifier.weight(1f)
                         ) {
@@ -251,6 +252,21 @@ fun DiagnosticsScreen(
                                 modifier = Modifier.padding(start = 8.dp)
                             )
                         }
+                    }
+
+                    Button(
+                        onClick = { writeMail(SupportTopic.ERROR) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Email,
+                            contentDescription = null
+                        )
+
+                        Text(
+                            text = stringResource(id = R.string.support_send_report),
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
                     }
                 }
             }
@@ -418,7 +434,8 @@ private fun readEnvironment(context: Context): DiagnosticsEnvironment {
         customRates = listOf(
             describe("min", AdaptiveHzPrefs.getGlobalCustomMinimumRate(context)),
             describe("max", AdaptiveHzPrefs.getGlobalCustomMaximumRate(context)),
-            describe("touch", AdaptiveHzPrefs.getGlobalAdaptiveTargetRate(context))
+            describe("touch", AdaptiveHzPrefs.getGlobalAdaptiveTargetRate(context)),
+            describe("idle", AdaptiveHzPrefs.getGlobalAdaptiveIdleRate(context))
         ).joinToString(", "),
         shizuku = ShizukuAccess.readState().name
     )
@@ -475,84 +492,4 @@ private fun formatTime(context: Context, value: Long): String {
     val appContext = context.applicationContext
     if (value <= 0L) return appContext.getString(R.string.empty_value_dash)
     return SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(value))
-}
-
-/**
- * Builds a shareable plain-text diagnostics report.
- */
-private fun buildDiagnosticsReport(
-    context: Context,
-    status: RefreshRateController.Status,
-    environment: DiagnosticsEnvironment,
-    accessibilityState: String,
-    powerSaveMode: Boolean,
-    lastHeartbeat: Long,
-    engineDebug: EngineDebugState.Snapshot
-): String {
-    val appContext = context.applicationContext
-    return buildString {
-        fun appendRow(label: Int, value: String) = appendLine("${appContext.getString(label)}: $value")
-
-        appendLine(appContext.getString(R.string.diagnostics_report_title))
-        appendLine(appContext.getString(R.string.diagnostics_report_separator))
-        appendLine(
-            appContext.getString(
-                R.string.diagnostics_report_app_version,
-                BuildConfig.VERSION_NAME,
-                BuildConfig.VERSION_CODE
-            )
-        )
-        appendRow(R.string.diagnostics_device, environment.device)
-        appendRow(R.string.diagnostics_system_version, environment.systemVersion)
-        appendLine(appContext.getString(R.string.diagnostics_report_vendor, status.vendor.toString()))
-        appendLine(
-            appContext.getString(
-                R.string.diagnostics_report_current_display,
-                status.displayHz.roundToInt()
-            )
-        )
-        appendRow(R.string.diagnostics_supported_rates, environment.supportedRates)
-        appendRow(R.string.diagnostics_custom_rates, environment.customRates)
-        appendRow(R.string.diagnostics_shizuku, environment.shizuku)
-        appendLine(appContext.getString(R.string.diagnostics_report_setting_key, status.selectedWritePath))
-        appendLine(appContext.getString(R.string.diagnostics_report_setting_value, status.selectedValue))
-        // Xiaomi builds differ in which key they honour, so list every known one.
-        status.candidateSettings.forEach {
-            appendLine("  ${it.namespace.name.lowercase()}/${it.key} = ${it.value ?: "-"}")
-        }
-        appendLine(appContext.getString(R.string.diagnostics_report_battery_saver, powerSaveMode.toString()))
-        appendLine()
-        appendLine(appContext.getString(R.string.diagnostics_report_current_mode, AdaptiveHzPrefs.getCurrentMode(appContext).name))
-        appendLine(appContext.getString(R.string.diagnostics_report_adb_granted, AdaptiveHzPrefs.isAdbGranted(appContext).toString()))
-        appendLine(appContext.getString(R.string.diagnostics_report_keep_alive, AdaptiveHzPrefs.isKeepAliveEnabled(appContext).toString()))
-        appendLine(appContext.getString(R.string.diagnostics_report_accessibility, accessibilityState))
-        appendLine(appContext.getString(R.string.diagnostics_report_last_heartbeat, formatTime(appContext, lastHeartbeat)))
-        appendLine()
-        appendLine(
-            appContext.getString(
-                R.string.diagnostics_report_foreground_package,
-                engineDebug.foregroundPackage.ifBlank {
-                    appContext.getString(R.string.empty_value_dash)
-                }
-            )
-        )
-        appendLine(
-            appContext.getString(
-                R.string.diagnostics_report_last_event,
-                engineDebug.lastEvent.ifBlank {
-                    appContext.getString(R.string.empty_value_dash)
-                }
-            )
-        )
-        appendLine(
-            appContext.getString(
-                R.string.diagnostics_report_last_write,
-                engineDebug.lastWrite.ifBlank {
-                    appContext.getString(R.string.empty_value_dash)
-                }
-            )
-        )
-        appendLine(appContext.getString(R.string.diagnostics_report_last_write_success, engineDebug.lastWriteSuccess.toString()))
-        appendLine(appContext.getString(R.string.diagnostics_report_debug_updated_at, formatTime(appContext, engineDebug.updatedAt)))
-    }
 }

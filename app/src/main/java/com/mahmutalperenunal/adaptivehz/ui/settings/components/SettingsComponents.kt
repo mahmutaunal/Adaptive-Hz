@@ -817,24 +817,6 @@ internal fun openPlayStoreApp(context: Context, packageName: String) {
 }
 
 /**
- * Launches an email client with a prefilled recipient and subject.
- */
-internal fun composeEmail(context: Context, email: String, subject: String) {
-    val appContext = context.applicationContext
-    val intent = Intent(Intent.ACTION_SENDTO).apply {
-        data = "mailto:$email".toUri()
-        putExtra(Intent.EXTRA_SUBJECT, subject)
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-
-    try {
-        appContext.startActivity(intent)
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(appContext, R.string.error, Toast.LENGTH_SHORT).show()
-    }
-}
-
-/**
  * Opens the Android share sheet with plain text content.
  */
 internal fun shareText(context: Context, title: String, text: String) {
