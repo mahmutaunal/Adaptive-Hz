@@ -92,6 +92,7 @@ fun DashboardComponent(
     onMaximumClick: () -> Unit,
     refreshRateCapabilities: RefreshRateCapabilities,
     shizukuAccessState: ShizukuAccessState,
+    shizukuRequired: Boolean,
     customMinimumRate: Int?,
     customMaximumRate: Int?,
     adaptiveTargetRate: Int?,
@@ -245,6 +246,14 @@ fun DashboardComponent(
         if (accessibilityBroken) {
             Text(
                 text = stringResource(id = R.string.accessibility_broken_adaptive_disabled),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+
+        if (shizukuRequired && appEnabled && shizukuAccessState != ShizukuAccessState.READY) {
+            Text(
+                text = stringResource(id = R.string.shizuku_required_inactive),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error
             )

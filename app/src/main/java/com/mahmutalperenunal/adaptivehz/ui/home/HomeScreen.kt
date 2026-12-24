@@ -154,6 +154,9 @@ fun HomeScreen(
     val labelManualTargetMax = stringResource(id = R.string.label_target_maximum)
     val labelSystemDefault = stringResource(id = R.string.label_target_system_default)
 
+    // On these devices no mode can work without Shizuku, so it is not just a recommendation.
+    val shizukuRequired = remember { DeviceVendorDetector.detect().requiresShizuku }
+    val toastShizukuRequired = stringResource(id = R.string.toast_shizuku_required)
     val showApplyResult: (RefreshRateApplyResult, String) -> Unit = { result, successMessage ->
         val customFallback = result is RefreshRateApplyResult.CustomFallbackApplied
         val success = !customFallback &&
@@ -162,6 +165,7 @@ fun HomeScreen(
             success -> successMessage
             !prefs.isAdbGranted(appContext) -> toastSecureSettingsMissing
             customFallback -> toastCustomRateUnavailable
+            shizukuRequired -> toastShizukuRequired
             else -> toastRefreshRateApplyFailed
         }
         Toast.makeText(
@@ -227,7 +231,9 @@ fun HomeScreen(
 
     // Normal modes do not need Shizuku, so changing them suggests it only once.
     fun runWithOneTimeShizukuRecommendation(action: () -> Unit) {
-        if (prefs.wasShizukuRecommendationShown(appContext)) {
+        if (shizukuRequired) {
+            runWithShizukuRecommendation(action)
+        } else if (prefs.wasShizukuRecommendationShown(appContext)) {
             action()
         } else {
             prefs.setShizukuRecommendationShown(appContext)
@@ -323,6 +329,9 @@ fun HomeScreen(
 
     // Setup is complete only after required permissions are ready and acknowledged.
     val requiredSetupReady = accessibilityConfigured && adbGranted
+    // Shizuku stops with every restart; that must not lead back to the setup later.
+    val canFinishSetup = requiredSetupReady &&
+        (!shizukuRequired || shizukuAccessState == ShizukuAccessState.READY)
     val setupComplete = requiredSetupReady && initialSetupCompleted.value
     var showQuickAccessDiscovery by remember { mutableStateOf(false) }
     var showUpdateConsent by remember { mutableStateOf(false) }
@@ -467,6 +476,7 @@ fun HomeScreen(
                     notificationsGranted = notificationsGranted,
                     usageAccessGranted = usagePermissionGranted,
                     shizukuAccessState = shizukuAccessState,
+                    shizukuRequired = shizukuRequired,
                     keepAliveEnabled = keepAliveEnabled,
                     isXiaomiDevice = isXiaomiDevice,
                     labelOn = labelOn,
@@ -675,6 +685,7 @@ fun HomeScreen(
                     },
                     refreshRateCapabilities = refreshRateCapabilities,
                     shizukuAccessState = shizukuAccessState,
+                    shizukuRequired = shizukuRequired,
                     customMinimumRate = customMinimumRate,
                     customMaximumRate = customMaximumRate,
                     adaptiveTargetRate = adaptiveTargetRate,
@@ -762,18 +773,18 @@ fun HomeScreen(
             ) {
                 FilledTonalButton(
                     onClick = {
-                        if (requiredSetupReady) {
+                        if (canFinishSetup) {
                             prefs.setInitialSetupCompleted(appContext, true)
                             initialSetupCompleted.value = true
                         }
                     },
-                    enabled = requiredSetupReady,
+                    enabled = canFinishSetup,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(id = R.string.setup_continue_button))
                 }
 
-                if (!requiredSetupReady) {
+                if (!canFinishSetup) {
                     Text(
                         text = stringResource(id = R.string.setup_continue_required_hint),
                         style = MaterialTheme.typography.bodySmall,
@@ -808,6 +819,7 @@ fun HomeScreen(
 
     pendingShizukuAction?.let { pendingAction ->
         ShizukuRecommendationDialog(
+            required = shizukuRequired,
             onDismiss = { pendingShizukuAction = null },
             onContinueWithoutShizuku = {
                 pendingShizukuAction = null

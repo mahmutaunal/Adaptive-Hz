@@ -58,6 +58,7 @@ fun SetupComponent(
     notificationsGranted: Boolean,
     usageAccessGranted: Boolean,
     shizukuAccessState: ShizukuAccessState,
+    shizukuRequired: Boolean,
     keepAliveEnabled: Boolean,
     isXiaomiDevice: Boolean,
     labelOn: String,
@@ -152,12 +153,20 @@ fun SetupComponent(
     SetupCard(
         icon = Icons.Outlined.TouchApp,
         title = stringResource(id = R.string.setup_shizuku_title),
-        description = stringResource(id = R.string.setup_shizuku_desc),
+        description = stringResource(
+            id = if (shizukuRequired) {
+                R.string.setup_shizuku_required_desc
+            } else {
+                R.string.setup_shizuku_desc
+            }
+        ),
         ok = shizukuAccessState == ShizukuAccessState.READY,
         primaryButtonText = stringResource(id = R.string.shizuku_grant_permission),
         onPrimaryClick = onRequestShizukuPermission,
         okLabelOverride = if (shizukuAccessState == ShizukuAccessState.READY) {
             stringResource(id = R.string.label_ok)
+        } else if (shizukuRequired) {
+            labelRequired
         } else {
             stringResource(id = R.string.label_recommended)
         },

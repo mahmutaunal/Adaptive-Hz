@@ -112,14 +112,20 @@
 
     <string name="setup_shizuku_title">Shizuku</string>
     <string name="setup_shizuku_desc">Opcional. O Shizuku melhora a detecção de toque e habilita valores personalizados seguros em dispositivos compatíveis. Os modos normais do Adaptive Hz funcionam sem ele.</string>
+    <string name="setup_shizuku_required_desc">Obrigatório neste dispositivo. As configurações de taxa só aceitam alterações pelo Shizuku, então nenhum modo do Adaptive Hz funciona sem ele.</string>
     <string name="setup_shizuku_ready_message">O Shizuku está em execução e a permissão foi concedida.</string>
     <string name="shizuku_recommendation_title">O Shizuku é recomendado</string>
     <string name="shizuku_recommendation_message">Os modos normais funcionam sem o Shizuku. Conceder a permissão melhora a detecção e é necessário para aplicar com segurança os valores personalizados compatíveis.</string>
+    <string name="shizuku_required_title">O Shizuku é obrigatório</string>
+    <string name="shizuku_required_message">Este dispositivo só aceita alterações de taxa pelo Shizuku. Sem ele, o modo escolhido é salvo, mas não tem efeito.</string>
+    <string name="shizuku_required_inactive">O Shizuku não está conectado, então o modo escolhido não tem efeito. Inicie o Shizuku e conceda a permissão.</string>
     <string name="shizuku_grant_permission">Conceder permissão do Shizuku</string>
     <string name="shizuku_continue_without">Continuar sem Shizuku</string>
     <string name="toast_shizuku_not_running">O Shizuku não está em execução. Inicie-o primeiro ou continue sem o Shizuku.</string>
+    <string name="toast_shizuku_required">Não foi possível alterar a taxa. Este dispositivo precisa do Shizuku em execução.</string>
     <string name="settings_shizuku_ready_summary">O Shizuku está em execução e a permissão foi concedida</string>
     <string name="settings_shizuku_recommended_summary">Opcional e recomendado para detecção precisa; necessário para valores personalizados seguros em dispositivos compatíveis</string>
+    <string name="settings_shizuku_required_summary">Obrigatório neste dispositivo para alterar a taxa de atualização</string>
 
     <!-- Common -->
     <string name="cd_back">Voltar</string>
@@ -465,6 +471,7 @@
     <string name="custom_refresh_rate_unsupported">Este dispositivo não oferece seleção de taxa de atualização personalizada.</string>
     <string name="custom_refresh_rate_only_standard">Este celular informa apenas %1$s Hz. Os modos Mínimo, Adaptativo e Máximo já usam essas taxas, então não há mais nada para escolher.</string>
     <string name="custom_refresh_rate_experimental">Experimental no Xiaomi HyperOS 3: alguns celulares podem não aplicar a taxa escolhida.</string>
+    <string name="custom_refresh_rate_experimental_device">Experimental neste dispositivo: algumas taxas podem não ser aplicadas.</string>
     <string name="custom_refresh_rate_inactive_not_running">%1$d Hz não está ativo porque o Shizuku não está em execução. O modo normal é usado até você iniciá-lo.</string>
     <string name="custom_refresh_rate_inactive_permission">%1$d Hz não está ativo porque falta a permissão do Shizuku. O modo normal é usado até você concedê-la.</string>
     <string name="custom_refresh_rate_inactive_rejected">Este celular não aceitou %1$d Hz, então o modo normal está em uso. Selecione a taxa novamente para tentar de novo.</string>

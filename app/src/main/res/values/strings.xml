@@ -112,14 +112,20 @@
 
     <string name="setup_shizuku_title">Shizuku</string>
     <string name="setup_shizuku_desc">Optional. Shizuku improves touch detection and enables safe custom refresh-rate values on supported devices. Normal Adaptive Hz modes continue to work without it.</string>
+    <string name="setup_shizuku_required_desc">Required on this device. Its refresh-rate settings accept changes only through Shizuku, so no Adaptive Hz mode can work without it.</string>
     <string name="setup_shizuku_ready_message">Shizuku is running and permission is granted.</string>
     <string name="shizuku_recommendation_title">Shizuku is recommended</string>
     <string name="shizuku_recommendation_message">Normal device modes can work without Shizuku. Granting permission improves interaction detection and is required to apply supported custom refresh-rate values safely.</string>
+    <string name="shizuku_required_title">Shizuku is required</string>
+    <string name="shizuku_required_message">This device accepts refresh-rate changes only through Shizuku. Without it, the selected mode is saved but has no effect.</string>
+    <string name="shizuku_required_inactive">Shizuku is not connected, so the selected mode has no effect. Start Shizuku and grant permission.</string>
     <string name="shizuku_grant_permission">Grant Shizuku permission</string>
     <string name="shizuku_continue_without">Continue without Shizuku</string>
     <string name="toast_shizuku_not_running">Shizuku is not running. Start it first, or continue without Shizuku.</string>
+    <string name="toast_shizuku_required">The refresh rate could not be changed. This device needs a running Shizuku.</string>
     <string name="settings_shizuku_ready_summary">Shizuku is running and permission is granted</string>
     <string name="settings_shizuku_recommended_summary">Optional but recommended for accurate interaction detection; required for safe custom values on supported devices</string>
+    <string name="settings_shizuku_required_summary">Required on this device to change the refresh rate</string>
 
     <!-- Common -->
     <string name="cd_back">Back</string>
@@ -466,6 +472,7 @@
     <string name="custom_refresh_rate_unsupported">This device does not support custom refresh-rate selection.</string>
     <string name="custom_refresh_rate_only_standard">This phone reports only %1$s Hz. The Minimum, Adaptive and Maximum modes already use these rates, so there is nothing else to select.</string>
     <string name="custom_refresh_rate_experimental">Experimental on Xiaomi HyperOS 3: some phones may not apply the selected rate.</string>
+    <string name="custom_refresh_rate_experimental_device">Experimental on this device: some rates may not be applied.</string>
     <string name="custom_refresh_rate_inactive_not_running">%1$d Hz is not active because Shizuku is not running. The normal mode is used until you start it.</string>
     <string name="custom_refresh_rate_inactive_permission">%1$d Hz is not active because Shizuku permission is missing. The normal mode is used until you grant it.</string>
     <string name="custom_refresh_rate_inactive_rejected">This phone did not accept %1$d Hz, so the normal mode is used. Select the rate again to retry.</string>

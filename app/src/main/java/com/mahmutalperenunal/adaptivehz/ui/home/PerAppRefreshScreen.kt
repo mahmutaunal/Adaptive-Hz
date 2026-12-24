@@ -89,6 +89,7 @@ import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccessState
 import com.mahmutalperenunal.adaptivehz.ui.components.CustomRateHints
 import com.mahmutalperenunal.adaptivehz.ui.components.customRateUnavailableReason
 import com.mahmutalperenunal.adaptivehz.ui.components.rememberRefreshRateCapabilities
+import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendorDetector
 import com.mahmutalperenunal.adaptivehz.ui.components.ShizukuRecommendationDialog
 import com.mahmutalperenunal.adaptivehz.ui.components.rememberShizukuAccessState
 
@@ -620,6 +621,7 @@ fun ProfileModePickerDialog(
 
     if (showShizukuRecommendation) {
         ShizukuRecommendationDialog(
+            required = DeviceVendorDetector.detect().requiresShizuku,
             onDismiss = { showShizukuRecommendation = false },
             onContinueWithoutShizuku = {
                 showShizukuRecommendation = false

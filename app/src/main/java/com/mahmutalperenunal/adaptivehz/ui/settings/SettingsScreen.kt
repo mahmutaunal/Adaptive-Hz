@@ -304,6 +304,8 @@ fun SettingsScreen(
                 title = stringResource(R.string.setup_shizuku_title),
                 subtitle = if (shizukuAccessState == ShizukuAccessState.READY) {
                     stringResource(R.string.settings_shizuku_ready_summary)
+                } else if (DeviceVendorDetector.detect().requiresShizuku) {
+                    stringResource(R.string.settings_shizuku_required_summary)
                 } else {
                     stringResource(R.string.settings_shizuku_recommended_summary)
                 },

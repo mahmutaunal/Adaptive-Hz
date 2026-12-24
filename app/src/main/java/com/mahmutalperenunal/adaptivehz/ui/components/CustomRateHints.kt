@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mahmutalperenunal.adaptivehz.R
+import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendor
+import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendorDetector
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccessState
 import com.mahmutalperenunal.adaptivehz.core.system.CustomRateAvailability
 import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
@@ -38,7 +40,13 @@ fun CustomRateHints(
 ) {
     if (experimental) {
         Text(
-            text = stringResource(R.string.custom_refresh_rate_experimental),
+            text = stringResource(
+                if (DeviceVendorDetector.detect() == DeviceVendor.XIAOMI) {
+                    R.string.custom_refresh_rate_experimental
+                } else {
+                    R.string.custom_refresh_rate_experimental_device
+                }
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

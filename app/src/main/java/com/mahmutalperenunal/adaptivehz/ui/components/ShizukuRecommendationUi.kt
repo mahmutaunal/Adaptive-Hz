@@ -59,14 +59,20 @@ fun rememberShizukuAccessState(): ShizukuAccessState {
 
 @Composable
 fun ShizukuRecommendationDialog(
+    required: Boolean,
     onDismiss: () -> Unit,
     onContinueWithoutShizuku: () -> Unit,
     onRequestPermission: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.shizuku_recommendation_title)) },
-        text = { Text(stringResource(R.string.shizuku_recommendation_message)) },
+        title = { Text(stringResource(
+            if (required) R.string.shizuku_required_title else R.string.shizuku_recommendation_title
+        )) },
+        text = { Text(stringResource(
+            if (required) R.string.shizuku_required_message
+            else R.string.shizuku_recommendation_message
+        )) },
         confirmButton = {
             TextButton(onClick = onRequestPermission) {
                 Text(stringResource(R.string.shizuku_grant_permission))
