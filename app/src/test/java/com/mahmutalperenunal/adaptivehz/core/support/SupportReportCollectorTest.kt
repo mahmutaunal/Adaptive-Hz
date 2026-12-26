@@ -3,6 +3,7 @@ package com.mahmutalperenunal.adaptivehz.core.support
 import android.app.Application
 import android.content.Context
 import android.provider.Settings
+import com.mahmutalperenunal.adaptivehz.core.debug.CustomRateDebugState
 import com.mahmutalperenunal.adaptivehz.core.debug.EngineDebugState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -48,6 +49,18 @@ class SupportReportCollectorTest {
 
         assertTrue(report, report.contains("Last event: TYPE_VIEW_CLICKED"))
         assertFalse(report, report.contains("com.example.private"))
+    }
+
+    @Test
+    fun `shows what happened to the last custom rate`() {
+        CustomRateDebugState.record(90, "not applied (Unsupported)", listOf("secure/x=90: write failed"))
+
+        val report = SupportReportCollector.collect(context, ReportSection.entries.toSet()).format()
+        CustomRateDebugState.clear()
+
+        assertTrue(report, report.contains("Last custom rate: 90 Hz not applied (Unsupported), 0 s ago"))
+        assertTrue(report, report.contains("\n  secure/x=90: write failed"))
+        assertTrue(report, report.contains("Shizuku helper connected: no"))
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.mahmutalperenunal.adaptivehz.core.engine
 
+import com.mahmutalperenunal.adaptivehz.core.debug.CustomRateDebugState
+import com.mahmutalperenunal.adaptivehz.core.debug.EngineDebugState
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AdaptiveHzMode
 import com.mahmutalperenunal.adaptivehz.core.engine.model.AppRefreshProfileMode
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
@@ -23,6 +25,7 @@ class CustomRateEngineTest : EngineTestHarness() {
     fun forgetEarlierTests() {
         CustomRefreshRateController.forgetRejectedRates()
         CustomRefreshRateController.restoreOriginal(context)
+        CustomRateDebugState.clear()
     }
 
     @After
@@ -122,6 +125,43 @@ class CustomRateEngineTest : EngineTestHarness() {
         val pinned = CustomRefreshRateController.resolveCapabilities(context)
         assertEquals(listOf(60, 80, 90, 120), pinned.supportedRates)
         assertTrue(pinned.customRateSelectionSupported)
+    }
+
+    @Test
+    fun `the report names the vendor write when the custom rate failed`() {
+        connect(FakeInputMonitorService())
+        startHyperOs3(adaptiveTarget = 90)
+        repeat(4) { send(CLICKED, APP) }
+
+        val lastWrite = EngineDebugState.snapshot.lastWrite
+        assertTrue(lastWrite, lastWrite.startsWith("HIGH secure/miui_refresh_rate=120"))
+        assertTrue(lastWrite, lastWrite.endsWith("instead of custom 90Hz"))
+
+        val attempt = CustomRateDebugState.lastAttempt!!
+        assertEquals(90, attempt.rateHz)
+        assertEquals("not applied (Unsupported)", attempt.outcome)
+        assertEquals(
+            setOf(
+                "secure/miui_refresh_rate=90: written, but the screen stayed at 60 Hz",
+                "secure/user_refresh_rate=90: written, but the screen stayed at 60 Hz"
+            ),
+            attempt.steps.toSet()
+        )
+    }
+
+    @Test
+    fun `the report tells a missing helper from a rate the phone refuses`() {
+        startHyperOs3(adaptiveTarget = 90)
+        touchAndWait()
+        val missing = CustomRateDebugState.lastAttempt!!
+        assertEquals("not tried, the Shizuku helper is not connected", missing.outcome)
+        assertEquals(emptyList<String>(), missing.steps)
+
+        connect(FakeInputMonitorService(onRate = ::showRate))
+        CustomRefreshRateController.applyFixedRate(context, 90)
+        val applied = CustomRateDebugState.lastAttempt!!
+        assertEquals("applied", applied.outcome)
+        assertEquals("secure/miui_refresh_rate=90: screen followed", applied.steps.last())
     }
 
     private fun touchAndWait() {

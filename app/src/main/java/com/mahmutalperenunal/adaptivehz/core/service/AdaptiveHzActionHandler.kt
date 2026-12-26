@@ -126,7 +126,8 @@ object AdaptiveHzActionHandler {
         )
 
         EngineDebugState.recordWrite(
-            label = "${mode.name}: ${write.label} / ${result::class.simpleName}",
+            label = "${mode.name}: ${write.label} / ${result::class.simpleName}" +
+                if (customFallbackRequired) ", instead of custom ${customRate}Hz" else "",
             success = result.isOperationalSuccess
         )
 

@@ -7,6 +7,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.Display
+import com.mahmutalperenunal.adaptivehz.core.debug.CustomRateDebugState
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendor
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendorDetector
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DisplayLimits
@@ -72,6 +73,9 @@ object CustomRefreshRateController {
     private var selectionCheckedAt = 0L
 
     private val hyperOsFailures = CustomRateFailureMemory()
+
+    /** Steps of the running attempt for the report; guarded by this object's lock. */
+    private val attemptSteps = mutableListOf<String>()
 
     private val _unavailableRates = MutableStateFlow<Set<Int>>(emptySet())
 
@@ -224,13 +228,25 @@ object CustomRefreshRateController {
 
     @Synchronized
     fun applyFixedRate(context: Context, refreshRateHz: Int): CustomRefreshRateResult {
+        // A rejected rate is not tried again, so the report keeps the attempt that rejected it.
+        val alreadyRejected = hyperOsFailures.isRejected(refreshRateHz)
+        attemptSteps.clear()
         return tryFixedRate(context.applicationContext, refreshRateHz).also { result ->
+            if (!alreadyRejected) {
+                CustomRateDebugState.record(refreshRateHz, describeOutcome(result), attemptSteps)
+            }
             if (result.isSuccess) {
                 _unavailableRates.update { it - refreshRateHz }
             } else if (ShizukuRefreshRateBridge.isAvailable()) {
                 _unavailableRates.update { it + refreshRateHz }
             }
         }
+    }
+
+    private fun describeOutcome(result: CustomRefreshRateResult): String = when {
+        result.isSuccess -> "applied"
+        !ShizukuRefreshRateBridge.isAvailable() -> "not tried, the Shizuku helper is not connected"
+        else -> "not applied (${result::class.simpleName})"
     }
 
     private fun tryFixedRate(appContext: Context, refreshRateHz: Int): CustomRefreshRateResult {
@@ -381,15 +397,10 @@ object CustomRefreshRateController {
             }
 
             val probeSucceeded = probeRate == null || (
-                ShizukuRefreshRateBridge.applyHyperOsRefreshRateSetting(candidate.key, probeRate) &&
-                    waitForActiveRate(context, probeRate, DISCOVERY_VERIFY_TIMEOUT_MS)
+                writeAndVerify(context, candidate.key, probeRate, DISCOVERY_VERIFY_TIMEOUT_MS)
                 )
             val targetSucceeded = probeSucceeded &&
-                ShizukuRefreshRateBridge.applyHyperOsRefreshRateSetting(
-                    candidate.key,
-                    refreshRateHz
-                ) &&
-                waitForActiveRate(context, refreshRateHz, APPLY_VERIFY_TIMEOUT_MS)
+                writeAndVerify(context, candidate.key, refreshRateHz, APPLY_VERIFY_TIMEOUT_MS)
 
             if (targetSucceeded) {
                 AdaptiveHzPrefs.saveVerifiedHyperOsCustomRoute(context, identity, candidate.key)
@@ -399,6 +410,7 @@ object CustomRefreshRateController {
 
             Log.w(TAG, "HyperOS candidate did not change physical mode: secure/${candidate.key}")
             if (!releaseAndRecoverHyperOsOverride(context)) {
+                attemptSteps += "secure/${candidate.key}: previous value not restored"
                 return CustomRefreshRateResult.Failed(rollbackSucceeded = false)
             }
             if (candidate.key == cachedKey) {
@@ -507,6 +519,27 @@ object CustomRefreshRateController {
 
     private fun isActiveRate(display: Display, targetHz: Int): Boolean {
         return abs(display.mode.refreshRate - targetHz) <= DISPLAY_RATE_TOLERANCE
+    }
+
+    /** Writes a HyperOS setting and checks whether the screen follows. */
+    private fun writeAndVerify(
+        context: Context,
+        key: String,
+        targetHz: Int,
+        timeoutMs: Long
+    ): Boolean {
+        val written = ShizukuRefreshRateBridge.applyHyperOsRefreshRateSetting(key, targetHz)
+        val followed = written && waitForActiveRate(context, targetHz, timeoutMs)
+        val reaction = when {
+            !written -> "write failed"
+            followed -> "screen followed"
+            else -> {
+                val activeHz = resolveDefaultDisplay(context)?.mode?.refreshRate?.roundToInt()
+                "written, but the screen stayed at ${activeHz ?: "-"} Hz"
+            }
+        }
+        attemptSteps += "secure/$key=$targetHz: $reaction"
+        return followed
     }
 
     private fun waitForActiveRate(context: Context, targetHz: Int, timeoutMs: Long): Boolean {

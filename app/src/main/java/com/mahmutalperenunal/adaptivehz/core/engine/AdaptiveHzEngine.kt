@@ -603,7 +603,7 @@ class AdaptiveHzEngine(
         val ok = applyCustomOrLegacy(target, customRate) { writeHighRefreshSetting(w) }
 
         EngineDebugState.recordWrite(
-            label = customRate?.let { "HIGH custom ${it}Hz" } ?: "HIGH ${w.label}",
+            label = writeLabel("HIGH", w, customRate),
             success = ok
         )
 
@@ -635,7 +635,7 @@ class AdaptiveHzEngine(
         val ok = applyCustomOrLegacy(target, customRate) { writeLowRefreshSetting(w) }
 
         EngineDebugState.recordWrite(
-            label = customRate?.let { "FORCE_MIN custom ${it}Hz" } ?: "FORCE_MIN ${w.label}",
+            label = writeLabel("FORCE_MIN", w, customRate),
             success = ok
         )
 
@@ -674,7 +674,7 @@ class AdaptiveHzEngine(
         val ok = applyCustomOrLegacy(target, customRate) { writeHighRefreshSetting(w) }
 
         EngineDebugState.recordWrite(
-            label = customRate?.let { "FORCE_MAX custom ${it}Hz" } ?: "FORCE_MAX ${w.label}",
+            label = writeLabel("FORCE_MAX", w, customRate),
             success = ok
         )
 
@@ -724,7 +724,7 @@ class AdaptiveHzEngine(
         val ok = applyCustomOrLegacy(target, customRate) { writeLowRefreshSetting(w) }
 
         EngineDebugState.recordWrite(
-            label = customRate?.let { "LOW custom ${it}Hz" } ?: "LOW ${w.label}",
+            label = writeLabel("LOW", w, customRate),
             success = ok
         )
 
@@ -834,6 +834,13 @@ class AdaptiveHzEngine(
                 logTransitionLatency("custom-fallback-${customRate}Hz", startedAt)
             }
         }
+    }
+
+    /** Names what was really written, which is not the custom rate when that rate failed. */
+    private fun writeLabel(name: String, write: SettingWrite, customRate: Int?): String = when {
+        customRate == null -> "$name ${write.label}"
+        customRateInEffect -> "$name custom ${customRate}Hz"
+        else -> "$name ${write.label}, instead of custom ${customRate}Hz"
     }
 
     private fun logTransitionLatency(path: String, startedAt: Long) {

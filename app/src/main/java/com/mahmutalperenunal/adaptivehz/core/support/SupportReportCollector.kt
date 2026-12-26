@@ -18,12 +18,14 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.mahmutalperenunal.adaptivehz.BuildConfig
 import com.mahmutalperenunal.adaptivehz.core.apps.RecentAppsProvider
+import com.mahmutalperenunal.adaptivehz.core.debug.CustomRateDebugState
 import com.mahmutalperenunal.adaptivehz.core.debug.EngineDebugState
 import com.mahmutalperenunal.adaptivehz.core.engine.AdaptiveHzRuntimeState
 import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendorDetector
 import com.mahmutalperenunal.adaptivehz.core.health.AccessibilityHeartbeat
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccess
+import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuRefreshRateBridge
 import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -210,6 +212,7 @@ object SupportReportCollector {
             "Write secure settings: ${yesNo(canWriteSettings)}",
             "Accessibility service: ${AdaptiveHzRuntimeState.getAccessibilityState(context)}",
             "Shizuku: ${ShizukuAccess.readState()}, version $shizukuVersion",
+            "Shizuku helper connected: ${yesNo(ShizukuRefreshRateBridge.isAvailable())}",
             "Setup finished: ${yesNo(AdaptiveHzPrefs.isInitialSetupCompleted(context))}",
             "Stability Mode: ${yesNo(AdaptiveHzPrefs.isKeepAliveEnabled(context))}",
             "Battery restrictions removed: " +
@@ -246,7 +249,14 @@ object SupportReportCollector {
             "Last event: ${eventName(engine.lastEvent)}",
             "Last write: ${engine.lastWrite.ifBlank { "-" }}, successful: ${yesNo(engine.lastWriteSuccess)}",
             "Last activity: ${age(engine.updatedAt)}"
-        )
+        ) + readLastCustomRate()
+    }
+
+    private fun readLastCustomRate(): List<String> {
+        val attempt = CustomRateDebugState.lastAttempt ?: return listOf("Last custom rate: none")
+        return listOf(
+            "Last custom rate: ${attempt.rateHz} Hz ${attempt.outcome}, ${age(attempt.finishedAt)}"
+        ) + attempt.steps.map { "  $it" }
     }
 
     /** The event is stored together with the app it came from, which is left out here. */
