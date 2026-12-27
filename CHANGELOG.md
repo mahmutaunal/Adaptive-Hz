@@ -2,6 +2,13 @@
 
 The main changes in each version. Full notes and downloads are on the [releases page](https://github.com/mahmutaunal/Adaptive-Hz/releases).
 
+## Unreleased
+
+**New: easier setup**
+- With Shizuku running, the app can grant its required permission itself. A computer is no longer needed for that step.
+- The setup explains the extra Xiaomi developer option and Android's "Restricted setting" message.
+- "Need help with the setup?" first shows which steps are missing and how to solve them. An email to the developer is still one tap away.
+
 ## 2.5.0 beta (December 2026)
 
 **New**

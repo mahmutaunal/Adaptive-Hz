@@ -488,4 +488,29 @@
     <string name="usage_reporting_section">Privacidad</string>
     <string name="usage_reporting_title">Informes de errores y estadísticas de uso</string>
     <string name="usage_reporting_summary">Ayuda a corregir errores y a ver qué teléfonos necesitan mejoras. Sin anuncios ni identificador de publicidad. No se envían las aplicaciones que usas ni lo que escribes.</string>
+
+    <!-- Setup - grant through Shizuku, hints and help -->
+    <string name="setup_adb_desc_with_shizuku">Obligatorio. Shizuku puede concederlo aquí, sin computadora.</string>
+    <string name="setup_adb_instruction_alternative">O ejecuta esto en tu computadora:</string>
+    <string name="setup_shizuku_grant_button">Conceder con Shizuku</string>
+    <string name="setup_shizuku_granting">Concediendo…</string>
+    <string name="setup_shizuku_grant_blocked_xiaomi">Tu teléfono lo bloqueó. Activa “Depuración USB (ajustes de seguridad)” en las opciones de desarrollador y vuelve a intentarlo.</string>
+    <string name="setup_shizuku_grant_blocked">Tu teléfono lo bloqueó. Busca en las opciones de desarrollador un ajuste que limite la depuración USB o supervise los permisos y vuelve a intentarlo.</string>
+    <string name="setup_shizuku_grant_not_connected">Shizuku no respondió. Abre Shizuku, comprueba que esté activo y vuelve a intentarlo.</string>
+    <string name="setup_shizuku_grant_failed">No funcionó. Inténtalo de nuevo o usa el comando para computadora que aparece abajo.</string>
+    <string name="setup_shizuku_ready_next_message">Shizuku está listo. Ahora toca “Conceder con Shizuku” en el paso Permiso ADB de arriba.</string>
+    <string name="setup_no_computer_hint">¿No tienes computadora? Configura la aplicación Shizuku y permite el acceso en el paso Shizuku de abajo. Aquí aparecerá un botón para conceder este permiso.</string>
+    <string name="setup_xiaomi_usb_hint">Xiaomi, Redmi y POCO: activa primero “Depuración USB (ajustes de seguridad)” en las opciones de desarrollador. Si no, el teléfono puede rechazar este permiso.</string>
+    <string name="setup_restricted_hint">¿Android muestra “Ajuste restringido”? Abre la información de la aplicación, toca ⋮ arriba y elige “Permitir ajustes restringidos”. Luego vuelve a intentarlo.</string>
+    <string name="setup_open_app_info">Abrir información de la aplicación</string>
+    <string name="setup_help_title">Lo que falta</string>
+    <string name="setup_help_ready">Todos los pasos obligatorios están listos. Toca Continuar.</string>
+    <string name="setup_help_accessibility">Toca “Abrir accesibilidad”, elige Adaptive Hz y actívalo. Si Android muestra “Ajuste restringido”, abre la información de la aplicación, toca ⋮ y elige “Permitir ajustes restringidos”.</string>
+    <string name="setup_help_permission_shizuku">Toca “Conceder con Shizuku” en este paso. No necesitas computadora.</string>
+    <string name="setup_help_permission">Con computadora: activa la depuración USB, conecta el teléfono y ejecuta el comando que aparece en este paso.\nSin computadora: configura la aplicación Shizuku y permite el acceso. Aparecerá un botón en este paso.</string>
+    <string name="setup_help_shizuku">Este teléfono necesita Shizuku. Inicia la aplicación Shizuku y concede el permiso en el paso Shizuku.</string>
+    <string name="setup_help_single_rate">Tu pantalla informa de una sola frecuencia (%1$d Hz). Es probable que Adaptive Hz no tenga efecto en este teléfono.</string>
+    <string name="setup_help_write">Escribir al desarrollador</string>
+    <string name="setup_help_open_guide">Abrir la guía de configuración (en inglés)</string>
+    <string name="setup_guide_url">https://www.alpwarestudio.com/en/products/adaptive-hz/#setup</string>
 </resources>

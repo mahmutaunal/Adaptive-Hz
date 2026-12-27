@@ -74,12 +74,16 @@ import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendor
 import com.mahmutalperenunal.adaptivehz.core.system.RootManager
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccess
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccessState
+import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuGrantResult
+import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuPermissionGranter
 import com.mahmutalperenunal.adaptivehz.core.quickaccess.QuickAccessManager
 import com.mahmutalperenunal.adaptivehz.core.update.GitHubUpdateChecker
 import com.mahmutalperenunal.adaptivehz.core.update.StableRelease
 import com.mahmutalperenunal.adaptivehz.core.update.UpdateCheckResult
 import com.mahmutalperenunal.adaptivehz.ui.home.components.DashboardComponent
 import com.mahmutalperenunal.adaptivehz.ui.home.components.SetupComponent
+import com.mahmutalperenunal.adaptivehz.ui.home.components.SetupHelpDialog
+import com.mahmutalperenunal.adaptivehz.ui.home.components.missingSetupSteps
 import com.mahmutalperenunal.adaptivehz.ui.settings.components.QuickAccessDiscoverySheet
 import com.mahmutalperenunal.adaptivehz.ui.settings.components.ProjectSupportCard
 import com.mahmutalperenunal.adaptivehz.core.support.CrashLog
@@ -216,6 +220,10 @@ fun HomeScreen(
     val isXiaomiDevice = remember { DeviceVendorDetector.detect() == DeviceVendor.XIAOMI }
 
     var rootAvailable by remember { mutableStateOf(false) }
+    var grantingWithShizuku by remember { mutableStateOf(false) }
+    var shizukuGrantProblem by remember { mutableStateOf<ShizukuGrantResult?>(null) }
+    val setupGuideUrl = stringResource(id = R.string.setup_guide_url)
+    var showSetupHelp by rememberSaveable { mutableStateOf(false) }
 
     val initialSetupCompleted = remember { mutableStateOf(prefs.isInitialSetupCompleted(appContext)) }
 
@@ -509,6 +517,8 @@ fun HomeScreen(
                     toastStabilityDisabled = toastStabilityDisabled,
                     toastOpenNotificationSettingsFailed = toastOpenNotificationSettingsFailed,
                     rootAvailable = rootAvailable,
+                    grantingWithShizuku = grantingWithShizuku,
+                    shizukuGrantProblem = shizukuGrantProblem,
                     onOpenAccessibilitySettings = openAccessibilitySettings,
                     // Verifies WRITE_SECURE_SETTINGS through permission and safe write checks.
                     onVerifyAdb = {
@@ -589,6 +599,30 @@ fun HomeScreen(
                             }
                         }
                     },
+                    onGrantWithShizuku = {
+                        if (!grantingWithShizuku) {
+                            grantingWithShizuku = true
+                            refreshScope.launch {
+                                try {
+                                    val result = ShizukuPermissionGranter.grant(appContext)
+                                    val granted = result == ShizukuGrantResult.GRANTED
+                                    shizukuGrantProblem = result.takeUnless { granted }
+                                    prefs.setAdbGranted(appContext, granted)
+                                    adbGranted = granted
+                                    if (granted) {
+                                        Toast.makeText(
+                                            appContext,
+                                            toastRootGrantSuccess,
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                } finally {
+                                    grantingWithShizuku = false
+                                }
+                            }
+                        }
+                    },
+                    onOpenAppInfo = { openAppInfo(context) },
                     onRequestIgnoreBatteryOptimizations = {
                         requestIgnoreBatteryOptimizations()
                     },
@@ -841,11 +875,31 @@ fun HomeScreen(
                 }
 
                 // The settings, and with them the support screen, open only after the setup.
-                TextButton(onClick = { writeMail(SupportTopic.SETUP) }) {
+                TextButton(onClick = { showSetupHelp = true }) {
                     Text(stringResource(id = R.string.support_setup_help))
                 }
             }
         }
+    }
+
+    if (showSetupHelp && !setupComplete) {
+        SetupHelpDialog(
+            missingSteps = missingSetupSteps(
+                accessibilityEnabled = accessibilityConfigured,
+                permissionGranted = adbGranted,
+                shizukuRequired = shizukuRequired,
+                shizukuReady = shizukuAccessState == ShizukuAccessState.READY
+            ),
+            shizukuReady = shizukuAccessState == ShizukuAccessState.READY,
+            isXiaomiDevice = isXiaomiDevice,
+            supportedRates = refreshRateCapabilities.supportedRates,
+            onOpenGuide = { openExternalUrl(context, setupGuideUrl) },
+            onWriteMail = {
+                showSetupHelp = false
+                writeMail(SupportTopic.SETUP)
+            },
+            onDismiss = { showSetupHelp = false }
+        )
     }
 
     selectedDashboardApp.value?.let { app ->
@@ -931,6 +985,19 @@ fun HomeScreen(
             },
             onDismiss = { availableRelease = null }
         )
+    }
+}
+
+private fun openAppInfo(context: android.content.Context) {
+    try {
+        context.startActivity(
+            Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                "package:${context.packageName}".toUri()
+            )
+        )
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.error, Toast.LENGTH_SHORT).show()
     }
 }
 

@@ -83,7 +83,7 @@ Depending on the topic, the draft contains:
 - brand, device and build name, Android version, security patch, and One UI, HyperOS or ROM version;
 - every display mode the phone reports, battery saver, and thermal status;
 - system settings whose names concern the refresh rate, with their values;
-- which permissions and options are on, the Shizuku state and version, and whether the app was installed from Google Play or a file;
+- which permissions and options are on, the Shizuku state and version, the result of granting the permission through Shizuku, and whether the app was installed from Google Play or a file;
 - selected mode and rates, the last engine action, and the type of the last Accessibility event, without the app it came from;
 - the times and reasons of the last five stops of Adaptive Hz, as recorded by Android;
 - the last crash of Adaptive Hz, if there was one.

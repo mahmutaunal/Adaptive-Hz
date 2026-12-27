@@ -484,4 +484,29 @@
     <string name="usage_reporting_section">Privacy</string>
     <string name="usage_reporting_title">Crash reports and usage statistics</string>
     <string name="usage_reporting_summary">Helps to fix errors and shows which phones need work. No ads and no advertising ID. The apps you use and what you type are not sent.</string>
+
+    <!-- Setup - grant through Shizuku, hints and help -->
+    <string name="setup_adb_desc_with_shizuku">Required. Shizuku can grant it here, without a computer.</string>
+    <string name="setup_adb_instruction_alternative">Or run this on your computer:</string>
+    <string name="setup_shizuku_grant_button">Grant with Shizuku</string>
+    <string name="setup_shizuku_granting">Granting…</string>
+    <string name="setup_shizuku_grant_blocked_xiaomi">Your phone blocked it. Turn on “USB debugging (Security settings)” in the developer options, then try again.</string>
+    <string name="setup_shizuku_grant_blocked">Your phone blocked it. Look in the developer options for a setting that limits USB debugging or monitors permissions, then try again.</string>
+    <string name="setup_shizuku_grant_not_connected">Shizuku did not answer. Open Shizuku, check that it is running, then try again.</string>
+    <string name="setup_shizuku_grant_failed">That did not work. Try again, or use the command for a computer below.</string>
+    <string name="setup_shizuku_ready_next_message">Shizuku is ready. Now tap “Grant with Shizuku” in the ADB Permission step above.</string>
+    <string name="setup_no_computer_hint">No computer? Set up the Shizuku app, then allow access in the Shizuku step below. A button to grant this permission then appears here.</string>
+    <string name="setup_xiaomi_usb_hint">Xiaomi, Redmi and POCO: first turn on “USB debugging (Security settings)” in the developer options. Otherwise the phone can refuse this permission.</string>
+    <string name="setup_restricted_hint">Does Android show “Restricted setting”? Open the app info, tap ⋮ at the top and choose “Allow restricted settings”. Then try again.</string>
+    <string name="setup_open_app_info">Open app info</string>
+    <string name="setup_help_title">What is still missing</string>
+    <string name="setup_help_ready">All required steps are done. Tap Continue.</string>
+    <string name="setup_help_accessibility">Tap “Open Accessibility”, choose Adaptive Hz and turn it on. If Android shows “Restricted setting”, open the app info, tap ⋮ and choose “Allow restricted settings”.</string>
+    <string name="setup_help_permission_shizuku">Tap “Grant with Shizuku” in this step. You do not need a computer.</string>
+    <string name="setup_help_permission">With a computer: turn on USB debugging, connect the phone and run the command shown in this step.\nWithout a computer: set up the Shizuku app and allow access. A grant button then appears in this step.</string>
+    <string name="setup_help_shizuku">This phone needs Shizuku. Start the Shizuku app, then tap “Grant Shizuku permission” in the Shizuku step.</string>
+    <string name="setup_help_single_rate">Your screen reports only one refresh rate (%1$d Hz). Adaptive Hz probably has no effect on this phone.</string>
+    <string name="setup_help_write">Write to the developer</string>
+    <string name="setup_help_open_guide">Open the setup guide</string>
+    <string name="setup_guide_url">https://www.alpwarestudio.com/en/products/adaptive-hz/#setup</string>
 </resources>

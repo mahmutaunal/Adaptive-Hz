@@ -30,7 +30,14 @@ enum class SupportTopic(val sections: Set<ReportSection>) {
         )
     ),
     SWITCHING(ReportSection.entries.toSet() - ReportSection.CRASH),
-    SETUP(setOf(ReportSection.APP, ReportSection.PHONE, ReportSection.SETUP)),
+    SETUP(
+        setOf(
+            ReportSection.APP,
+            ReportSection.PHONE,
+            ReportSection.DISPLAY,
+            ReportSection.SETUP
+        )
+    ),
     DEVICE_RESULT(
         setOf(
             ReportSection.APP,

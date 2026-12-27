@@ -18,11 +18,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +48,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import com.mahmutalperenunal.adaptivehz.R
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccessState
+import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuGrantResult
 
 /**
  * Setup flow shown before the main dashboard becomes available.
@@ -69,9 +72,13 @@ fun SetupComponent(
     toastStabilityDisabled: String,
     toastOpenNotificationSettingsFailed: String,
     rootAvailable: Boolean,
+    grantingWithShizuku: Boolean,
+    shizukuGrantProblem: ShizukuGrantResult?,
     onOpenAccessibilitySettings: () -> Unit,
     onVerifyAdb: () -> Unit,
     onGrantWithRoot: () -> Unit,
+    onGrantWithShizuku: () -> Unit,
+    onOpenAppInfo: () -> Unit,
     onRequestIgnoreBatteryOptimizations: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
@@ -79,6 +86,7 @@ fun SetupComponent(
     onSetKeepAliveEnabled: (Boolean) -> Unit
 ) {
     val context = LocalContext.current.applicationContext
+    val shizukuReady = shizukuAccessState == ShizukuAccessState.READY
 
     SetupHeroCard(
         title = stringResource(id = R.string.setup_title),
@@ -94,7 +102,16 @@ fun SetupComponent(
         ok = accessibilityEnabled,
         primaryButtonText = stringResource(id = R.string.setup_accessibility_button),
         onPrimaryClick = onOpenAccessibilitySettings,
-        successMessage = stringResource(id = R.string.setup_accessibility_enabled_message)
+        successMessage = stringResource(id = R.string.setup_accessibility_enabled_message),
+        secondaryContent = {
+            // Android 13 and newer hold the service back for apps installed from a file.
+            if (!accessibilityEnabled && Build.VERSION.SDK_INT >= 33) {
+                SetupHint(text = stringResource(id = R.string.setup_restricted_hint))
+                TextButton(onClick = onOpenAppInfo) {
+                    Text(stringResource(id = R.string.setup_open_app_info))
+                }
+            }
+        }
     )
 
     Spacer(modifier = Modifier.height(16.dp))
@@ -102,16 +119,60 @@ fun SetupComponent(
     SetupCard(
         icon = Icons.Outlined.Terminal,
         title = stringResource(id = R.string.setup_adb_title),
-        description = if (rootAvailable) {
-            stringResource(id = R.string.setup_adb_desc_with_root)
-        } else {
-            stringResource(id = R.string.setup_adb_desc)
+        description = when {
+            shizukuReady -> stringResource(id = R.string.setup_adb_desc_with_shizuku)
+            rootAvailable -> stringResource(id = R.string.setup_adb_desc_with_root)
+            else -> stringResource(id = R.string.setup_adb_desc)
         },
         ok = adbGranted,
         primaryButtonText = stringResource(id = R.string.setup_adb_verify),
         onPrimaryClick = onVerifyAdb,
         successMessage = stringResource(id = R.string.setup_adb_granted_message),
         secondaryContent = {
+            if (!adbGranted && shizukuReady) {
+                Button(
+                    onClick = onGrantWithShizuku,
+                    enabled = !grantingWithShizuku,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Text(
+                        stringResource(
+                            id = if (grantingWithShizuku) {
+                                R.string.setup_shizuku_granting
+                            } else {
+                                R.string.setup_shizuku_grant_button
+                            }
+                        )
+                    )
+                }
+
+                if (shizukuGrantProblem != null && !grantingWithShizuku) {
+                    Text(
+                        text = stringResource(
+                            id = when (shizukuGrantProblem) {
+                                ShizukuGrantResult.BLOCKED -> if (isXiaomiDevice) {
+                                    R.string.setup_shizuku_grant_blocked_xiaomi
+                                } else {
+                                    R.string.setup_shizuku_grant_blocked
+                                }
+                                ShizukuGrantResult.NOT_CONNECTED ->
+                                    R.string.setup_shizuku_grant_not_connected
+                                else -> R.string.setup_shizuku_grant_failed
+                            }
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            } else if (!adbGranted) {
+                SetupHint(text = stringResource(id = R.string.setup_no_computer_hint))
+            }
+
+            if (!adbGranted && isXiaomiDevice) {
+                SetupHint(text = stringResource(id = R.string.setup_xiaomi_usb_hint))
+            }
+
             if (!adbGranted && rootAvailable) {
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -141,7 +202,13 @@ fun SetupComponent(
 
             if (!adbGranted) {
                 CodeBlock(
-                    label = stringResource(id = R.string.setup_adb_instruction),
+                    label = stringResource(
+                        id = if (shizukuReady) {
+                            R.string.setup_adb_instruction_alternative
+                        } else {
+                            R.string.setup_adb_instruction
+                        }
+                    ),
                     text = "adb shell pm grant com.mahmutalperenunal.adaptivehz android.permission.WRITE_SECURE_SETTINGS"
                 )
             }
@@ -170,7 +237,13 @@ fun SetupComponent(
         } else {
             stringResource(id = R.string.label_recommended)
         },
-        successMessage = stringResource(id = R.string.setup_shizuku_ready_message)
+        successMessage = stringResource(
+            id = if (adbGranted) {
+                R.string.setup_shizuku_ready_message
+            } else {
+                R.string.setup_shizuku_ready_next_message
+            }
+        )
     )
 
     Spacer(modifier = Modifier.height(16.dp))
@@ -395,6 +468,15 @@ private fun SetupCard(
             }
         }
     }
+}
+
+@Composable
+private fun SetupHint(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 @Composable

@@ -488,4 +488,29 @@
     <string name="usage_reporting_section">Gizlilik</string>
     <string name="usage_reporting_title">Hata raporları ve kullanım istatistikleri</string>
     <string name="usage_reporting_summary">Hataları düzeltmeye ve hangi telefonlarda çalışma gerektiğini görmeye yarar. Reklam ve reklam kimliği yoktur. Kullandığınız uygulamalar ve yazdıklarınız gönderilmez.</string>
+
+    <!-- Setup - grant through Shizuku, hints and help -->
+    <string name="setup_adb_desc_with_shizuku">Zorunlu. Shizuku bu izni bilgisayar olmadan buradan verebilir.</string>
+    <string name="setup_adb_instruction_alternative">Veya bilgisayarınızda şu komutu çalıştırın:</string>
+    <string name="setup_shizuku_grant_button">Shizuku ile İzin Ver</string>
+    <string name="setup_shizuku_granting">İzin veriliyor…</string>
+    <string name="setup_shizuku_grant_blocked_xiaomi">Telefonunuz izni engelledi. Geliştirici seçeneklerinde “USB hata ayıklama (Güvenlik ayarları)” seçeneğini açıp tekrar deneyin.</string>
+    <string name="setup_shizuku_grant_blocked">Telefonunuz izni engelledi. Geliştirici seçeneklerinde USB hata ayıklamayı kısıtlayan veya izinleri izleyen bir ayar olup olmadığına bakıp tekrar deneyin.</string>
+    <string name="setup_shizuku_grant_not_connected">Shizuku yanıt vermedi. Shizuku’yu açın, çalıştığını kontrol edin ve tekrar deneyin.</string>
+    <string name="setup_shizuku_grant_failed">İşlem başarısız oldu. Tekrar deneyin veya aşağıdaki bilgisayar komutunu kullanın.</string>
+    <string name="setup_shizuku_ready_next_message">Shizuku hazır. Şimdi yukarıdaki ADB İzni adımında “Shizuku ile İzin Ver” düğmesine dokunun.</string>
+    <string name="setup_no_computer_hint">Bilgisayarınız yok mu? Shizuku uygulamasını kurun ve aşağıdaki Shizuku adımında erişime izin verin. Ardından bu izni vermek için burada bir düğme görünür.</string>
+    <string name="setup_xiaomi_usb_hint">Xiaomi, Redmi ve POCO: Önce geliştirici seçeneklerinde “USB hata ayıklama (Güvenlik ayarları)” seçeneğini açın. Aksi hâlde telefon bu izni reddedebilir.</string>
+    <string name="setup_restricted_hint">Android “Kısıtlanmış ayar” uyarısı mı gösteriyor? Uygulama bilgilerini açın, üstteki ⋮ simgesine dokunun ve “Kısıtlanmış ayarlara izin ver” seçeneğini seçin. Ardından tekrar deneyin.</string>
+    <string name="setup_open_app_info">Uygulama Bilgilerini Aç</string>
+    <string name="setup_help_title">Eksik kalanlar</string>
+    <string name="setup_help_ready">Zorunlu adımların tümü tamam. “Devam et” düğmesine dokunun.</string>
+    <string name="setup_help_accessibility">“Erişilebilirliği Aç” düğmesine dokunun, Adaptive Hz’i seçip açın. Android “Kısıtlanmış ayar” uyarısı gösterirse uygulama bilgilerini açın, ⋮ simgesine dokunun ve “Kısıtlanmış ayarlara izin ver” seçeneğini seçin.</string>
+    <string name="setup_help_permission_shizuku">Bu adımdaki “Shizuku ile İzin Ver” düğmesine dokunun. Bilgisayar gerekmez.</string>
+    <string name="setup_help_permission">Bilgisayarla: USB hata ayıklamayı açın, telefonu bağlayın ve bu adımdaki komutu çalıştırın.\nBilgisayarsız: Shizuku uygulamasını kurup erişime izin verin. Ardından bu adımda bir izin düğmesi görünür.</string>
+    <string name="setup_help_shizuku">Bu telefonda Shizuku gerekir. Shizuku uygulamasını başlatın, ardından Shizuku adımında “Shizuku izni ver” düğmesine dokunun.</string>
+    <string name="setup_help_single_rate">Ekranınız yalnızca bir yenileme hızı bildiriyor (%1$d Hz). Adaptive Hz büyük olasılıkla bu telefonda etkili olmaz.</string>
+    <string name="setup_help_write">Geliştiriciye yaz</string>
+    <string name="setup_help_open_guide">Kurulum rehberini aç</string>
+    <string name="setup_guide_url">https://www.alpwarestudio.com/tr/products/adaptive-hz/#setup</string>
 </resources>

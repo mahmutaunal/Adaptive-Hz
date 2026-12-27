@@ -25,6 +25,7 @@ import com.mahmutalperenunal.adaptivehz.core.engine.model.DeviceVendorDetector
 import com.mahmutalperenunal.adaptivehz.core.health.AccessibilityHeartbeat
 import com.mahmutalperenunal.adaptivehz.core.prefs.AdaptiveHzPrefs
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuAccess
+import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuPermissionGranter
 import com.mahmutalperenunal.adaptivehz.core.shizuku.ShizukuRefreshRateBridge
 import com.mahmutalperenunal.adaptivehz.core.system.CustomRefreshRateController
 import java.time.Instant
@@ -213,6 +214,7 @@ object SupportReportCollector {
             "Accessibility service: ${AdaptiveHzRuntimeState.getAccessibilityState(context)}",
             "Shizuku: ${ShizukuAccess.readState()}, version $shizukuVersion",
             "Shizuku helper connected: ${yesNo(ShizukuRefreshRateBridge.isAvailable())}",
+            "Grant through Shizuku: ${ShizukuPermissionGranter.lastAttempt ?: "not tried"}",
             "Setup finished: ${yesNo(AdaptiveHzPrefs.isInitialSetupCompleted(context))}",
             "Stability Mode: ${yesNo(AdaptiveHzPrefs.isKeepAliveEnabled(context))}",
             "Battery restrictions removed: " +
