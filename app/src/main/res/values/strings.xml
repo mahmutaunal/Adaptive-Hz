@@ -441,7 +441,7 @@
     <string name="support_summary">Ready-made emails for errors, missing refresh rates and ideas.</string>
     <string name="support_intro">Choose a topic and describe it in a few words. Your email app then opens with a ready draft.</string>
     <string name="support_description_label">Your description</string>
-    <string name="support_description_hint">Required. One or two sentences are enough.</string>
+    <string name="support_description_hint">Required. One or two sentences are enough. You do not need to add your email address.</string>
     <string name="support_privacy">Nothing is sent until you press Send in your email app. The draft shows everything it contains, and you can delete any line. The app does not add your name, accounts, phone number or the apps you use.</string>
     <string name="support_section_problem">Problem</string>
     <string name="support_section_feedback">Feedback</string>

@@ -445,7 +445,7 @@
     <string name="support_summary">Correos preparados para errores, frecuencias que faltan e ideas.</string>
     <string name="support_intro">Elige un tema y descríbelo en pocas palabras. Después, tu aplicación de correo se abre con un borrador listo.</string>
     <string name="support_description_label">Tu descripción</string>
-    <string name="support_description_hint">Obligatorio. Bastan una o dos frases.</string>
+    <string name="support_description_hint">Obligatorio. Bastan una o dos frases. No hace falta que escribas tu correo.</string>
     <string name="support_privacy">No se envía nada hasta que pulsas Enviar en tu aplicación de correo. El borrador muestra todo lo que contiene y puedes borrar cualquier línea. La aplicación no añade tu nombre, tus cuentas, tu número de teléfono ni las aplicaciones que usas.</string>
     <string name="support_section_problem">Problema</string>
     <string name="support_section_feedback">Comentarios</string>

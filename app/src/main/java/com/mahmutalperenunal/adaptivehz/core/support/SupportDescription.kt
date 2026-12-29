@@ -21,6 +21,12 @@ object SupportDescription {
     const val MAX_LENGTH = 2_000
     private const val MIN_CHARACTERS = 10
 
-    /** Keeps empty mails out, and still accepts a short answer such as "stays at 60 Hz". */
-    fun isSufficient(text: String): Boolean = text.count(Char::isLetterOrDigit) >= MIN_CHARACTERS
+    private val addressOrLink = Regex("""\S+@\S+|(?:https?://|www\.)\S+""", RegexOption.IGNORE_CASE)
+
+    /**
+     * Keeps empty mails out, and still accepts a short answer such as "stays at 60 Hz". Addresses
+     * and links do not count, because they do not describe a problem.
+     */
+    fun isSufficient(text: String): Boolean =
+        text.replace(addressOrLink, " ").count(Char::isLetterOrDigit) >= MIN_CHARACTERS
 }

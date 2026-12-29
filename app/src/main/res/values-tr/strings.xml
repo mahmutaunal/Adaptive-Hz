@@ -445,7 +445,7 @@
     <string name="support_summary">Hatalar, eksik yenileme hızları ve öneriler için hazır e-postalar.</string>
     <string name="support_intro">Bir konu seçin ve birkaç kelimeyle anlatın. Ardından e-posta uygulamanız hazır bir taslakla açılır.</string>
     <string name="support_description_label">Açıklamanız</string>
-    <string name="support_description_hint">Zorunlu. Bir iki cümle yeterli.</string>
+    <string name="support_description_hint">Zorunlu. Bir iki cümle yeterli. E-posta adresinizi yazmanız gerekmez.</string>
     <string name="support_privacy">E-posta uygulamanızda Gönder’e basana kadar hiçbir şey gönderilmez. Taslakta ne olduğunu görürsünüz ve istediğiniz satırı silebilirsiniz. Uygulama; adınızı, hesaplarınızı, telefon numaranızı ve kullandığınız uygulamaları eklemez.</string>
     <string name="support_section_problem">Sorun</string>
     <string name="support_section_feedback">Geri bildirim</string>

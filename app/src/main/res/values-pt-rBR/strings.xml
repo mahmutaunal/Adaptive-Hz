@@ -440,7 +440,7 @@
     <string name="support_summary">E-mails prontos para erros, taxas que faltam e ideias.</string>
     <string name="support_intro">Escolha um assunto e descreva-o em poucas palavras. Depois, seu app de e-mail abre com um rascunho pronto.</string>
     <string name="support_description_label">Sua descrição</string>
-    <string name="support_description_hint">Obrigatório. Uma ou duas frases bastam.</string>
+    <string name="support_description_hint">Obrigatório. Uma ou duas frases bastam. Não é preciso informar seu e-mail.</string>
     <string name="support_privacy">Nada é enviado até você tocar em Enviar no seu app de e-mail. O rascunho mostra tudo o que contém, e você pode apagar qualquer linha. O app não inclui seu nome, suas contas, seu número de telefone nem os apps que você usa.</string>
     <string name="support_section_problem">Problema</string>
     <string name="support_section_feedback">Comentários</string>

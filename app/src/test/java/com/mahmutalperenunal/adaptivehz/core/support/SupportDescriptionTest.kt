@@ -33,6 +33,17 @@ class SupportDescriptionTest {
     }
 
     @Test
+    fun `an address or a link is not a description`() {
+        listOf(
+            "someone.name@example.com",
+            "https://example.com/a/long/path",
+            "www.example.com/screenshot",
+            "help someone.name@example.com"
+        ).forEach { assertFalse(it, SupportDescription.isSufficient(it)) }
+        assertTrue(SupportDescription.isSufficient("Stays at 60 Hz, someone.name@example.com"))
+    }
+
+    @Test
     fun `only the list of test results opens without a description`() {
         assertEquals(
             listOf(SupportTopic.DEVICE_RESULT),
