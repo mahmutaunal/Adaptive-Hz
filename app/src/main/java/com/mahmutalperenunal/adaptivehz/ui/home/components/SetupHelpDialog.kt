@@ -29,6 +29,15 @@ internal fun missingSetupSteps(
     if (!permissionGranted) add(MissingSetupStep.PERMISSION)
 }
 
+/**
+ * The rate of a screen that has nothing to switch between, or null.
+ *
+ * A single rate above 60 Hz means that the phone hides its lower ones, as some Samsung phones do,
+ * so the app can still work there.
+ */
+internal fun onlyLowRate(supportedRates: List<Int>): Int? =
+    supportedRates.singleOrNull()?.takeIf { it <= 60 }
+
 /** Names what is missing and how to solve it, before an email to the developer is written. */
 @Composable
 fun SetupHelpDialog(
@@ -81,7 +90,7 @@ fun SetupHelpDialog(
                 TextButton(onClick = onOpenGuide) {
                     Text(stringResource(R.string.setup_help_open_guide))
                 }
-                supportedRates.singleOrNull()?.let { rate ->
+                onlyLowRate(supportedRates)?.let { rate ->
                     Text(
                         text = stringResource(R.string.setup_help_single_rate, rate),
                         color = MaterialTheme.colorScheme.error

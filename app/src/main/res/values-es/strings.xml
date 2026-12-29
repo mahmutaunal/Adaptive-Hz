@@ -443,7 +443,9 @@
     <string name="support_title">Escribir al desarrollador</string>
     <string name="support_section">Ayuda y comentarios</string>
     <string name="support_summary">Correos preparados para errores, frecuencias que faltan e ideas.</string>
-    <string name="support_intro">Elige un tema. Tu aplicación de correo se abre con un borrador listo y solo tienes que añadir unas palabras.</string>
+    <string name="support_intro">Elige un tema y descríbelo en pocas palabras. Después, tu aplicación de correo se abre con un borrador listo.</string>
+    <string name="support_description_label">Tu descripción</string>
+    <string name="support_description_hint">Obligatorio. Bastan una o dos frases.</string>
     <string name="support_privacy">No se envía nada hasta que pulsas Enviar en tu aplicación de correo. El borrador muestra todo lo que contiene y puedes borrar cualquier línea. La aplicación no añade tu nombre, tus cuentas, tu número de teléfono ni las aplicaciones que usas.</string>
     <string name="support_section_problem">Problema</string>
     <string name="support_section_feedback">Comentarios</string>
@@ -509,7 +511,7 @@
     <string name="setup_help_permission_shizuku">Toca “Conceder con Shizuku” en este paso. No necesitas computadora.</string>
     <string name="setup_help_permission">Con computadora: activa la depuración USB, conecta el teléfono y ejecuta el comando que aparece en este paso.\nSin computadora: configura la aplicación Shizuku y permite el acceso. Aparecerá un botón en este paso.</string>
     <string name="setup_help_shizuku">Este teléfono necesita Shizuku. Inicia la aplicación Shizuku y concede el permiso en el paso Shizuku.</string>
-    <string name="setup_help_single_rate">Tu pantalla informa de una sola frecuencia (%1$d Hz). Es probable que Adaptive Hz no tenga efecto en este teléfono.</string>
+    <string name="setup_help_single_rate">Tu pantalla solo indica una frecuencia de actualización (%1$d Hz). Revisa los ajustes de pantalla del teléfono. Si no ofrecen una frecuencia más alta, Adaptive Hz no tiene efecto en este teléfono.</string>
     <string name="setup_help_write">Escribir al desarrollador</string>
     <string name="setup_help_open_guide">Abrir la guía de configuración (en inglés)</string>
     <string name="setup_guide_url">https://www.alpwarestudio.com/en/products/adaptive-hz/#setup</string>

@@ -443,7 +443,9 @@
     <string name="support_title">Geliştiriciye yazın</string>
     <string name="support_section">Yardım ve geri bildirim</string>
     <string name="support_summary">Hatalar, eksik yenileme hızları ve öneriler için hazır e-postalar.</string>
-    <string name="support_intro">Bir konu seçin. E-posta uygulamanız hazır bir taslakla açılır, size yalnızca birkaç kelime eklemek kalır.</string>
+    <string name="support_intro">Bir konu seçin ve birkaç kelimeyle anlatın. Ardından e-posta uygulamanız hazır bir taslakla açılır.</string>
+    <string name="support_description_label">Açıklamanız</string>
+    <string name="support_description_hint">Zorunlu. Bir iki cümle yeterli.</string>
     <string name="support_privacy">E-posta uygulamanızda Gönder’e basana kadar hiçbir şey gönderilmez. Taslakta ne olduğunu görürsünüz ve istediğiniz satırı silebilirsiniz. Uygulama; adınızı, hesaplarınızı, telefon numaranızı ve kullandığınız uygulamaları eklemez.</string>
     <string name="support_section_problem">Sorun</string>
     <string name="support_section_feedback">Geri bildirim</string>
@@ -509,7 +511,7 @@
     <string name="setup_help_permission_shizuku">Bu adımdaki “Shizuku ile İzin Ver” düğmesine dokunun. Bilgisayar gerekmez.</string>
     <string name="setup_help_permission">Bilgisayarla: USB hata ayıklamayı açın, telefonu bağlayın ve bu adımdaki komutu çalıştırın.\nBilgisayarsız: Shizuku uygulamasını kurup erişime izin verin. Ardından bu adımda bir izin düğmesi görünür.</string>
     <string name="setup_help_shizuku">Bu telefonda Shizuku gerekir. Shizuku uygulamasını başlatın, ardından Shizuku adımında “Shizuku izni ver” düğmesine dokunun.</string>
-    <string name="setup_help_single_rate">Ekranınız yalnızca bir yenileme hızı bildiriyor (%1$d Hz). Adaptive Hz büyük olasılıkla bu telefonda etkili olmaz.</string>
+    <string name="setup_help_single_rate">Ekranınız yalnızca tek bir yenileme hızı bildiriyor (%1$d Hz). Telefonunuzun ekran ayarlarına bakın. Orada daha yüksek bir hız yoksa Adaptive Hz bu telefonda bir işe yaramaz.</string>
     <string name="setup_help_write">Geliştiriciye yaz</string>
     <string name="setup_help_open_guide">Kurulum rehberini aç</string>
     <string name="setup_guide_url">https://www.alpwarestudio.com/tr/products/adaptive-hz/#setup</string>

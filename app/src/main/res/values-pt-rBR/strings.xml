@@ -438,7 +438,9 @@
     <string name="support_title">Escrever para o desenvolvedor</string>
     <string name="support_section">Ajuda e comentários</string>
     <string name="support_summary">E-mails prontos para erros, taxas que faltam e ideias.</string>
-    <string name="support_intro">Escolha um assunto. Seu app de e-mail abre com um rascunho pronto, e você só acrescenta algumas palavras.</string>
+    <string name="support_intro">Escolha um assunto e descreva-o em poucas palavras. Depois, seu app de e-mail abre com um rascunho pronto.</string>
+    <string name="support_description_label">Sua descrição</string>
+    <string name="support_description_hint">Obrigatório. Uma ou duas frases bastam.</string>
     <string name="support_privacy">Nada é enviado até você tocar em Enviar no seu app de e-mail. O rascunho mostra tudo o que contém, e você pode apagar qualquer linha. O app não inclui seu nome, suas contas, seu número de telefone nem os apps que você usa.</string>
     <string name="support_section_problem">Problema</string>
     <string name="support_section_feedback">Comentários</string>
@@ -504,7 +506,7 @@
     <string name="setup_help_permission_shizuku">Toque em “Conceder com o Shizuku” nesta etapa. Você não precisa de computador.</string>
     <string name="setup_help_permission">Com computador: ative a depuração USB, conecte o celular e execute o comando mostrado nesta etapa.\nSem computador: configure o app Shizuku e permita o acesso. Um botão aparecerá nesta etapa.</string>
     <string name="setup_help_shizuku">Este celular precisa do Shizuku. Inicie o app Shizuku e conceda a permissão na etapa Shizuku.</string>
-    <string name="setup_help_single_rate">Sua tela informa apenas uma taxa de atualização (%1$d Hz). O Adaptive Hz provavelmente não terá efeito neste celular.</string>
+    <string name="setup_help_single_rate">Sua tela informa apenas uma taxa de atualização (%1$d Hz). Confira as configurações de tela do celular. Se elas não oferecerem uma taxa mais alta, o Adaptive Hz não tem efeito neste celular.</string>
     <string name="setup_help_write">Escrever ao desenvolvedor</string>
     <string name="setup_help_open_guide">Abrir o guia de configuração (em inglês)</string>
     <string name="setup_guide_url">https://www.alpwarestudio.com/en/products/adaptive-hz/#setup</string>

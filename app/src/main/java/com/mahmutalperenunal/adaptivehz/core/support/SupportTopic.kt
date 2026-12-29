@@ -50,5 +50,8 @@ enum class SupportTopic(val sections: Set<ReportSection>) {
     ),
     IDEA(setOf(ReportSection.APP)),
     TRANSLATION(setOf(ReportSection.APP)),
-    OTHER(setOf(ReportSection.APP))
+    OTHER(setOf(ReportSection.APP));
+
+    /** Test results are a list to complete in the mail; everything else needs the user's words. */
+    val requiresDescription: Boolean get() = this != DEVICE_RESULT
 }

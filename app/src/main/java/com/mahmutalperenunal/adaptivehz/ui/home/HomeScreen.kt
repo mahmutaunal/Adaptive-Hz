@@ -509,6 +509,7 @@ fun HomeScreen(
                     shizukuRequired = shizukuRequired,
                     keepAliveEnabled = keepAliveEnabled,
                     isXiaomiDevice = isXiaomiDevice,
+                    supportedRates = refreshRateCapabilities.supportedRates,
                     labelOn = labelOn,
                     labelOff = labelOff,
                     labelGranted = labelGranted,

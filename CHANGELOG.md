@@ -8,6 +8,13 @@ The main changes in each version. Full notes and downloads are on the [releases 
 - With Shizuku running, the app can grant its required permission itself. A computer is no longer needed for that step.
 - The setup explains the extra Xiaomi developer option and Android's "Restricted setting" message.
 - "Need help with the setup?" first shows which steps are missing and how to solve them. An email to the developer is still one tap away.
+- The setup says at the top when the screen reports only one refresh rate of 60 Hz or less.
+
+**Changed**
+- The app asks for a short description before it opens an email to the developer.
+
+**Fixed**
+- With "Keep Adaptive Hz active during Battery Saver", the app no longer writes two extra settings that had no effect, and it removes the ones older versions left behind.
 
 ## 2.5.0 beta (December 2026)
 

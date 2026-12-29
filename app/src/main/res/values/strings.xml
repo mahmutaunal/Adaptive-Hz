@@ -439,7 +439,9 @@
     <string name="support_title">Write to the developer</string>
     <string name="support_section">Help and feedback</string>
     <string name="support_summary">Ready-made emails for errors, missing refresh rates and ideas.</string>
-    <string name="support_intro">Choose a topic. Your email app opens with a ready draft, and you only add a few words.</string>
+    <string name="support_intro">Choose a topic and describe it in a few words. Your email app then opens with a ready draft.</string>
+    <string name="support_description_label">Your description</string>
+    <string name="support_description_hint">Required. One or two sentences are enough.</string>
     <string name="support_privacy">Nothing is sent until you press Send in your email app. The draft shows everything it contains, and you can delete any line. The app does not add your name, accounts, phone number or the apps you use.</string>
     <string name="support_section_problem">Problem</string>
     <string name="support_section_feedback">Feedback</string>
@@ -505,7 +507,7 @@
     <string name="setup_help_permission_shizuku">Tap “Grant with Shizuku” in this step. You do not need a computer.</string>
     <string name="setup_help_permission">With a computer: turn on USB debugging, connect the phone and run the command shown in this step.\nWithout a computer: set up the Shizuku app and allow access. A grant button then appears in this step.</string>
     <string name="setup_help_shizuku">This phone needs Shizuku. Start the Shizuku app, then tap “Grant Shizuku permission” in the Shizuku step.</string>
-    <string name="setup_help_single_rate">Your screen reports only one refresh rate (%1$d Hz). Adaptive Hz probably has no effect on this phone.</string>
+    <string name="setup_help_single_rate">Your screen reports only one refresh rate (%1$d Hz). Check the display settings of your phone. If they do not offer a higher rate, Adaptive Hz has no effect on this phone.</string>
     <string name="setup_help_write">Write to the developer</string>
     <string name="setup_help_open_guide">Open the setup guide</string>
     <string name="setup_guide_url">https://www.alpwarestudio.com/en/products/adaptive-hz/#setup</string>

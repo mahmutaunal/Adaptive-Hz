@@ -75,6 +75,7 @@ class SetupShizukuGrantInstrumentedTest {
                     shizukuRequired = false,
                     keepAliveEnabled = true,
                     isXiaomiDevice = true,
+                    supportedRates = listOf(60, 120),
                     labelOn = "",
                     labelOff = "",
                     labelGranted = "",

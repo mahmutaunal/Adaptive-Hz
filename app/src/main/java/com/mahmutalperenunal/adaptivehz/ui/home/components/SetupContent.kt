@@ -64,6 +64,7 @@ fun SetupComponent(
     shizukuRequired: Boolean,
     keepAliveEnabled: Boolean,
     isXiaomiDevice: Boolean,
+    supportedRates: List<Int>,
     labelOn: String,
     labelOff: String,
     labelGranted: String,
@@ -87,6 +88,13 @@ fun SetupComponent(
 ) {
     val context = LocalContext.current.applicationContext
     val shizukuReady = shizukuAccessState == ShizukuAccessState.READY
+
+    // Comes before every step, so that nobody grants permissions for nothing. It never blocks the
+    // setup, because some phones do not report all of their rates.
+    onlyLowRate(supportedRates)?.let { rate ->
+        SingleRateWarning(rate)
+        Spacer(modifier = Modifier.height(16.dp))
+    }
 
     SetupHeroCard(
         title = stringResource(id = R.string.setup_title),
@@ -759,4 +767,22 @@ private fun XiaomiStabilityGuideCard(
             )
         }
     )
+}
+
+@Composable
+private fun SingleRateWarning(rate: Int) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer
+        )
+    ) {
+        Text(
+            text = stringResource(id = R.string.setup_help_single_rate, rate),
+            modifier = Modifier.padding(16.dp),
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
 }
