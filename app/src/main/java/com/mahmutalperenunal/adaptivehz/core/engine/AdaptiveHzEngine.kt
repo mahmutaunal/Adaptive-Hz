@@ -138,6 +138,7 @@ class AdaptiveHzEngine(
             lastHighUptimeMs = 0L
             isTouchInteracting = false
             appliedStateTracker.invalidate()
+            RefreshRateController.clearBatterySaverLeftovers(appContext)
 
             when (resolveEffectivePolicy(activePackageName)) {
                 EffectiveRefreshPolicy.SYSTEM_CONTROLLED -> applySystemControlled(force = true)
@@ -174,19 +175,8 @@ class AdaptiveHzEngine(
         }
     }
 
-    private fun applyWrite(
-        write: SettingWrite,
-        policy: RefreshRateController.RefreshWritePolicy =
-            RefreshRateController.RefreshWritePolicy.NORMAL,
-        genericRefreshRateHz: Int = write.intValue
-    ): RefreshRateApplyResult {
-        return RefreshRateController.applySetting(
-            context = appContext,
-            write = write,
-            policy = policy,
-            genericRefreshRateHz = genericRefreshRateHz
-        )
-    }
+    private fun applyWrite(write: SettingWrite): RefreshRateApplyResult =
+        RefreshRateController.applySetting(context = appContext, write = write)
 
     /**
      * Re-applies the currently selected Adaptive Hz mode.
@@ -600,7 +590,7 @@ class AdaptiveHzEngine(
         val w = strategy.desiredHigh(appContext)
         val customRate = resolveCustomHighRate(activePackageName)
         val target = appliedState(RefreshTarget.ADAPTIVE_HIGH, customRate)
-        val ok = applyCustomOrLegacy(target, customRate) { writeHighRefreshSetting(w) }
+        val ok = applyCustomOrLegacy(target, customRate) { writeVendorSetting(w) }
 
         EngineDebugState.recordWrite(
             label = writeLabel("HIGH", w, customRate),
@@ -632,7 +622,7 @@ class AdaptiveHzEngine(
         val customRate = resolveCustomMinimumRate(activePackageName)
         val target = appliedState(RefreshTarget.FORCE_MINIMUM, customRate)
         if (!force && isStillInEffect(target, w)) return
-        val ok = applyCustomOrLegacy(target, customRate) { writeLowRefreshSetting(w) }
+        val ok = applyCustomOrLegacy(target, customRate) { writeVendorSetting(w) }
 
         EngineDebugState.recordWrite(
             label = writeLabel("FORCE_MIN", w, customRate),
@@ -671,7 +661,7 @@ class AdaptiveHzEngine(
         val customRate = resolveCustomMaximumRate(activePackageName)
         val target = appliedState(RefreshTarget.FORCE_MAXIMUM, customRate)
         if (!force && isStillInEffect(target, w)) return
-        val ok = applyCustomOrLegacy(target, customRate) { writeHighRefreshSetting(w) }
+        val ok = applyCustomOrLegacy(target, customRate) { writeVendorSetting(w) }
 
         EngineDebugState.recordWrite(
             label = writeLabel("FORCE_MAX", w, customRate),
@@ -721,7 +711,7 @@ class AdaptiveHzEngine(
         val customRate = resolveCustomLowRate(activePackageName)
         val target = appliedState(RefreshTarget.ADAPTIVE_LOW, customRate)
         if (!appliedStateTracker.shouldApply(target, force)) return
-        val ok = applyCustomOrLegacy(target, customRate) { writeLowRefreshSetting(w) }
+        val ok = applyCustomOrLegacy(target, customRate) { writeVendorSetting(w) }
 
         EngineDebugState.recordWrite(
             label = writeLabel("LOW", w, customRate),
@@ -747,53 +737,10 @@ class AdaptiveHzEngine(
         applyLow(force = true)
     }
 
-    private fun writeHighRefreshSetting(
-        write: SettingWrite
-    ): Boolean {
+    private fun writeVendorSetting(write: SettingWrite): Boolean {
         releaseCustomRate()
-        val policy = if (shouldUseBatterySaverOverrideWrites()) {
-            RefreshRateController.RefreshWritePolicy.BATTERY_SAVER_OVERRIDE_HIGH
-        } else {
-            RefreshRateController.RefreshWritePolicy.NORMAL
-        }
-
-        val (_, maxHz) = RefreshRateController.resolveDisplayMinMax(appContext)
-
-        val result = applyWrite(
-            write = write,
-            policy = policy,
-            genericRefreshRateHz = maxHz
-        )
-
-        Log.d(
-            tag,
-            "High write result=${result::class.simpleName} write=${write.label}"
-        )
-
-        return result.isOperationalSuccess
-    }
-
-    private fun writeLowRefreshSetting(
-        write: SettingWrite
-    ): Boolean {
-        releaseCustomRate()
-        val policy = if (shouldUseBatterySaverOverrideWrites()) {
-            RefreshRateController.RefreshWritePolicy.BATTERY_SAVER_OVERRIDE_LOW
-        } else {
-            RefreshRateController.RefreshWritePolicy.NORMAL
-        }
-
-        val result = applyWrite(
-            write = write,
-            policy = policy,
-            genericRefreshRateHz = write.intValue
-        )
-
-        Log.d(
-            tag,
-            "Low write result=${result::class.simpleName} write=${write.label}"
-        )
-
+        val result = applyWrite(write)
+        Log.d(tag, "Vendor write result=${result::class.simpleName} write=${write.label}")
         return result.isOperationalSuccess
     }
 
@@ -906,11 +853,6 @@ class AdaptiveHzEngine(
             RefreshTarget.FORCE_MAXIMUM -> resolveCustomMaximumRate(activePackageName)
         }
         return appliedState(expected.target, currentCustomRate) == expected
-    }
-
-    private fun shouldUseBatterySaverOverrideWrites(): Boolean {
-        return RefreshRateController.isBatterySaverOn(appContext) &&
-                AdaptiveHzPrefs.shouldKeepActiveDuringBatterySaver(appContext)
     }
 
     /** Schedules the safety check that prevents staying on HIGH indefinitely. */

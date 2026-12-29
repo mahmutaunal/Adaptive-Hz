@@ -46,21 +46,18 @@ sealed interface RefreshRateApplyResult {
     // The requested value was written and successfully verified.
     data class AppliedAndVerified(
         override val requestedWrite: SettingWrite,
-        val readBackValue: Int,
-        val genericOverrideApplied: Boolean = false
+        val readBackValue: Int
     ) : RefreshRateApplyResult
 
     // The requested value was written, but reliable verification was unavailable.
     data class WrittenButUnverified(
-        override val requestedWrite: SettingWrite,
-        val genericOverrideApplied: Boolean = false
+        override val requestedWrite: SettingWrite
     ) : RefreshRateApplyResult
 
     // The written value did not match the value returned during verification.
     data class VerificationMismatch(
         override val requestedWrite: SettingWrite,
-        val readBackValue: Int?,
-        val genericOverrideApplied: Boolean = false
+        val readBackValue: Int?
     ) : RefreshRateApplyResult
 
     // The platform rejected the requested settings write.

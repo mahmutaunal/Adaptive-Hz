@@ -208,6 +208,39 @@ class EngineBehaviorTest : EngineTestHarness() {
         }
     }
 
+    @Test
+    fun `staying active in battery saver writes only the vendor setting`() {
+        shadowOf(context.getSystemService(PowerManager::class.java)).setIsPowerSaveMode(true)
+        AdaptiveHzPrefs.setKeepActiveDuringBatterySaver(context, true)
+        for ((maker, key, low, high) in listOf(
+            listOf("samsung", SAMSUNG_KEY, "0", "2"),
+            listOf("Xiaomi", MIUI_KEY, "60", "120")
+        )) {
+            FakeSecureSettings.clearWrites()
+            useDevice(maker)
+            startIn(AdaptiveHzMode.ADAPTIVE)
+            send(CLICKED, APP)
+            advance(5_000)
+            assertEquals(listOf(key to low, key to high, key to low), FakeSecureSettings.writes)
+            engine!!.stop()
+        }
+    }
+
+    @Test
+    fun `limits left by older versions are removed and other values stay`() {
+        fun startWith(minimum: String, peak: String): List<String?> {
+            FakeSecureSettings.changeFromOutside("min_refresh_rate", minimum)
+            FakeSecureSettings.changeFromOutside("peak_refresh_rate", peak)
+            startSamsung()
+            engine!!.stop()
+            return listOf("min_refresh_rate", "peak_refresh_rate").map(FakeSecureSettings::value)
+        }
+
+        listOf("0.0", "60.0", "120.0").forEach { assertEquals(listOf(null, null), startWith(it, it)) }
+        assertEquals(listOf("60.0", "120.0"), startWith("60.0", "120.0"))
+        assertEquals(listOf("90.0", "90.0"), startWith("90.0", "90.0"))
+    }
+
     /** Persists a snapshot whose keys the custom layer refuses to restore. */
     private fun leaveUnreleasableCustomRate() {
         assertTrue(

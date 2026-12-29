@@ -27,13 +27,7 @@ object RefreshRateController {
 
     private const val LEGACY_MINIMUM_HZ = 60
     private const val LEGACY_MAXIMUM_HZ = 120
-
-    // Defines whether generic refresh-rate limits should also be applied.
-    enum class RefreshWritePolicy {
-        NORMAL,
-        BATTERY_SAVER_OVERRIDE_HIGH,
-        BATTERY_SAVER_OVERRIDE_LOW
-    }
+    private val BATTERY_SAVER_LEFTOVERS = setOf("0.0", "60.0", "120.0")
 
     // Indicates how reliable the detected HyperOS version source is.
     enum class DetectionConfidence {
@@ -92,12 +86,10 @@ object RefreshRateController {
         val candidateSettings: List<SettingSnapshot>
     )
 
-    // Applies a settings write, optionally updates generic limits, and verifies the result.
+    // Applies a settings write and verifies the result.
     fun applySetting(
         context: Context,
-        write: SettingWrite,
-        policy: RefreshWritePolicy = RefreshWritePolicy.NORMAL,
-        genericRefreshRateHz: Int = write.intValue
+        write: SettingWrite
     ): RefreshRateApplyResult {
         val appContext = context.applicationContext
         if (write.limitsOnly) return applyLimitsOnly(appContext, write)
@@ -126,19 +118,6 @@ object RefreshRateController {
             )
         }
 
-        // Battery Saver overrides may require generic min and peak limits as a fallback.
-        val genericApplied = when (policy) {
-            RefreshWritePolicy.NORMAL -> false
-
-            RefreshWritePolicy.BATTERY_SAVER_OVERRIDE_HIGH,
-            RefreshWritePolicy.BATTERY_SAVER_OVERRIDE_LOW -> {
-                writeGenericRefreshRateLimits(
-                    context = appContext,
-                    refreshRateHz = genericRefreshRateHz
-                )
-            }
-        }
-
         // On unknown phones the setting above may do nothing, so Android's own limits support it
         // when Shizuku allows them. They are an addition and never decide about the result.
         write.displayLimits?.let { DisplayLimitController.apply(appContext, it) }
@@ -154,21 +133,18 @@ object RefreshRateController {
             write.intValue -> {
                 RefreshRateApplyResult.AppliedAndVerified(
                     requestedWrite = write,
-                    readBackValue = readBack,
-                    genericOverrideApplied = genericApplied
+                    readBackValue = readBack
                 )
             }
             null -> {
                 RefreshRateApplyResult.WrittenButUnverified(
-                    requestedWrite = write,
-                    genericOverrideApplied = genericApplied
+                    requestedWrite = write
                 )
             }
             else -> {
                 RefreshRateApplyResult.VerificationMismatch(
                     requestedWrite = write,
-                    readBackValue = readBack,
-                    genericOverrideApplied = genericApplied
+                    readBackValue = readBack
                 )
             }
         }
@@ -179,8 +155,6 @@ object RefreshRateController {
                     "path=${write.namespace}/${write.key}, " +
                     "requested=${write.intValue}, " +
                     "readBack=$readBack, " +
-                    "policy=$policy, " +
-                    "genericApplied=$genericApplied, " +
                     "result=${result::class.simpleName}"
         )
 
@@ -401,102 +375,23 @@ object RefreshRateController {
         }
     }
 
-    // Applies generic peak and minimum refresh-rate limits as a vendor-independent fallback.
-    private fun writeGenericRefreshRateLimits(
-        context: Context,
-        refreshRateHz: Int
-    ): Boolean {
-        val value = refreshRateHz.toFloat()
+    /**
+     * Removes what releases before build 34 left behind while they stayed active in Battery Saver.
+     *
+     * They wrote the same value to both limits. Android rejected the system table, so the values
+     * ended up in the secure one, which Android does not use for them. Other values are not ours.
+     */
+    fun clearBatterySaverLeftovers(context: Context) {
+        val resolver = context.applicationContext.contentResolver
+        runCatching {
+            val minimum = Settings.Secure.getString(resolver, KEY_MIN_REFRESH_RATE)
+            val peak = Settings.Secure.getString(resolver, KEY_PEAK_REFRESH_RATE)
+            if (minimum == null || minimum != peak || minimum !in BATTERY_SAVER_LEFTOVERS) return
 
-        val peakSuccess = writeFloatWithFallback(
-            context = context,
-            key = KEY_PEAK_REFRESH_RATE,
-            value = value
-        )
-
-        val minSuccess = writeFloatWithFallback(
-            context = context,
-            key = KEY_MIN_REFRESH_RATE,
-            value = value
-        )
-
-        val success = peakSuccess || minSuccess
-
-        Log.d(
-            TAG,
-            "Generic refresh limits: " +
-                    "hz=$refreshRateHz, " +
-                    "peak=$peakSuccess, min=$minSuccess, success=$success"
-        )
-
-        return success
-    }
-
-    // Attempts the same float write across supported settings namespaces.
-    private fun writeFloatWithFallback(
-        context: Context,
-        key: String,
-        value: Float
-    ): Boolean {
-        return writeFloat(
-            context,
-            SettingsNamespace.SYSTEM,
-            key,
-            value
-        ) || writeFloat(
-            context,
-            SettingsNamespace.SECURE,
-            key,
-            value
-        ) || writeFloat(
-            context,
-            SettingsNamespace.GLOBAL,
-            key,
-            value
-        )
-    }
-
-    // Writes a float value to a specific Android settings namespace.
-    private fun writeFloat(
-        context: Context,
-        namespace: SettingsNamespace,
-        key: String,
-        value: Float
-    ): Boolean {
-        return try {
-            when (namespace) {
-                SettingsNamespace.SECURE -> {
-                    Settings.Secure.putFloat(
-                        context.contentResolver,
-                        key,
-                        value
-                    )
-                }
-
-                SettingsNamespace.SYSTEM -> {
-                    Settings.System.putFloat(
-                        context.contentResolver,
-                        key,
-                        value
-                    )
-                }
-
-                SettingsNamespace.GLOBAL -> {
-                    Settings.Global.putFloat(
-                        context.contentResolver,
-                        key,
-                        value
-                    )
-                }
-            }
-        } catch (t: Throwable) {
-            Log.e(
-                TAG,
-                "Float write failed: namespace=$namespace key=$key value=$value",
-                t
-            )
-            false
-        }
+            Settings.Secure.putString(resolver, KEY_MIN_REFRESH_RATE, null)
+            Settings.Secure.putString(resolver, KEY_PEAK_REFRESH_RATE, null)
+            Log.d(TAG, "Removed unused Battery Saver limits: $minimum")
+        }.onFailure { Log.w(TAG, "Unable to remove unused Battery Saver limits", it) }
     }
 
     /**
