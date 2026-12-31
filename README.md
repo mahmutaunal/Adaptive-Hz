@@ -15,6 +15,7 @@
 
 <p align="center">
   <a href="https://github.com/mahmutaunal/Adaptive-Hz/releases"><img src="https://img.shields.io/github/v/release/mahmutaunal/Adaptive-Hz?include_prereleases&label=release" alt="Latest release" /></a>
+  <a href="https://github.com/mahmutaunal/Adaptive-Hz/releases"><img src="https://img.shields.io/github/downloads/mahmutaunal/Adaptive-Hz/total?style=flat&label=downloads" alt="Total downloads" /></a>
   <img src="https://img.shields.io/badge/Android-12%2B-3ddc84" alt="Android 12 or newer" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-noncommercial-lightgrey" alt="PolyForm Noncommercial license" /></a>
   <a href="https://github.com/mahmutaunal/Adaptive-Hz"><img src="https://img.shields.io/github/stars/mahmutaunal/Adaptive-Hz?style=flat&label=stars" alt="GitHub stars" /></a>
