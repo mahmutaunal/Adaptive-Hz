@@ -48,25 +48,27 @@ https://github.com/user-attachments/assets/e5e4ac89-2e83-48fc-92d4-b5223b8f5f14
 
 <table>
   <tr>
-    <td align="center"><img src="assets/5.png" width="190" alt="Üç modun bulunduğu ana ekran" /><br /><sub>Ana ekran</sub></td>
-    <td align="center"><img src="assets/6.png" width="190" alt="Kendi profili olan uygulamaların listesi" /><br /><sub>Uygulama bazlı profiller</sub></td>
-    <td align="center"><img src="assets/8.png" width="190" alt="Koyu temada ana ekran" /><br /><sub>Koyu tema</sub></td>
-    <td align="center"><img src="assets/4.png" width="190" alt="ADB komutunu gösteren kurulum ekranı" /><br /><sub>Adım adım kurulum</sub></td>
+    <td align="center"><img src="assets/store/tr/1.webp" width="190" alt="Üç modun bulunduğu ana ekran" /><br /><sub>Ana ekran</sub></td>
+    <td align="center"><img src="assets/store/tr/3.webp" width="190" alt="Kendi profili olan uygulamaların listesi" /><br /><sub>Uygulama bazlı profiller</sub></td>
+    <td align="center"><img src="assets/store/tr/4.webp" width="190" alt="Seçilebilen yenileme hızlarının listesi" /><br /><sub>Özel hızlar</sub></td>
+    <td align="center"><img src="assets/store/tr/5.webp" width="190" alt="Ana ekran widget'ı, Hızlı Ayarlar kutucuğu ve bildirim" /><br /><sub>Widget, kutucuk, bildirim</sub></td>
   </tr>
 </table>
 
 <details>
-<summary>Diğer ekran görüntüleri: widget, bildirim, Hızlı Ayarlar ve uygulama ayarları</summary>
+<summary>Diğer görseller: dokunma ve bekleme, ayarlanabilir gecikme, temalar ve kurulum</summary>
 <br />
 <table>
   <tr>
-    <td align="center"><img src="assets/1.png" width="190" alt="Ana ekran widget'ı" /><br /><sub>Widget</sub></td>
-    <td align="center"><img src="assets/2.png" width="190" alt="Mod düğmeleri olan bildirim" /><br /><sub>Bildirim</sub></td>
-    <td align="center"><img src="assets/3.png" width="190" alt="Hızlı Ayarlar kutucuğu" /><br /><sub>Hızlı Ayarlar kutucuğu</sub></td>
-    <td align="center"><img src="assets/7.png" width="190" alt="Uygulama ayarları" /><br /><sub>Ayarlar</sub></td>
+    <td align="center"><img src="assets/store/tr/2.webp" width="190" alt="Dokunurken 120 Hz, dokunmazken 60 Hz" /><br /><sub>Dokunma ve bekleme</sub></td>
+    <td align="center"><img src="assets/store/tr/6.webp" width="190" alt="Dokunma sonrası gecikmenin bulunduğu ayarlar" /><br /><sub>Ayarlanabilir gecikme</sub></td>
+    <td align="center"><img src="assets/store/tr/7.webp" width="190" alt="Yarısı açık, yarısı koyu temada ana ekran" /><br /><sub>Açık ve koyu tema</sub></td>
+    <td align="center"><img src="assets/store/tr/8.webp" width="190" alt="Shizuku ile İzin Ver düğmesini gösteren kurulum ekranı" /><br /><sub>Adım adım kurulum</sub></td>
   </tr>
 </table>
 </details>
+
+<sub>Görseller temsilîdir. Ayrıntılar telefonunuzda farklı görünebilir.</sub>
 
 ## Özellikler
 
@@ -96,14 +98,18 @@ Test edilen modeller ve bilinen sınırlar [cihaz ayrıntılarında](docs/DEVICE
 
 ## Kurulum
 
-Kurulum birkaç dakika sürer ve bir kez [ADB](https://developer.android.com/tools/adb) kurulu bir bilgisayar gerektirir. Root'lu telefonlarda 2. adımı uygulama sizin için yapabilir.
+Kurulum birkaç dakika sürer. Bir kez [ADB](https://developer.android.com/tools/adb) kurulu bir bilgisayar ya da telefonunuzda Shizuku uygulaması gerekir. Root'lu telefonlarda 2. adımı uygulama sizin için yapabilir.
 
 1. **Uygulamayı yükleyin.** [Sürümler sayfasından](https://github.com/mahmutaunal/Adaptive-Hz/releases) APK dosyasını indirip telefonunuzda açın.
-2. **Yenileme hızını değiştirme izni verin.** USB hata ayıklamayı açın, telefonu bilgisayara bağlayın ve şu komutu çalıştırın:
+2. **Yenileme hızını değiştirme izni verin.** İki yoldan birini seçin:
 
-   ```bash
-   adb shell pm grant com.mahmutalperenunal.adaptivehz android.permission.WRITE_SECURE_SETTINGS
-   ```
+   - **Bilgisayarla:** USB hata ayıklamayı açın, telefonu bilgisayara bağlayın ve şu komutu çalıştırın:
+
+     ```bash
+     adb shell pm grant com.mahmutalperenunal.adaptivehz android.permission.WRITE_SECURE_SETTINGS
+     ```
+
+   - **Bilgisayarsız:** [Shizuku](https://shizuku.rikka.app/) uygulamasını yükleyin ve kablosuz hata ayıklama ile başlatın; nasıl yapılacağını Shizuku uygulaması gösterir. Adaptive Hz'in kurulum ekranında önce **Shizuku izni ver**, sonra **Shizuku ile İzin Ver** düğmesine dokunun. Bunun için 2.5.0 beta'dan daha yeni bir sürüm gerekir.
 
 3. **Erişilebilirlik hizmetini açın.** Telefonun ayarlarında **Erişilebilirlik → Yüklü uygulamalar → Adaptive Hz** yolunu izleyin. Uygulama, ekrana dokunduğunuzu bu hizmetle anlar.
 4. Uygulamada **bir mod seçin**. Telefonunuz arka plandaki uygulamaları kapatıyorsa **Kararlılık Modu**'nu da açın.
@@ -112,7 +118,7 @@ Kurulum birkaç dakika sürer ve bir kez [ADB](https://developer.android.com/too
 <summary>Bir şey çalışmıyorsa</summary>
 
 - **Android, erişilebilirlik ayarının kısıtlandığını söylüyorsa:** Adaptive Hz'in uygulama bilgileri sayfasını açın, ⋮ simgesine dokunup **Kısıtlanmış ayarlara izin ver** seçeneğini seçin.
-- **ADB komutu Xiaomi telefonda hata veriyorsa:** Geliştirici seçeneklerinde **USB hata ayıklama (Güvenlik ayarları)** seçeneğini de açın.
+- **ADB komutu veya Shizuku ile İzin Ver Xiaomi telefonda hata veriyorsa:** Geliştirici seçeneklerinde **USB hata ayıklama (Güvenlik ayarları)** seçeneğini de açın.
 - **Xiaomi telefonda bir süre sonra duruyorsa:** Adaptive Hz için pil tasarrufunu **Kısıtlama yok** yapın ve **Otomatik başlatma**'yı açın.
 - **Hâlâ çözemediniz mi?** [Soru-cevap bölümünde](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/q-a) sorun.
 

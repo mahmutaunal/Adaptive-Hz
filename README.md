@@ -49,25 +49,27 @@ https://github.com/user-attachments/assets/b622bf87-1bbb-4460-8e4a-7aafbbdf2f64
 
 <table>
   <tr>
-    <td align="center"><img src="assets/5.png" width="190" alt="Dashboard with the three modes" /><br /><sub>Dashboard</sub></td>
-    <td align="center"><img src="assets/6.png" width="190" alt="List of apps with their own refresh-rate profile" /><br /><sub>Per-app profiles</sub></td>
-    <td align="center"><img src="assets/8.png" width="190" alt="Dashboard in the dark theme" /><br /><sub>Dark theme</sub></td>
-    <td align="center"><img src="assets/4.png" width="190" alt="Guided setup with the ADB command" /><br /><sub>Guided setup</sub></td>
+    <td align="center"><img src="assets/store/en/1.webp" width="190" alt="Main screen with the three modes" /><br /><sub>Main screen</sub></td>
+    <td align="center"><img src="assets/store/en/3.webp" width="190" alt="List of apps with their own refresh-rate profile" /><br /><sub>Per-app profiles</sub></td>
+    <td align="center"><img src="assets/store/en/4.webp" width="190" alt="List of refresh rates to choose from" /><br /><sub>Custom rates</sub></td>
+    <td align="center"><img src="assets/store/en/5.webp" width="190" alt="Home screen widget, Quick Settings tile and notification" /><br /><sub>Widget, tile, notification</sub></td>
   </tr>
 </table>
 
 <details>
-<summary>More screenshots: widget, notification, Quick Settings and app settings</summary>
+<summary>More images: touch and idle, adjustable delay, themes and setup</summary>
 <br />
 <table>
   <tr>
-    <td align="center"><img src="assets/1.png" width="190" alt="Home screen widget" /><br /><sub>Widget</sub></td>
-    <td align="center"><img src="assets/2.png" width="190" alt="Notification with mode buttons" /><br /><sub>Notification</sub></td>
-    <td align="center"><img src="assets/3.png" width="190" alt="Quick Settings tile" /><br /><sub>Quick Settings tile</sub></td>
-    <td align="center"><img src="assets/7.png" width="190" alt="App settings" /><br /><sub>Settings</sub></td>
+    <td align="center"><img src="assets/store/en/2.webp" width="190" alt="120 Hz while touching, 60 Hz while not touching" /><br /><sub>Touch and idle</sub></td>
+    <td align="center"><img src="assets/store/en/6.webp" width="190" alt="Settings with the delay after a touch" /><br /><sub>Adjustable delay</sub></td>
+    <td align="center"><img src="assets/store/en/7.webp" width="190" alt="Main screen, half light and half dark" /><br /><sub>Light and dark theme</sub></td>
+    <td align="center"><img src="assets/store/en/8.webp" width="190" alt="Guided setup with the Grant with Shizuku button" /><br /><sub>Guided setup</sub></td>
   </tr>
 </table>
 </details>
+
+<sub>The images are illustrations of the app. Details can look different on your phone.</sub>
 
 ## Features
 
@@ -97,14 +99,18 @@ You need Android 12 or newer and a screen with at least two refresh rates.
 
 ## Install
 
-The setup takes a few minutes and needs a computer with [ADB](https://developer.android.com/tools/adb) once. On a rooted phone, the app can do step 2 for you.
+The setup takes a few minutes. You need a computer with [ADB](https://developer.android.com/tools/adb) once, or the Shizuku app on your phone. On a rooted phone, the app can do step 2 for you.
 
 1. **Install the app.** Download the APK from the [releases page](https://github.com/mahmutaunal/Adaptive-Hz/releases) and open it on your phone.
-2. **Allow it to change the refresh rate.** Turn on USB debugging, connect the phone and run:
+2. **Allow it to change the refresh rate.** Choose one of the two ways:
 
-   ```bash
-   adb shell pm grant com.mahmutalperenunal.adaptivehz android.permission.WRITE_SECURE_SETTINGS
-   ```
+   - **With a computer:** Turn on USB debugging, connect the phone and run:
+
+     ```bash
+     adb shell pm grant com.mahmutalperenunal.adaptivehz android.permission.WRITE_SECURE_SETTINGS
+     ```
+
+   - **Without a computer:** Install [Shizuku](https://shizuku.rikka.app/) and start it with wireless debugging; the Shizuku app shows you how. In the setup of Adaptive Hz, tap **Grant Shizuku permission**, then **Grant with Shizuku**. This needs a version newer than 2.5.0 beta.
 
 3. **Turn on the accessibility service.** In the phone's settings, open **Accessibility → Installed apps → Adaptive Hz**. The app uses it to notice when you touch the screen.
 4. **Choose a mode** in the app. On phones that close background apps, also turn on **Stability Mode**.
@@ -113,7 +119,7 @@ The setup takes a few minutes and needs a computer with [ADB](https://developer.
 <summary>If something does not work</summary>
 
 - **Android calls the accessibility setting "restricted":** open the app info page of Adaptive Hz, tap ⋮ and choose **Allow restricted settings**.
-- **The ADB command fails on a Xiaomi phone:** also turn on **USB debugging (Security settings)** in the developer options.
+- **The ADB command or Grant with Shizuku fails on a Xiaomi phone:** also turn on **USB debugging (Security settings)** in the developer options.
 - **It stops after a while on a Xiaomi phone:** set the battery saver for Adaptive Hz to **No restrictions** and allow **Autostart**.
 - **Still stuck?** Ask in [Q&A](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/q-a).
 

@@ -44,25 +44,27 @@ Muitos celulares têm tela de 90 ou 120 Hz, mas a usam sempre na velocidade máx
 
 <table>
   <tr>
-    <td align="center"><img src="assets/5.png" width="190" alt="Tela principal com os três modos" /><br /><sub>Tela principal</sub></td>
-    <td align="center"><img src="assets/6.png" width="190" alt="Lista de apps com perfil próprio" /><br /><sub>Perfis por app</sub></td>
-    <td align="center"><img src="assets/8.png" width="190" alt="Tela principal no tema escuro" /><br /><sub>Tema escuro</sub></td>
-    <td align="center"><img src="assets/4.png" width="190" alt="Configuração guiada com o comando ADB" /><br /><sub>Configuração guiada</sub></td>
+    <td align="center"><img src="assets/store/en/1.webp" width="190" alt="Tela principal com os três modos" /><br /><sub>Tela principal</sub></td>
+    <td align="center"><img src="assets/store/en/3.webp" width="190" alt="Lista de apps com perfil próprio" /><br /><sub>Perfis por app</sub></td>
+    <td align="center"><img src="assets/store/en/4.webp" width="190" alt="Lista de taxas que podem ser escolhidas" /><br /><sub>Taxas personalizadas</sub></td>
+    <td align="center"><img src="assets/store/en/5.webp" width="190" alt="Widget, bloco das Configurações rápidas e notificação" /><br /><sub>Widget, bloco, notificação</sub></td>
   </tr>
 </table>
 
 <details>
-<summary>Mais capturas de tela: widget, notificação, Configurações rápidas e configurações do app</summary>
+<summary>Mais imagens: toque e repouso, atraso ajustável, temas e configuração</summary>
 <br />
 <table>
   <tr>
-    <td align="center"><img src="assets/1.png" width="190" alt="Widget da tela inicial" /><br /><sub>Widget</sub></td>
-    <td align="center"><img src="assets/2.png" width="190" alt="Notificação com botões de modo" /><br /><sub>Notificação</sub></td>
-    <td align="center"><img src="assets/3.png" width="190" alt="Bloco das Configurações rápidas" /><br /><sub>Bloco das Configurações rápidas</sub></td>
-    <td align="center"><img src="assets/7.png" width="190" alt="Configurações do app" /><br /><sub>Configurações</sub></td>
+    <td align="center"><img src="assets/store/en/2.webp" width="190" alt="120 Hz ao tocar, 60 Hz sem tocar" /><br /><sub>Toque e repouso</sub></td>
+    <td align="center"><img src="assets/store/en/6.webp" width="190" alt="Configurações com o atraso após o toque" /><br /><sub>Atraso ajustável</sub></td>
+    <td align="center"><img src="assets/store/en/7.webp" width="190" alt="Tela principal, metade clara e metade escura" /><br /><sub>Tema claro e escuro</sub></td>
+    <td align="center"><img src="assets/store/en/8.webp" width="190" alt="Configuração guiada com o botão Conceder com o Shizuku" /><br /><sub>Configuração guiada</sub></td>
   </tr>
 </table>
 </details>
+
+<sub>As imagens são ilustrações do app, com textos em inglês. Alguns detalhes podem ser diferentes no seu celular.</sub>
 
 ## Recursos
 
@@ -92,14 +94,18 @@ Os modelos testados e as limitações conhecidas estão nos [detalhes por dispos
 
 ## Instalação
 
-A configuração leva alguns minutos e exige usar uma única vez um computador com [ADB](https://developer.android.com/tools/adb). Em um celular com root, o app pode fazer a etapa 2 por você.
+A configuração leva alguns minutos. Você precisa usar uma única vez um computador com [ADB](https://developer.android.com/tools/adb) ou ter o app Shizuku no celular. Em um celular com root, o app pode fazer a etapa 2 por você.
 
 1. **Instale o app.** Baixe o APK na [página de versões](https://github.com/mahmutaunal/Adaptive-Hz/releases) e abra-o no celular.
-2. **Permita que ele altere a taxa de atualização.** Ative a depuração USB, conecte o celular e execute:
+2. **Permita que ele altere a taxa de atualização.** Escolha uma das duas formas:
 
-   ```bash
-   adb shell pm grant com.mahmutalperenunal.adaptivehz android.permission.WRITE_SECURE_SETTINGS
-   ```
+   - **Com um computador:** Ative a depuração USB, conecte o celular e execute:
+
+     ```bash
+     adb shell pm grant com.mahmutalperenunal.adaptivehz android.permission.WRITE_SECURE_SETTINGS
+     ```
+
+   - **Sem computador:** Instale o [Shizuku](https://shizuku.rikka.app/) e inicie-o com a depuração por Wi-Fi; o próprio app mostra como. Na configuração do Adaptive Hz, toque em **Conceder permissão do Shizuku** e depois em **Conceder com o Shizuku**. É preciso ter uma versão mais nova que a 2.5.0 beta.
 
 3. **Ative o serviço de acessibilidade.** Nas configurações do celular, abra **Acessibilidade → Apps instalados → Adaptive Hz**. O app usa esse serviço para saber quando você toca na tela.
 4. **Escolha um modo** no app. Se o seu celular fecha apps em segundo plano, ative também o **Modo de estabilidade**.
@@ -108,7 +114,7 @@ A configuração leva alguns minutos e exige usar uma única vez um computador c
 <summary>Se algo não funcionar</summary>
 
 - **O Android diz que a configuração de acessibilidade é restrita:** abra as informações do app Adaptive Hz, toque em ⋮ e escolha **Permitir configurações restritas**.
-- **O comando ADB falha em um celular Xiaomi:** ative também **Depuração USB (Configurações de segurança)** nas opções do desenvolvedor.
+- **O comando ADB ou Conceder com o Shizuku falha em um celular Xiaomi:** ative também **Depuração USB (Configurações de segurança)** nas opções do desenvolvedor.
 - **Ele para depois de um tempo em um celular Xiaomi:** defina a economia de bateria do Adaptive Hz como **Sem restrições** e ative a **Inicialização automática**.
 - **Ainda não funcionou?** Pergunte em [Q&A](https://github.com/mahmutaunal/Adaptive-Hz/discussions/categories/q-a).
 
