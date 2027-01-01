@@ -38,6 +38,10 @@ When the user grants Usage Access, Adaptive Hz may read recent app usage timesta
 
 When the user explicitly enables the optional Shizuku integration, Adaptive Hz uses a Shizuku user service to improve input detection and to apply custom refresh rates. The service reads raw events from the touchscreen (both touchscreens on foldables) and passes on only that a touch started, moved, or ended. Touch positions are not stored or sent anywhere. The integration is local to the device and depends on the separate Shizuku application and its permission model.
 
+### Granting the permission through Shizuku
+
+During the setup, the user may tap **Grant with Shizuku** to grant `WRITE_SECURE_SETTINGS` without a computer. A short-lived helper then runs one local command through Shizuku, and the app reads its answer to see whether it worked. The result stays on the device unless the user shares a diagnostics report or sends an email to the developer. Both can contain it.
+
 ### Root command results
 
 On rooted devices, the user may choose an optional root-assisted path to grant `WRITE_SECURE_SETTINGS`. Adaptive Hz runs narrowly scoped local shell commands and may process their exit code, standard output, and error output to determine success. This information is not intentionally transmitted by Adaptive Hz.
@@ -102,10 +106,10 @@ Adaptive Hz may request or direct the user to grant:
 
 - **Internet:** sends crash reports and usage statistics, and contacts the GitHub Releases API for the optional update check.
 - **Accessibility Service:** detects interaction-related events used by the adaptive engine.
-- **Write Secure Settings:** changes supported system refresh-rate settings; normally granted using ADB, with an optional root-assisted path.
+- **Write Secure Settings:** changes supported system refresh-rate settings; granted using ADB, through Shizuku, or with an optional root-assisted path.
 - **Usage Access:** reads recent usage metadata for app-aware controls.
 - **Query All Packages:** lists installed apps for per-app refresh profiles.
-- **Shizuku permission:** enables optional advanced local input detection and custom refresh rates.
+- **Shizuku permission:** enables optional advanced local input detection and custom refresh rates, and can grant Write Secure Settings during the setup.
 - **Notification permission:** shows service status, health, or recovery notifications on supported Android versions.
 - **Ignore battery optimizations:** optional stability feature for devices that aggressively stop background work.
 - **Run at startup:** restores user-selected behavior after boot or app update.

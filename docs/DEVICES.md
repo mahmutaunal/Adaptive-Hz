@@ -38,7 +38,6 @@ A phone counts as **tested** only when someone used the app on it. Everything el
 - **Phones with two rates** have no custom rates to choose from. Minimum, Adaptive and Maximum already use both.
 - **The phone can overrule the app.** Battery saver, heat, the lock screen, the always-on display, the resolution or a video can lower the rate.
 - **Force-stopping the app** turns off its accessibility service. Turn it on again in the phone's settings.
-- **Keep Adaptive Hz active during Battery Saver** also writes Android's general minimum and peak rates. On Samsung and Xiaomi these are not reset automatically.
 - **Android 17 and Shizuku 13.6.0:** Shizuku can show 0 authorized apps although Adaptive Hz has access. If custom rates do not start after you start Shizuku, open Adaptive Hz once.
 - **Without Shizuku**, moving content such as a video subtitle or a widget can raise the rate without a touch.
 

@@ -6,11 +6,17 @@ This document explains why Adaptive Hz requests each Android permission or speci
 
 **Purpose:** Writes supported refresh-rate related values through Android settings providers.
 
-**Grant model:** This is a protected permission and is not granted through a normal runtime dialog. The documented setup uses ADB. On rooted devices, Adaptive Hz can optionally ask the local root manager to execute the equivalent narrowly scoped `pm grant` command.
+**Grant model:** This is a protected permission and is not granted through a normal runtime dialog. It can be granted in three ways:
+
+- **ADB:** The user runs the command below on a computer.
+- **Shizuku:** When Shizuku is running and the user has given Adaptive Hz access to it, the setup shows **Grant with Shizuku**. A tap starts a short-lived helper (`PermissionGrantUserService`) through Shizuku. It runs the same `pm grant` command for the current Android user and then ends. No computer is needed. The first version with this path is the one after 2.5.0 beta.
+- **Root:** On rooted devices, Adaptive Hz can optionally ask the local root manager to execute the same command.
+
+The permission stays granted when Shizuku stops or its access is revoked. Use the command below to revoke it.
 
 **Risk:** The permission can modify protected device settings. A coding error or unsupported OEM key could produce undesirable display behavior.
 
-**Keys written through this permission:** `refresh_rate_mode` on Samsung and unrecognized vendors, and `user_refresh_rate` or `miui_refresh_rate` on Xiaomi. If the user turns on **Keep Adaptive Hz active during Battery Saver**, the app also writes `min_refresh_rate` and `peak_refresh_rate` while Battery Saver is on. Those two values are not reset automatically.
+**Keys written through this permission:** `refresh_rate_mode` on Samsung and unrecognized vendors, and `user_refresh_rate` or `miui_refresh_rate` on Xiaomi. **Keep Adaptive Hz active during Battery Saver** writes no other keys. Versions up to 2.5.0 beta also wrote `min_refresh_rate` and `peak_refresh_rate` in that case, which had no effect. The app removes these two values when it finds them in the secure settings exactly as those versions left them.
 
 **Mitigation:** Writes should be limited to known refresh-rate keys, validated, logged without private content, and restored to system-controlled behavior where appropriate.
 
@@ -70,13 +76,13 @@ adb shell pm revoke com.mahmutalperenunal.adaptivehz android.permission.WRITE_SE
 
 **Permission:** `moe.shizuku.manager.permission.API_V23`
 
-**Purpose:** Enables optional advanced local input detection. On compatible Samsung firmware it also owns session-scoped DisplayManager min/max tokens used for custom refresh-rate values. On HyperOS 3 it owns a guarded, reversible lease for the runtime-verified `user_refresh_rate` or `miui_refresh_rate` secure setting. On LineageOS-based ROMs, Pixel, Nothing OS and Lenovo ZUI it writes `min_refresh_rate` and `peak_refresh_rate` (and `key_all_rates` on Lenovo) for every mode, because Android rejects these keys from normal apps. On unrecognized vendors it writes the two Android limits in addition to the vendor setting. The generic settings bridge also restores snapshots left by older Adaptive Hz versions.
+**Purpose:** Grants `WRITE_SECURE_SETTINGS` during the setup when the user taps **Grant with Shizuku**, and enables optional advanced local input detection. On compatible Samsung firmware it also owns session-scoped DisplayManager min/max tokens used for custom refresh-rate values. On HyperOS 3 it owns a guarded, reversible lease for the runtime-verified `user_refresh_rate` or `miui_refresh_rate` secure setting. On LineageOS-based ROMs, Pixel, Nothing OS and Lenovo ZUI it writes `min_refresh_rate` and `peak_refresh_rate` (and `key_all_rates` on Lenovo) for every mode, because Android rejects these keys from normal apps. On unrecognized vendors it writes the two Android limits in addition to the vendor setting. The generic settings bridge also restores snapshots left by older Adaptive Hz versions.
 
 **Input data:** The user service runs `getevent` on the touchscreen device, or on every touchscreen of a foldable. It reports only touch start, movement, and end to the app. Coordinates are not kept.
 
 **Risk:** Shizuku can expose elevated Android APIs depending on how its service is started.
 
-**Mitigation:** Request access only after an explicit user action, present it as required only on devices where no mode can work without it and as recommended elsewhere, allow the user to continue without it once set up, accept only verified custom transports, bind custom sessions to the UserService/client-Binder lifetime, and ensure the Samsung and Xiaomi modes still work without Shizuku. HyperOS writes are restricted to two exact secure keys, snapshot the previous value before mutation, require a real physical-mode transition, stop retrying a rate the phone does not accept, and restore on every exit path. Display limits are restricted to three exact system keys and numeric values. Their previous values are stored before the first write and restored on Off, app exit, Shizuku stop and device shutdown. Samsung and Xiaomi never use them for custom selections.
+**Mitigation:** Request access only after an explicit user action, present it as required only on devices where no mode can work without it and as recommended elsewhere, allow the user to continue without it once set up, accept only verified custom transports, bind custom sessions to the UserService/client-Binder lifetime, and ensure the Samsung and Xiaomi modes still work without Shizuku. HyperOS writes are restricted to two exact secure keys, snapshot the previous value before mutation, require a real physical-mode transition, stop retrying a rate the phone does not accept, and restore on every exit path. Display limits are restricted to three exact system keys and numeric values. Their previous values are stored before the first write and restored on Off, app exit, Shizuku stop and device shutdown. Samsung and Xiaomi never use them for custom selections. The setup helper is separate from the input service. Its package name and permission are fixed in the code, so a caller cannot choose another app or permission. The command has a timeout, its output is capped, and only Android's own permission state counts as success.
 
 ## Root access
 
