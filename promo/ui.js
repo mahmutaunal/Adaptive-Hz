@@ -10,9 +10,9 @@ export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').r
 export const icon = (n, size = 24, style = '') =>
   `<svg viewBox="0 0 24 24" width="${size}" height="${size}" style="${style}">` +
   ICONS[n].map(([d, eo]) => `<path d="${d}"${eo ? ' fill-rule="evenodd"' : ''}/>`).join('') + '</svg>';
-const t = (cls, text, style = '') => `<span class="t ${cls}" style="${style}">${esc(text)}</span>`;
-const mix = (a, b, p) => `color-mix(in srgb, ${b} ${Math.round(p * 100)}%, ${a})`;
-const gap = h => `<div style="height:${h}px;flex:none"></div>`;
+export const t = (cls, text, style = '') => `<span class="t ${cls}" style="${style}">${esc(text)}</span>`;
+export const mix = (a, b, p) => `color-mix(in srgb, ${b} ${Math.round(p * 100)}%, ${a})`;
+export const gap = h => `<div style="height:${h}px;flex:none"></div>`;
 
 /* ---------- small Material parts ---------- */
 export function sw(on) {            // on: 0..1
@@ -20,7 +20,7 @@ export function sw(on) {            // on: 0..1
   return `<div class="sw" style="background:${mix('var(--highest)', 'var(--primary)', on)};border-color:${mix('var(--outline)', 'var(--primary)', on)}">
     <i style="width:${d}px;height:${d}px;left:${x}px;top:${14 - d / 2}px;background:${mix('var(--outline)', 'var(--onPrimary)', on)}"></i></div>`;
 }
-const tile = (ic, size, r, bg, fg, is) =>
+export const tile = (ic, size, r, bg, fg, is) =>
   `<div class="tile" style="width:${size}px;height:${size}px;border-radius:${r}px;background:${bg};color:${fg}">${icon(ic, is)}</div>`;
 const pill = (text, sel) =>
   `<div class="pill ${sel ? 'sel' : ''}">${t('ll', text)}${icon('keyboard_arrow_right', 18)}</div>`;
@@ -28,14 +28,16 @@ const pill = (text, sel) =>
 const APPS = {
   game: ['sports_esports', '#6d4bd8'], reader: ['menu_book', '#c2662d'], music: ['music_note', '#c03a72'],
   notes: ['notes', '#2f8f6b'], gallery: ['photo', '#2b7fb8'],
+  browser: ['public', '#2b7fb8'], mail: ['email', '#b3372e'], shop: ['storefront', '#2f8f6b'],
+  feed: ['dynamic_feed', '#2563c9'], video: ['smart_display', '#b3372e'],
 };
-const appIcon = (id, size = 44) =>
+export const appIcon = (id, size = 44) =>
   `<div class="tile" style="width:${size}px;height:${size}px;border-radius:50%;background:${APPS[id][1]};color:#fff">${icon(APPS[id][0], size * .56)}</div>`;
 const profileText = (p, long) => S[{ def: 'profile_mode_default', min: 'profile_mode_minimum', max: 'profile_mode_maximum',
   sys: long ? 'profile_mode_respect_app' : 'profile_mode_respect' }[p]];
 
 /* ---------- phone ---------- */
-export function phone({ x, y, scale, title, back, settings, body = '', scroll = 0, over = '', bottom = '' }) {
+export function phone({ x, y, scale, title, back, settings, body = '', scroll = 0, over = '', bottom = '', time = T.phone.time, battery, status = '' }) {
   const bar = title == null ? '' : `<div class="bar" style="background:var(--surface);${back ? 'padding-left:4px' : ''}">
       ${back ? `<div class="ib">${icon('arrow_back')}</div><div style="width:4px"></div>` : ''}
       <div class="title">${t('tl', title)}</div>
@@ -43,7 +45,7 @@ export function phone({ x, y, scale, title, back, settings, body = '', scroll = 
   return `<div class="phone" style="left:${x}px;top:${y}px;transform:scale(${scale})">
     <div class="bezel"></div>
     <div class="screen">
-      <div class="status"><span>${esc(T.phone.time)}</span>${icon('wifi_fill', 16)}${icon('signal_cellular_4_bar_fill', 14)}<div style="width:4px"></div>${icon('battery_full_fill', 15)}</div>
+      <div class="status"${status ? ` style="${status}"` : ''}><span>${esc(time)}</span>${icon('wifi_fill', 16)}${icon('signal_cellular_4_bar_fill', 14)}<div style="width:4px"></div>${battery ? `<b style="font-weight:600;margin-right:3px">${battery}%</b>` : ''}${battery ? `<span style="flex:none;position:relative;color:inherit"><span style="opacity:.35;display:block">${icon('battery_full_fill', 15)}</span><span style="position:absolute;inset:0;clip-path:inset(${95 - battery * .85}% 0 0 0)">${icon('battery_full_fill', 15)}</span></span>` : icon('battery_full_fill', 15)}</div>
       ${bar}
       <div class="body" style="${title == null ? 'top:24px;' : ''}${bottom ? `bottom:${bottom.h + 48}px` : ''}"><div class="scroll" style="top:${-scroll}px">${body}</div></div>
       ${bottom ? `<div style="position:absolute;left:0;right:0;bottom:48px;height:${bottom.h}px">${bottom.html}</div>` : ''}
@@ -67,12 +69,14 @@ function modeButton(id, ic, text, on) {
   return `<div id="mode-${id}" class="col" style="flex:1;align-items:center;gap:5px;padding:12px 6px;border-radius:24px;background:${mix('var(--high)', 'var(--primary)', on)};color:${mix('var(--onVariant)', 'var(--onPrimary)', on)}">
     ${icon(ic, 20)}${t('lm', text)}</div>`;
 }
-function picker(label, value) {
-  return `<div class="row" style="border-radius:24px;background:var(--high);padding:13px 14px"><div class="col grow">${t('lm v', label)}<div style="height:2.5px"></div>${t('tm', value)}</div>
+export function picker(label, value, id = '') {
+  return `<div class="row"${id ? ` id="${id}"` : ''} style="border-radius:24px;background:var(--high);padding:13px 14px"><div class="col grow">${t('lm v', label)}<div style="height:2.5px"></div>${t('tm', value)}</div>
     <span style="color:var(--primary)">${icon('expand_more')}</span></div>`;
 }
 // mode: 'adaptive' | 'min' | 'max'; sel: weights for the three buttons while they cross-fade
-export function dashboard({ mode, sel, apps, vendor = 'SAMSUNG' }) {
+// twoRates: 'rates' of a phone without custom rates, e.g. '60 / 90'; picked: [touch, idle] in Hz
+export function dashboard({ mode, sel, apps, vendor = 'SAMSUNG', twoRates, picked = [] }) {
+  const hz = r => r ? r + ' Hz' : S.custom_refresh_rate_default;
   const w = sel || { adaptive: +(mode === 'adaptive'), min: +(mode === 'min'), max: +(mode === 'max') };
   const label = mode === 'adaptive' ? S.mode_adaptive : S.mode_manual;
   const target = { adaptive: S.label_target_max_on_touch, min: S.label_target_minimum, max: S.label_target_maximum }[mode];
@@ -86,11 +90,11 @@ export function dashboard({ mode, sel, apps, vendor = 'SAMSUNG' }) {
     <div class="col" style="gap:8px"><div style="padding:0 4px">${t('ts v', S.status_mode, 'font-weight:500')}</div>
       <div class="row" style="gap:8px">${modeButton('adaptive', 'speed', S.mode_adaptive, w.adaptive)}${modeButton('min', 'eco', S.minimum, w.min)}${modeButton('max', 'bolt', S.maximum, w.max)}</div>
       ${gap(12 - 0)}
-      <div class="col card" style="border-radius:28px;padding:16px;gap:12px">
-        <div class="row" style="gap:12px">${tile('tune', 48, 16, 'var(--secondaryContainer)', 'var(--onSecondaryContainer)', 28)}
-          <div class="col grow" style="gap:2px">${t('ts', S.custom_refresh_rate_title)}${t('bs v', S.custom_refresh_rate_description)}</div></div>
-        ${mode === 'adaptive'
-          ? picker(S.custom_adaptive_target_label, S.custom_refresh_rate_default) + picker(S.custom_adaptive_idle_label, S.custom_refresh_rate_default)
+      <div class="col card" style="border-radius:28px;padding:16px;gap:12px${twoRates ? ';background:#e1e2ec' : ''}">
+        <div class="row" style="gap:12px">${twoRates ? tile('tune', 48, 16, 'var(--high)', 'var(--onVariant)', 28) : tile('tune', 48, 16, 'var(--secondaryContainer)', 'var(--onSecondaryContainer)', 28)}
+          <div class="col grow" style="gap:2px">${t('ts', S.custom_refresh_rate_title)}${t('bs v', twoRates ? S.custom_refresh_rate_only_standard.replace('%1$s', twoRates) : S.custom_refresh_rate_description)}</div></div>
+        ${twoRates ? `<div style="height:48px;display:grid;align-items:center;padding:0 12px;color:var(--primary)">${t('ll', S.support_report_rates)}</div>` : mode === 'adaptive'
+          ? picker(S.custom_adaptive_target_label, hz(picked[0]), 'rate-touch') + picker(S.custom_adaptive_idle_label, hz(picked[1]), 'rate-idle')
           : picker(S.custom_refresh_rate_label, S.custom_refresh_rate_default)}
       </div></div>${gap(20)}
     <div class="col card" style="border-radius:28px;padding:16px;gap:12px">
@@ -119,7 +123,7 @@ export function perApp({ apps }) {
       <div class="col grow" style="gap:2px">${t('ts one', T.phone[id])}${t('bs v one', 'com.example.' + id)}</div><div style="width:8px"></div>${pill(profileText(p, true), p !== 'def')}</div>`).join('')}
   </div>`;
 }
-export function profileDialog(app, selected, p) {
+export function profileDialog(app, selected, p, twoRates) {
   const opt = (id, ic, title, desc) => {
     const on = id === selected;
     return `<div class="row" id="opt-${id}" style="border-radius:24px;padding:11px 12px;background:${on ? 'var(--secondaryContainer)' : 'var(--low)'};${on ? 'box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--primary) 45%,transparent)' : ''}">
@@ -127,7 +131,7 @@ export function profileDialog(app, selected, p) {
       <div class="col grow" style="margin-left:12px;gap:2px">${t('ts', title)}${t('bs v', desc)}</div><div class="radio ${on ? 'sel' : ''}"></div></div>`;
   };
   const rate = selected === 'min' || selected === 'max'
-    ? `<div class="col" style="padding-top:4px;gap:5px">${t('ll v', S.custom_refresh_rate_label)}<div class="row" style="flex-wrap:wrap;gap:16px 6px;padding:8px 0">
+    ? twoRates ? t('bs v', S.custom_refresh_rate_only_standard.replace('%1$s', twoRates)) : `<div class="col" style="padding-top:4px;gap:5px">${t('ll v', S.custom_refresh_rate_label)}<div class="row" style="flex-wrap:wrap;gap:16px 6px;padding:8px 0">
         <div class="chip sel">${t('ll', S.custom_refresh_rate_default)}</div>${[10, 24, 30, 48, 60, 80, 120].map(r => `<div class="chip">${t('ll', r + ' Hz')}</div>`).join('')}</div></div>` : '';
   return dialog(`<div class="col" style="gap:2px">${t('hs', T.phone[app])}${t('bm v', S.custom_refresh_profile_title)}</div>${gap(16)}
     <div class="col" style="gap:8px">
@@ -140,7 +144,7 @@ export function profileDialog(app, selected, p) {
 }
 
 /* ---------- setup (SetupContent.kt) ---------- */
-function setupCard({ id, ic, title, desc, ok, button, success, tag, extra = '' }) {
+export function setupCard({ id, ic, title, desc, ok, button, success, tag, extra = '' }) {
   return `<div class="col card" id="${id}" style="border-radius:24px;padding:16px;gap:10px">
     <div class="row"><div class="tile" style="width:52px;height:48px;border-radius:16px;background:color-mix(in srgb,var(--primaryContainer) 55%,transparent);color:var(--primary)">${icon(ic)}</div>
       <div class="col grow" style="margin-left:14px;gap:2px">${t('ts', title)}${t('bs v', desc)}</div>
@@ -172,7 +176,7 @@ export function setupBottom(ready) {
 }
 
 /* ---------- settings (SettingsScreen.kt) ---------- */
-export function settings({ shizuku, battery, stability, delay }) {
+export function settings({ shizuku, battery, stability, delay, more }) {
   const lead = ic => tile(ic, 40, 16, 'var(--secondaryContainer)', 'var(--onSecondaryContainer)', 22);
   const row = (id, ic, title, sub, on) => `<div class="row card" id="${id}" style="border-radius:16px;padding:12px 14px">${lead(ic)}<div style="width:14px"></div>
     <div class="col grow" style="gap:4px">${t('ts', title)}${t('bs v', sub)}</div>${on == null ? '' : `<div style="width:12px"></div>${sw(on)}`}</div>`;
@@ -196,7 +200,9 @@ export function settings({ shizuku, battery, stability, delay }) {
         <path fill="var(--secondaryContainer)" d="M${W - 8} 14H${hx + 10}a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2H${W - 8}a8 8 0 0 0 0-16z"/>${ticks}<rect id="handle" x="${hx - 2}" y="0" width="4" height="44" rx="2" fill="var(--primary)"/></svg>
       <div style="position:relative;height:16.4px"><div style="position:absolute;left:${i / n * 100}%;transform:translateX(${-i / n * 100}%);color:var(--primary)">${t('ll', cur, 'font-weight:700')}</div></div></div>
     <div style="padding:14px 0 2px 4px;color:var(--primary)">${t('lm', S.settings_section_appearance, 'font-weight:700')}</div>
-    ${row('s-theme', 'settings', S.settings_item_theme, S.settings_value_theme_system)}
+    ${row('s-theme', more ? 'dark_mode' : 'settings', S.settings_item_theme, S.settings_value_theme_system)}${more ? row('s-language', 'language', S.settings_item_language, S.settings_value_language_system)
+      + `<div style="padding:14px 0 2px 4px;color:var(--primary)">${t('lm', S.usage_reporting_section, 'font-weight:700')}</div>` + row('s-usage-report', 'insights', S.usage_reporting_title, S.usage_reporting_summary, 1)
+      + `<div style="padding:14px 0 2px 4px;color:var(--primary)">${t('lm', S.support_section, 'font-weight:700')}</div>` + row('s-support', 'email', S.support_title, S.support_summary) : ''}
   </div>`;
 }
 
@@ -224,7 +230,7 @@ export function releasePage({ pressed }) {
 }
 // Android's own screens, drawn simply: they look different on each phone.
 export const snack = p => p <= 0 ? '' : `<div class="snack" style="opacity:${p};transform:translateY(${14 * (1 - p)}px)"><div class="grow">${t('bm', T.phone.downloaded)}</div><div id="snack-open" style="color:#adc6ff;padding:4px 6px">${t('ll', T.phone.open)}</div></div>`;
-const answer = (no, yes, id) => `<div class="row" style="justify-content:flex-end;gap:28px;color:var(--primary)">${no ? t('ll', no) : ''}<div id="${id}">${t('ll', yes)}</div></div>`;
+export const answer = (no, yes, id) => `<div class="row" style="justify-content:flex-end;gap:28px;color:var(--primary)">${no ? t('ll', no) : ''}<div id="${id}">${t('ll', yes)}</div></div>`;
 export function installDialog(p, done) {
   return p <= 0 ? '' : dialog(`<div class="row" style="gap:14px"><img src="/logo.png" width="40" height="40">${t('tl', S.app_name)}</div>${gap(20)}${t('bl', done ? T.phone.installed : T.phone.installQuestion)}${gap(30)}
     ${done ? answer(T.phone.done, T.phone.open, 'install') : answer(T.phone.cancel, T.phone.install, 'install')}`, p);

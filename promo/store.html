@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Adaptive Hz store images</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="store.css"></head>
+<body><div id="root"></div>
+<script type="module">
+import * as ui from './ui.js';
+import { SHOTS, html } from './store.js';
+const lang = new URLSearchParams(location.search).get('lang') || 'en';
+const { app, video, store } = await (await fetch('/texts?lang=' + lang)).json(), texts = store[lang];
+if (!texts) throw new Error('No texts for ' + lang + ' in texts/store.json');
+ui.setTexts(app, { ...video, phone: { ...video.phone, ...texts.phone }, vertical: texts });
+document.documentElement.lang = lang;
+const root = document.getElementById('root');
+// Draws one image, puts the finger on its place and reports texts that do not fit.
+window.renderFrame = async i => {
+  root.innerHTML = html(i);
+  const bad = [], box = s => root.querySelector(s)?.getBoundingClientRect();
+  for (const s of root.querySelectorAll('.scroll')) { const max = Math.max(0, s.offsetHeight - s.parentElement.offsetHeight); if (-parseFloat(s.style.top) > max) { bad.push(`scrolls ${-parseFloat(s.style.top)}, only ${max} possible`); s.style.top = -max + 'px'; } }
+  await Promise.all([...document.images].map(x => x.decode()));
+  for (const h of root.querySelectorAll('.head h1')) if (h.scrollWidth > h.clientWidth) bad.push('headline too wide: ' + h.textContent);
+  const next = Math.min(...[...root.querySelectorAll('.first')].map(x => x.getBoundingClientRect().top));
+  if (box('.head').bottom > next - 30) bad.push(`text ends at ${Math.round(box('.head').bottom)}, picture starts at ${Math.round(next)}`);
+  return bad;
+};
+await document.fonts.load('400 20px Roboto');
+window.info = { count: SHOTS.length };
+window.ready = true;
+</script></body></html>

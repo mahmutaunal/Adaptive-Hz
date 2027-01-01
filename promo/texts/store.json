@@ -1,0 +1,34 @@
+{
+  "en": {
+    "phone": { "feed": "Feed", "video": "Video", "browser": "Browser", "mail": "Mail", "shop": "Shop", "clock": "10:24", "date": "Friday, 9 January" },
+    "reader": { "title": "The last boat", "pages": [["The harbour was quiet by the time the last boat came in. Mara folded the map twice and put it back in her coat.", "“You are late,” said the old man on the pier.", "“The wind was late,” she answered. “I was only waiting for it.”", "He laughed, took the rope from her hand and tied it with one slow, careful knot."]] },
+    "touching": "Touching", "idle": "Not touching",
+    "panel": { "internet": "Internet", "now": "now", "tile": "Quick Settings", "notification": "Notification" },
+    "shots": [
+      ["Smooth on touch.", "Efficient at rest.", "Adaptive refresh rate for Android"],
+      ["High on touch.", "Low when you stop.", "The refresh rate drops shortly after your last touch.\nExample: a phone with a 120 Hz screen"],
+      ["Give each app", "its own rule.", "You choose: Maximum for a game,\nMinimum for a reader."],
+      ["Pick your", "own rates.", "One for touch, one for idle.\nNeeds Shizuku. Rates depend on the phone."],
+      ["Control it without", "opening the app.", "Home screen widget,\nQuick Settings tile and notification"],
+      ["Choose how long", "it stays smooth.", "0.25 to 4.5 seconds after your last touch"],
+      ["Light, dark,", "your colors.", "Follows the theme and wallpaper of your phone"],
+      ["No root.", "No computer needed.", "Guided setup.\nShizuku grants the permission on your phone."]
+    ]
+  },
+  "tr": {
+    "phone": { "feed": "Akış", "video": "Video", "browser": "Tarayıcı", "mail": "Posta", "shop": "Alışveriş", "clock": "10:24", "date": "9 Ocak Cuma" },
+    "reader": { "title": "Son tekne", "pages": [["Son tekne yanaştığında liman sessizdi. Mara haritayı ikiye katladı ve paltosunun cebine geri koydu.", "“Geç kaldın,” dedi iskeledeki yaşlı adam.", "“Rüzgâr geç kaldı,” dedi Mara. “Ben yalnızca onu bekliyordum.”", "Adam güldü, ipi elinden aldı ve yavaşça, özenli bir düğüm attı."]] },
+    "touching": "Dokunuluyor", "idle": "Dokunulmuyor",
+    "panel": { "internet": "İnternet", "now": "şimdi", "tile": "Hızlı Ayarlar", "notification": "Bildirim" },
+    "shots": [
+      ["Dokununca akıcı.", "Boştayken tasarruflu.", "Android için uyarlanabilir yenileme hızı"],
+      ["Dokununca yüksek.", "Bırakınca düşük.", "Yenileme hızı, son dokunuştan kısa süre sonra düşer.\nÖrnek: 120 Hz ekranlı bir telefon"],
+      ["Her uygulamaya", "ayrı kural verin.", "Siz seçersiniz: oyuna Maksimum,\nokuma uygulamasına Minimum."],
+      ["Hızları", "kendiniz seçin.", "Dokunurken ayrı, beklerken ayrı.\nShizuku gerekir, hızlar telefona göre değişir."],
+      ["Uygulamayı açmadan", "kontrol edin.", "Ana ekran widget’ı, Hızlı Ayarlar kutucuğu ve bildirim"],
+      ["Ne kadar akıcı kalsın,", "siz belirleyin.", "Son dokunuştan sonra 0,25 ile 4,5 saniye arası"],
+      ["Açık, koyu,", "sizin renkleriniz.", "Telefonunuzun temasına ve duvar kâğıdına uyar"],
+      ["Root gerekmez.", "Bilgisayar şart değil.", "Adım adım kurulum.\nİzni telefonunuzda Shizuku ile verirsiniz."]
+    ]
+  }
+}

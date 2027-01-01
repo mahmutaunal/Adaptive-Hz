@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Adaptive Hz vertical video</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="vertical.css"></head>
+<body><div id="root"></div>
+<script type="module">
+import * as ui from './ui.js';
+import { FRAMES, html as stillHtml } from './vertical.js';
+import * as motion from './vertical-motion.js';
+const moving = new URLSearchParams(location.search).get('motion');
+const lang = new URLSearchParams(location.search).get('lang') || 'en';
+const texts = await (await fetch('/texts?lang=' + lang)).json(), { vertical, video } = texts;
+if (!vertical) throw new Error('No texts/vertical-' + lang + '.json');
+ui.setTexts(texts.app, { ...video, phone: { ...video.phone, ...vertical.phone }, vertical });
+document.documentElement.lang = lang;
+const root = document.getElementById('root');
+// Draws one frame, puts the fingers on their real targets and reports what does not fit.
+window.renderFrame = async i => {
+  root.innerHTML = moving ? motion.html(i) : stillHtml(i);
+  const bad = [];
+  for (const s of root.querySelectorAll('.cam:not(.more) .scroll')) { const max = Math.max(0, s.offsetHeight - s.parentElement.offsetHeight); if (-parseFloat(s.style.top) > max) s.style.top = -max + 'px'; }
+  for (const f of root.querySelectorAll('.finger')) {
+    const screen = f.closest('.screen'), o = screen.getBoundingClientRect(), k = o.width / 411.43, d = f.dataset;
+    let p;
+    if (d.target.includes(',')) p = d.target.split(',').map(Number);
+    else {
+      const e = screen.querySelector('#' + d.target); if (!e) throw new Error('No element ' + d.target);
+      const r = e.getBoundingClientRect(); p = [(r.left - o.left + r.width * d.fx) / k, (r.top - o.top + r.height * d.fy) / k];
+    }
+    f.style.left = p[0] + 'px'; f.style.top = p[1] + 'px';
+    const x = o.left + p[0] * k, y = o.top + p[1] * k, cam = f.closest('.cam').getBoundingClientRect().top;
+    if (f.style.opacity !== '' && f.style.opacity < .6) continue;
+    if (x > 975 || y > 1700 || y < cam + 90) bad.push(`touch ${d.target} at ${Math.round(x)},${Math.round(y)}`);
+  }
+  await Promise.all([...document.images].map(x => x.decode()));
+  const bottom = s => { const e = root.querySelector(s); return e ? e.getBoundingClientRect().bottom : 0; }, topOf = s => { const e = root.querySelector(s); return e ? e.getBoundingClientRect().top : 9999; };
+  const limit = Math.min(topOf('.gauge'), topOf('.cam'), topOf('.tagname'), ...[...root.querySelectorAll('.lanes,.list,.stat,.minis,.wants')].map(e => e.getBoundingClientRect().top));
+  if (bottom('.cap') > limit) bad.push(`caption ends at ${Math.round(bottom('.cap'))}, next part starts at ${Math.round(limit)}`);
+  for (const s of ['.stat', '.minis', '.lanes', '.list', '.wants', '.foot', '.term2', '.appcard']) if (bottom(s) > 1582) bad.push(`${s} ends at ${Math.round(bottom(s))}`);
+  return bad;
+};
+await Promise.all([document.fonts.load('400 20px Roboto'), document.fonts.load('600 20px Geist')]);
+window.info = { frames: FRAMES.map(([scene, name]) => ({ scene, name })) };
+if (moving) { const cues = motion.cues(); window.uniqueFrames = motion.uniqueFrames; Object.assign(window.info, { duration: motion.DURATION, cues }); }
+window.ready = true;
+</script></body></html>

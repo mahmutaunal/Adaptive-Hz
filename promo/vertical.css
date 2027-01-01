@@ -1,0 +1,75 @@
+/* Frame of the vertical video. Free of text and touches: top 220, bottom 340, right 120 px. */
+@font-face { font-family: Geist; src: url(/geist-latin.woff2); font-weight: 100 900; }
+html, body { width: 1080px; height: 1920px; background: #0a1f52; }
+#root { position: absolute; inset: 0; overflow: hidden; }
+.stage { --hi: #6fa0ff; --lo: #7fe0a3; position: absolute; inset: 0; overflow: hidden; color: #fff; background: linear-gradient(#1a3f97, #0c235c); }
+.stage.night { background: linear-gradient(#0d1732, #060c1d); }
+.stage.day { background: linear-gradient(#2c60bd, #173d8c); }
+.stage.studio { background: #0d1628; }
+/* In the video every scene keeps its own colours while the backgrounds cross-fade. */
+.stage.moving { background: #060c1d; }
+.back { position: absolute; inset: 0; background: linear-gradient(#1a3f97, #0c235c); }
+.back.night { background: linear-gradient(#0d1732, #060c1d); } .back.day { background: linear-gradient(#2c60bd, #173d8c); } .back.studio { background: #0d1628; }
+.layer { position: absolute; inset: 0; }
+.gauge .num { transform-origin: 0 60%; }
+.hi { color: #a3c2ff; } .lo { color: #93ecb4; }
+.night .hi { color: var(--hi); } .night .lo { color: var(--lo); }
+
+.cap { position: absolute; left: 77px; width: 883px; }
+.cap h1 { font-size: 78px; line-height: 86px; font-weight: 750; letter-spacing: -1.8px; text-wrap: balance; }
+.cap.small h1 { font-size: 60px; line-height: 68px; letter-spacing: -1.2px; }
+.cap.small h1 + h1 { margin-top: 18px; color: #c9d7f7; font-weight: 600; }
+.cap p { font-size: 44px; line-height: 56px; margin-top: 16px; color: #dbe5fb; text-wrap: balance; }
+.steps { position: absolute; left: 77px; width: 883px; top: 222px; display: flex; align-items: center; gap: 28px; }
+.steps b { font-size: 36px; font-weight: 650; white-space: nowrap; color: #c9d7f7; }
+.steps div { flex: 1; display: flex; gap: 10px; }
+.steps i { flex: 1; height: 10px; border-radius: 5px; background: #ffffff2e; }
+.steps i.done { background: #7fe0a3; } .steps i.now { background: #fff; }
+
+.gauge { position: absolute; left: 77px; width: 883px; top: 506px; height: 160px; border-radius: 48px; background: #081226; display: flex; align-items: center; padding: 0 36px 0 22px; gap: 26px; }
+.gauge .num { font-size: 104px; line-height: 104px; font-weight: 750; letter-spacing: -3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gauge small { font-size: 46px; font-weight: 600; letter-spacing: 0; margin-left: 10px; color: #dbe5fb; }
+.gauge .side { flex: 1; display: flex; flex-direction: column; gap: 14px; align-items: flex-end; }
+.gauge .side span { font-size: 36px; line-height: 40px; font-weight: 550; color: #dbe5fb; width: 356px; }
+.gauge .when { flex: 1; display: grid; grid-template-columns: auto auto; justify-content: end; align-items: center; gap: 10px 16px; font-size: 38px; }
+.gauge .when b { grid-column: 1 / -1; font-size: 46px; line-height: 50px; font-weight: 650; text-align: right; }
+.batt { width: 92px; height: 42px; border: 4px solid #dbe5fb; border-radius: 12px; padding: 4px; } .batt i { display: block; height: 100%; border-radius: 4px; }
+
+.cam { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; }
+.cam.pan { mask-image: linear-gradient(rgb(0 0 0 / calc(1 - var(--fade))), #000 80px); }
+.cam .snack { top: 452px; }
+.cam .finger { width: 54px; height: 54px; margin: -27px; }
+.wall { position: absolute; left: 0; right: 0; top: -24px; height: 914px; background: linear-gradient(170deg, #27497f, #6f7fb8 55%, #d6a58f); }
+.tagname { position: absolute; left: 77px; top: 404px; font-size: 38px; font-weight: 650; padding: 12px 26px; border-radius: 99px; background: #fff; color: #10234f; }
+.legal { position: absolute; inset: 1372px 0 0; padding: 112px 120px 0 77px; font-size: 31px; line-height: 42px; color: #dbe5fb; text-wrap: balance; background: linear-gradient(transparent, #102b6e 92px); }
+.night .legal { background: linear-gradient(transparent, #080f22 92px); }
+.foot { position: absolute; left: 77px; width: 883px; font-size: 42px; line-height: 54px; color: #dbe5fb; }
+
+.wants { position: absolute; left: 77px; top: 620px; width: 883px; display: flex; flex-direction: column; gap: 70px; }
+.want { display: flex; align-items: center; gap: 70px; }
+.want b { display: block; font-size: 230px; line-height: 220px; font-weight: 750; letter-spacing: -8px; } .want small { font-size: 92px; letter-spacing: 0; }
+.want span { display: block; font-size: 50px; line-height: 60px; color: #c9d7f7; margin-top: 8px; }
+.spot { width: 250px; height: 250px; border-radius: 50%; border: 8px dashed #7fe0a399; flex: none; } .spot.on { border: 10px solid #fff; background: #6fa0ff; box-shadow: 0 0 0 10px #6fa0ff66; }
+.lanes { position: absolute; left: 77px; width: 883px; top: 580px; display: flex; gap: 36px; }
+.lane2 { flex: 1; } .lane2 > b { display: block; font-size: 64px; line-height: 72px; font-weight: 750; margin-bottom: 22px; }
+.lane2 > div { position: relative; border-radius: 40px; background: #ffffff0f; }
+.lane2 i { position: absolute; left: 40px; right: 40px; height: 190px; border-radius: 30px; border: 4px solid; }
+.lane2 u { display: block; height: 96px; margin: 14px; border-radius: 18px; } .lane2 s { display: block; height: 14px; border-radius: 7px; margin: 0 20px 12px; background: #1a1b2040; }
+.list { position: absolute; left: 77px; width: 883px; top: 560px; display: flex; flex-direction: column; gap: 24px; }
+.list div { height: 164px; border-radius: 48px; background: #ffffff14; display: flex; align-items: center; gap: 38px; padding: 0 48px; }
+.list b { font-size: 60px; font-weight: 750; width: 44px; color: #a3c2ff; } .list span { flex: 1; font-size: 58px; font-weight: 600; } .list i { width: 62px; height: 62px; border-radius: 50%; border: 6px solid #ffffff70; }
+.term2 { position: absolute; left: 77px; width: 883px; top: 1180px; border-radius: 36px; overflow: hidden; background: #081226; box-shadow: 0 24px 60px #0008; }
+.term2 header { background: #1b2a50; padding: 20px 34px; font-size: 32px; line-height: 40px; font-weight: 600; } .term2 pre { font: 500 32px/50px Menlo, monospace; padding: 28px 34px 32px; white-space: pre-wrap; overflow-wrap: anywhere; } .term2 em { font-style: normal; color: var(--lo); }
+.stat { position: absolute; left: 77px; width: 883px; top: 470px; display: flex; flex-direction: column; gap: 28px; }
+.stat > div { border-radius: 48px; background: #fff; color: #14203f; display: flex; gap: 34px; padding: 40px; } .stat .ic { width: 104px; height: 104px; border-radius: 34px; display: grid; place-items: center; color: #fff; flex: none; }
+.stat b { display: block; font-size: 52px; line-height: 60px; font-weight: 750; } .stat p { font-size: 44px; line-height: 58px; color: #3c486a; white-space: pre-line; margin-top: 6px; }
+.minis { position: absolute; left: 77px; width: 883px; top: 640px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 30px; }
+.mini { text-align: center; } .mini > div { height: 250px; width: 150px; margin: 0 auto 20px; border-radius: 28px; border: 8px solid #081226; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.mini em { color: #23875d; }
+.mini strong { display: block; font-size: 34px; line-height: 40px; font-weight: 700; text-wrap: balance; } .mini span { display: block; font-size: 29px; line-height: 36px; color: #c9d7f7; margin-top: 6px; }
+.mini.mine > div { border-color: #a3c2ff; } .mini.you > div { background: none; border: 7px dashed #ffffffb0; } .mini.you > div b { font-size: 110px; }
+.hello, .appcard { position: absolute; left: 77px; right: 77px; top: 560px; text-align: center; } .hello img { width: 420px; } .hello h1 { font-size: 96px; line-height: 106px; font-weight: 750; letter-spacing: -2px; margin-top: 50px; }
+.appcard { top: 380px; } .appcard img { width: 330px; } .appcard h1 { font-size: 112px; line-height: 120px; font-weight: 750; letter-spacing: -2.5px; margin-top: 24px; } .appcard h2 { font-size: 66px; line-height: 80px; font-weight: 600; white-space: pre-line; margin-top: 38px; }
+.appcard p { font-size: 46px; line-height: 58px; color: #c9d7f7; margin-top: 30px; } .appcard div { display: inline-block; font-size: 45px; line-height: 54px; font-weight: 650; background: #fff; color: #10234f; border-radius: 99px; padding: 28px 46px; margin-top: 66px; }
+.studio { font-family: Geist; } .stage .mark { position: absolute; left: 180px; top: 500px; width: 720px; height: 720px; } .mark img { display: block; width: 720px; height: 720px; } .stage .studio h1 { position: absolute; left: 0; right: 0; top: 1040px; text-align: center; font-size: 92px; font-weight: 600; letter-spacing: -.035em; color: #f2f5f8; }
+.stage .studio p { position: absolute; left: 100px; right: 100px; bottom: 300px; text-align: center; font-size: 26px; line-height: 1.45; color: #8592a8; text-wrap: balance; }

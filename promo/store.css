@@ -1,0 +1,36 @@
+/* Store images, 1440 × 2560. Sizes inside .phone and .dp are Android dp. */
+html, body { width: 1440px; height: 2560px; background: #0a1f52; }
+.shot { position: absolute; inset: 0; overflow: hidden; color: #fff; background: radial-gradient(1500px 1300px at 78% 30%, #2358b8 0%, #123a8c 42%, #0a2160 78%, #081a4c 100%); }
+.shot.night { background: radial-gradient(1500px 1300px at 78% 30%, #1a3f8f 0%, #0e2a68 42%, #081a48 78%, #060f2e 100%); }
+.ring { position: absolute; fill: none; }
+.head { position: absolute; left: 110px; right: 70px; top: 140px; }
+.head h1 { font-size: 126px; line-height: 136px; font-weight: 750; letter-spacing: -3px; white-space: nowrap; }
+.head h1 + h1 { color: #a9c8ff; }
+.head p { margin-top: 38px; font-size: 52px; line-height: 70px; color: #d3dffa; white-space: pre-line; }
+.brand { display: flex; align-items: center; gap: 30px; margin-bottom: 44px; font-size: 62px; font-weight: 650; letter-spacing: -.5px; }
+.brand img { width: 116px; height: 116px; }
+.dp { position: absolute; transform-origin: 0 0; color: #1a1b20; }
+.phone .bezel { box-shadow: 0 0 0 1.4px #7c92c9, 0 30px 70px #020a2699; }
+.lift { filter: drop-shadow(0 16px 30px #020a2680); }
+.finger { background: #2563c966; }
+
+/* The dark scheme that Android makes from the same blue (measured in assets/8.png). */
+.dark .phone { --primary: #b0c6ff; --onPrimary: #152e60; --primaryContainer: #2f4578; --onPrimaryContainer: #d9e2ff; --secondary: #c0c6dc; --secondaryContainer: #404659; --onSecondaryContainer: #dce2f9;
+  --surface: #121318; --low: #1a1b20; --container: #1e1f25; --high: #282a2f; --highest: #33343a; --onSurface: #e2e2e9; --onVariant: #c5c6d0; --outline: #8f9099; --outlineVariant: #44464f; }
+.dark .phone .bezel { box-shadow: 0 0 0 1.4px #7c92c9; }   /* the light half below already has the shadow */
+.dark .status, .dark .status * { color: #fff; }
+.half { position: absolute; inset: 0; }
+
+.wall { position: absolute; left: 0; right: 0; top: -24px; height: 914px; background: linear-gradient(170deg, #27497f, #6f7fb8 55%, #d6a58f); }
+
+/* refresh rate over each of the two phones */
+.rate { position: absolute; top: 690px; width: 620px; text-align: center; }
+.rate b { display: block; font-size: 168px; line-height: 168px; font-weight: 750; letter-spacing: -5px; }
+.rate b small { font-size: 72px; font-weight: 650; letter-spacing: 0; margin-left: 14px; color: #fff; }
+.rate span { display: block; margin-top: 18px; font-size: 46px; line-height: 56px; color: #d3dffa; }
+
+/* notification and tile, drawn like the ones of Android */
+.noti { width: 380px; border-radius: 28px; background: #e8e6ee; padding: 16px 18px 20px; }
+.qs { width: 380px; border-radius: 34px; background: #18203a; box-shadow: inset 0 0 0 1px #ffffff2e; padding: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.qs > div { height: 74px; border-radius: 26px; padding: 0 16px; display: flex; align-items: center; gap: 13px; background: #2c2e34; color: #e5e5ec; }
+.qs > div.on { background: #d9e2ff; color: #0b1c45; }
