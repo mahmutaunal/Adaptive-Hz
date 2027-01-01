@@ -35,39 +35,26 @@
 
 Muitos celulares têm tela de 90 ou 120 Hz, mas a usam sempre na velocidade máxima ou só a reduzem em alguns apps. O Adaptive Hz aumenta a taxa quando você toca na tela ou rola o conteúdo e a reduz pouco depois que você para. Funciona em todos os apps.
 
-| Modo | Taxa de atualização |
-|---|---|
-| **Adaptativo** | Alta enquanto você toca na tela, baixa quando não toca |
-| **Mínimo** | Sempre baixa, para a bateria durar mais |
-| **Máximo** | Sempre alta, para a maior fluidez |
-| **Desativado** | O celular decide, como se o app não estivesse instalado |
-
 <table>
   <tr>
     <td align="center"><img src="assets/store/en/1.webp" width="190" alt="Tela principal com os três modos" /><br /><sub>Tela principal</sub></td>
+    <td align="center"><img src="assets/store/en/2.webp" width="190" alt="120 Hz ao tocar, 60 Hz sem tocar" /><br /><sub>Toque e repouso</sub></td>
     <td align="center"><img src="assets/store/en/3.webp" width="190" alt="Lista de apps com perfil próprio" /><br /><sub>Perfis por app</sub></td>
     <td align="center"><img src="assets/store/en/4.webp" width="190" alt="Lista de taxas que podem ser escolhidas" /><br /><sub>Taxas personalizadas</sub></td>
-    <td align="center"><img src="assets/store/en/5.webp" width="190" alt="Widget, bloco das Configurações rápidas e notificação" /><br /><sub>Widget, bloco, notificação</sub></td>
   </tr>
-</table>
-
-<details>
-<summary>Mais imagens: toque e repouso, atraso ajustável, temas e configuração</summary>
-<br />
-<table>
   <tr>
-    <td align="center"><img src="assets/store/en/2.webp" width="190" alt="120 Hz ao tocar, 60 Hz sem tocar" /><br /><sub>Toque e repouso</sub></td>
+    <td align="center"><img src="assets/store/en/5.webp" width="190" alt="Widget, bloco das Configurações rápidas e notificação" /><br /><sub>Widget, bloco, notificação</sub></td>
     <td align="center"><img src="assets/store/en/6.webp" width="190" alt="Configurações com o atraso após o toque" /><br /><sub>Atraso ajustável</sub></td>
     <td align="center"><img src="assets/store/en/7.webp" width="190" alt="Tela principal, metade clara e metade escura" /><br /><sub>Tema claro e escuro</sub></td>
     <td align="center"><img src="assets/store/en/8.webp" width="190" alt="Configuração guiada com o botão Conceder com o Shizuku" /><br /><sub>Configuração guiada</sub></td>
   </tr>
 </table>
-</details>
 
 <sub>As imagens são ilustrações do app, com textos em inglês. Alguns detalhes podem ser diferentes no seu celular.</sub>
 
 ## Recursos
 
+- **Três modos.** **Adaptativo** usa uma taxa alta enquanto você toca na tela e baixa quando não toca. **Mínimo** a mantém sempre baixa para a bateria durar mais, e **Máximo**, sempre alta para a maior fluidez. Com o app desativado, o celular decide, como se ele não estivesse instalado.
 - **Perfis por app.** Mantenha um jogo no Máximo, um app de leitura no Mínimo ou deixe um app por conta do sistema.
 - **Taxas personalizadas.** Se a sua tela tem mais de duas taxas, escolha quais usar. Por exemplo, 80 Hz ao tocar e 30 Hz em repouso.
 - **Atraso ajustável.** Defina quanto tempo a taxa alta dura depois que você tira o dedo da tela (2 segundos por padrão).

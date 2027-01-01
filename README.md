@@ -40,39 +40,26 @@ This short video (77 seconds, no sound) shows how to install, set up and use it:
 
 https://github.com/user-attachments/assets/b622bf87-1bbb-4460-8e4a-7aafbbdf2f64
 
-| Mode | Refresh rate |
-|---|---|
-| **Adaptive** | High while you touch the screen, low while you don't |
-| **Minimum** | Always low, for the best battery life |
-| **Maximum** | Always high, for the smoothest screen |
-| **Off** | The phone decides, as if the app were not installed |
-
 <table>
   <tr>
     <td align="center"><img src="assets/store/en/1.webp" width="190" alt="Main screen with the three modes" /><br /><sub>Main screen</sub></td>
+    <td align="center"><img src="assets/store/en/2.webp" width="190" alt="120 Hz while touching, 60 Hz while not touching" /><br /><sub>Touch and idle</sub></td>
     <td align="center"><img src="assets/store/en/3.webp" width="190" alt="List of apps with their own refresh-rate profile" /><br /><sub>Per-app profiles</sub></td>
     <td align="center"><img src="assets/store/en/4.webp" width="190" alt="List of refresh rates to choose from" /><br /><sub>Custom rates</sub></td>
-    <td align="center"><img src="assets/store/en/5.webp" width="190" alt="Home screen widget, Quick Settings tile and notification" /><br /><sub>Widget, tile, notification</sub></td>
   </tr>
-</table>
-
-<details>
-<summary>More images: touch and idle, adjustable delay, themes and setup</summary>
-<br />
-<table>
   <tr>
-    <td align="center"><img src="assets/store/en/2.webp" width="190" alt="120 Hz while touching, 60 Hz while not touching" /><br /><sub>Touch and idle</sub></td>
+    <td align="center"><img src="assets/store/en/5.webp" width="190" alt="Home screen widget, Quick Settings tile and notification" /><br /><sub>Widget, tile, notification</sub></td>
     <td align="center"><img src="assets/store/en/6.webp" width="190" alt="Settings with the delay after a touch" /><br /><sub>Adjustable delay</sub></td>
     <td align="center"><img src="assets/store/en/7.webp" width="190" alt="Main screen, half light and half dark" /><br /><sub>Light and dark theme</sub></td>
     <td align="center"><img src="assets/store/en/8.webp" width="190" alt="Guided setup with the Grant with Shizuku button" /><br /><sub>Guided setup</sub></td>
   </tr>
 </table>
-</details>
 
 <sub>The images are illustrations of the app. Details can look different on your phone.</sub>
 
 ## Features
 
+- **Three modes.** **Adaptive** is high while you touch the screen and low while you don't. **Minimum** always stays low for the best battery life, **Maximum** always stays high for the smoothest screen. When the app is off, the phone decides, as if the app were not installed.
 - **Per-app profiles.** Keep a game at Maximum, a reader at Minimum, or leave an app to the system.
 - **Custom rates.** If your screen has more than two rates, choose exactly which ones to use, such as 80 Hz on touch and 30 Hz at rest.
 - **Adjustable delay.** Decide how long the high rate stays after you lift your finger (2 seconds by default).

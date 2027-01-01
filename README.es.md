@@ -35,39 +35,26 @@
 
 Muchos teléfonos tienen una pantalla de 90 o 120 Hz, pero la usan siempre a máxima velocidad o solo la reducen en algunas aplicaciones. Adaptive Hz sube la frecuencia cuando tocas la pantalla o te desplazas, y la baja poco después de que paras. Funciona en todas las aplicaciones.
 
-| Modo | Frecuencia de actualización |
-|---|---|
-| **Adaptativo** | Alta mientras tocas la pantalla, baja cuando no |
-| **Mínimo** | Siempre baja, para que la batería dure más |
-| **Máximo** | Siempre alta, para la mayor fluidez |
-| **Desactivado** | Decide el teléfono, como si la aplicación no estuviera instalada |
-
 <table>
   <tr>
     <td align="center"><img src="assets/store/en/1.webp" width="190" alt="Pantalla principal con los tres modos" /><br /><sub>Pantalla principal</sub></td>
+    <td align="center"><img src="assets/store/en/2.webp" width="190" alt="120 Hz al tocar, 60 Hz sin tocar" /><br /><sub>Al tocar y en reposo</sub></td>
     <td align="center"><img src="assets/store/en/3.webp" width="190" alt="Lista de aplicaciones con su propio perfil" /><br /><sub>Perfiles por aplicación</sub></td>
     <td align="center"><img src="assets/store/en/4.webp" width="190" alt="Lista de frecuencias que se pueden elegir" /><br /><sub>Frecuencias personalizadas</sub></td>
-    <td align="center"><img src="assets/store/en/5.webp" width="190" alt="Widget, mosaico de Ajustes rápidos y notificación" /><br /><sub>Widget, mosaico, notificación</sub></td>
   </tr>
-</table>
-
-<details>
-<summary>Más imágenes: al tocar y en reposo, retraso ajustable, temas y configuración</summary>
-<br />
-<table>
   <tr>
-    <td align="center"><img src="assets/store/en/2.webp" width="190" alt="120 Hz al tocar, 60 Hz sin tocar" /><br /><sub>Al tocar y en reposo</sub></td>
+    <td align="center"><img src="assets/store/en/5.webp" width="190" alt="Widget, mosaico de Ajustes rápidos y notificación" /><br /><sub>Widget, mosaico, notificación</sub></td>
     <td align="center"><img src="assets/store/en/6.webp" width="190" alt="Ajustes con el retraso después del toque" /><br /><sub>Retraso ajustable</sub></td>
     <td align="center"><img src="assets/store/en/7.webp" width="190" alt="Pantalla principal, mitad clara y mitad oscura" /><br /><sub>Tema claro y oscuro</sub></td>
     <td align="center"><img src="assets/store/en/8.webp" width="190" alt="Configuración guiada con el botón Conceder con Shizuku" /><br /><sub>Configuración guiada</sub></td>
   </tr>
 </table>
-</details>
 
 <sub>Las imágenes son ilustraciones de la aplicación, con textos en inglés. Algunos detalles pueden verse distintos en tu teléfono.</sub>
 
 ## Funciones
 
+- **Tres modos.** **Adaptativo** usa una frecuencia alta mientras tocas la pantalla y baja cuando no. **Mínimo** la mantiene siempre baja para que la batería dure más, y **Máximo**, siempre alta para la mayor fluidez. Con la aplicación desactivada decide el teléfono, como si no estuviera instalada.
 - **Perfiles por aplicación.** Mantén un juego en Máximo, una aplicación de lectura en Mínimo o deja que el sistema controle la que quieras.
 - **Frecuencias personalizadas.** Si tu pantalla admite más de dos frecuencias, elige cuáles usar. Por ejemplo, 80 Hz al tocar y 30 Hz en reposo.
 - **Retraso ajustable.** Decide cuánto dura la frecuencia alta después de levantar el dedo (2 segundos de forma predeterminada).

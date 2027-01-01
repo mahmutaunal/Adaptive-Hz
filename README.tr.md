@@ -39,39 +39,26 @@ Bu kısa video (77 saniye, sessiz) uygulamanın nasıl yükleneceğini, kurulaca
 
 https://github.com/user-attachments/assets/e5e4ac89-2e83-48fc-92d4-b5223b8f5f14
 
-| Mod | Yenileme hızı |
-|---|---|
-| **Adaptif** | Dokunurken yüksek, dokunmazken düşük |
-| **Minimum** | Hep düşük, en uzun pil ömrü için |
-| **Maksimum** | Hep yüksek, en akıcı ekran için |
-| **Kapalı** | Telefon kendisi karar verir, uygulama yokmuş gibi |
-
 <table>
   <tr>
     <td align="center"><img src="assets/store/tr/1.webp" width="190" alt="Üç modun bulunduğu ana ekran" /><br /><sub>Ana ekran</sub></td>
+    <td align="center"><img src="assets/store/tr/2.webp" width="190" alt="Dokunurken 120 Hz, dokunmazken 60 Hz" /><br /><sub>Dokunma ve bekleme</sub></td>
     <td align="center"><img src="assets/store/tr/3.webp" width="190" alt="Kendi profili olan uygulamaların listesi" /><br /><sub>Uygulama bazlı profiller</sub></td>
     <td align="center"><img src="assets/store/tr/4.webp" width="190" alt="Seçilebilen yenileme hızlarının listesi" /><br /><sub>Özel hızlar</sub></td>
-    <td align="center"><img src="assets/store/tr/5.webp" width="190" alt="Ana ekran widget'ı, Hızlı Ayarlar kutucuğu ve bildirim" /><br /><sub>Widget, kutucuk, bildirim</sub></td>
   </tr>
-</table>
-
-<details>
-<summary>Diğer görseller: dokunma ve bekleme, ayarlanabilir gecikme, temalar ve kurulum</summary>
-<br />
-<table>
   <tr>
-    <td align="center"><img src="assets/store/tr/2.webp" width="190" alt="Dokunurken 120 Hz, dokunmazken 60 Hz" /><br /><sub>Dokunma ve bekleme</sub></td>
+    <td align="center"><img src="assets/store/tr/5.webp" width="190" alt="Ana ekran widget'ı, Hızlı Ayarlar kutucuğu ve bildirim" /><br /><sub>Widget, kutucuk, bildirim</sub></td>
     <td align="center"><img src="assets/store/tr/6.webp" width="190" alt="Dokunma sonrası gecikmenin bulunduğu ayarlar" /><br /><sub>Ayarlanabilir gecikme</sub></td>
     <td align="center"><img src="assets/store/tr/7.webp" width="190" alt="Yarısı açık, yarısı koyu temada ana ekran" /><br /><sub>Açık ve koyu tema</sub></td>
     <td align="center"><img src="assets/store/tr/8.webp" width="190" alt="Shizuku ile İzin Ver düğmesini gösteren kurulum ekranı" /><br /><sub>Adım adım kurulum</sub></td>
   </tr>
 </table>
-</details>
 
 <sub>Görseller temsilîdir. Ayrıntılar telefonunuzda farklı görünebilir.</sub>
 
 ## Özellikler
 
+- **Üç mod.** **Adaptif**, dokunurken yüksek, dokunmazken düşük hız kullanır. **Minimum** en uzun pil ömrü için hep düşük, **Maksimum** en akıcı ekran için hep yüksek kalır. Uygulama kapalıyken telefon kendisi karar verir, uygulama yokmuş gibi.
 - **Uygulama bazlı profiller.** Bir oyunu Maksimum'da, bir okuma uygulamasını Minimum'da tutun ya da uygulamayı sisteme bırakın.
 - **Özel yenileme hızları.** Ekranınız ikiden fazla hızı destekliyorsa hangilerinin kullanılacağını seçin. Örneğin dokunurken 80 Hz, beklerken 30 Hz.
 - **Ayarlanabilir gecikme.** Parmağınızı kaldırdıktan sonra yüksek hızın ne kadar süreceğini belirleyin (varsayılan 2 saniye).
